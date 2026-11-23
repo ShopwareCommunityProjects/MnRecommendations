@@ -85,8 +85,17 @@ class CartPlacementStorefrontTest extends StorefrontTestCase
 
     protected function tearDown(): void
     {
+        try {
+            $this->restorePlacementsAndCarts();
+        } finally {
+            parent::tearDown();
+        }
+    }
+
+    private function restorePlacementsAndCarts(): void
+    {
         if (!$this->prepared) {
-            // skipped without the seed env: nothing was created
+            // skipped without the seed env: nothing of this class was created
             return;
         }
         $this->prepared = false;
@@ -118,8 +127,6 @@ class CartPlacementStorefrontTest extends StorefrontTestCase
             static::connection()->executeStatement('DELETE FROM sales_channel_api_context WHERE customer_id = :id', $customer);
             $this->customerId = null;
         }
-
-        parent::tearDown();
     }
 
     public function testCartPageShowsRecommendationsInTheActiveChannelOnly(): void

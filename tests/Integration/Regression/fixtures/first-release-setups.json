@@ -1,0 +1,66 @@
+{
+    "_comment": [
+        "Setups as merchandisers create them in the first release (R24), with the catalogue they work on",
+        "and the products each one showed in release 1 ('expected', product keys in order).",
+        "FirstReleaseSetupsTest creates this data, asserts the expected results, registers an extra type",
+        "through the tag and asserts the same results again. Never change 'expected' to make a later",
+        "release pass: a difference means existing setups changed their behaviour.",
+        "Re-record only for a new fixture entry: MN_RECOMMENDATIONS_REGRESSION_RECORD=1 prints the results."
+    ],
+    "products": {
+        "SOURCE": {"price": 100, "manufacturer": "M", "tags": ["T"], "category": true, "colour": "red"},
+        "A": {"price": 90, "manufacturer": "M", "tags": ["T"], "category": true, "colour": "red"},
+        "B": {"price": 110, "manufacturer": "M", "category": true, "colour": "blue"},
+        "C": {"price": 120, "manufacturer": "M", "tags": ["T"]},
+        "D": {"price": 80, "manufacturer": "M", "colour": "red", "stock": 0},
+        "E": {"price": 95, "manufacturer": "N", "tags": ["T"], "category": true, "colour": "red"},
+        "F": {"price": 105, "manufacturer": "M", "active": false},
+        "G": {"price": 100, "manufacturer": "M", "visible": false},
+        "H": {"price": 70, "manufacturer": "N", "tags": ["T"]}
+    },
+    "coPurchase": [
+        {"product": "SOURCE", "related": "B", "orderCount": 9},
+        {"product": "SOURCE", "related": "E", "orderCount": 7},
+        {"product": "SOURCE", "related": "F", "orderCount": 6},
+        {"product": "SOURCE", "related": "A", "orderCount": 5},
+        {"product": "SOURCE", "related": "G", "orderCount": 4},
+        {"product": "SOURCE", "related": "H", "orderCount": 2},
+        {"product": "H", "related": "C", "orderCount": 4},
+        {"product": "H", "related": "B", "orderCount": 3}
+    ],
+    "setups": {
+        "recently-viewed": {"type": "recentlyViewed", "config": {"v": 1}, "maxProducts": 8, "heading": "You recently viewed"},
+        "recently-viewed-two-in-stock": {"type": "recentlyViewed", "config": {"v": 1}, "maxProducts": 2, "excludeOutOfStock": true},
+        "also-bought": {"type": "alsoBought", "config": {"v": 1}, "maxProducts": 3, "heading": "Customers also bought"},
+        "also-bought-with-fallback": {"type": "alsoBought", "config": {"v": 1}, "maxProducts": 6},
+        "similar-price-same-manufacturer": {"type": "ruleBased", "config": {"v": 1, "rules": [{"type": "sameManufacturer"}, {"type": "priceRange", "mode": "range", "percentBelow": 20, "percentAbove": 20}]}, "maxProducts": 8},
+        "cheaper-same-tag": {"type": "ruleBased", "config": {"v": 1, "rules": [{"type": "sameTag"}, {"type": "priceRange", "mode": "cheaperOnly"}]}, "maxProducts": 8},
+        "same-category-and-colour": {"type": "ruleBased", "config": {"v": 1, "rules": [{"type": "sameCategory"}, {"type": "sharedProperty", "propertyGroupId": "@colour"}]}, "maxProducts": 8},
+        "same-manufacturer-in-stock": {"type": "ruleBased", "config": {"v": 1, "rules": [{"type": "sameManufacturer"}]}, "maxProducts": 8, "excludeOutOfStock": true},
+        "also-bought-cart-not-in-cart": {"type": "alsoBought", "config": {"v": 1}, "maxProducts": 3, "excludeInCart": true},
+        "switched-off": {"type": "ruleBased", "config": {"v": 1, "rules": [{"type": "sameManufacturer"}]}, "maxProducts": 8, "active": false}
+    },
+    "productAssignments": {
+        "SOURCE": ["same-manufacturer-in-stock"]
+    },
+    "categoryAssignments": {
+        "C": ["cheaper-same-tag"]
+    },
+    "requests": [
+        {"setup": "recently-viewed", "currentProduct": "SOURCE", "history": ["D", "A", "SOURCE", "F", "G", "B"], "expected": ["D", "A", "B"]},
+        {"setup": "recently-viewed-two-in-stock", "currentProduct": "SOURCE", "history": ["D", "A", "SOURCE", "F", "G", "B"], "expected": ["A", "B"]},
+        {"setup": "also-bought", "currentProduct": "SOURCE", "expected": ["B", "E", "A"]},
+        {"setup": "also-bought-with-fallback", "currentProduct": "SOURCE", "expected": ["B", "E", "A", "C", "D"]},
+        {"setup": "similar-price-same-manufacturer", "currentProduct": "SOURCE", "expected": ["A", "B", "C", "D"]},
+        {"setup": "cheaper-same-tag", "currentProduct": "SOURCE", "expected": ["A", "E", "H"]},
+        {"setup": "same-category-and-colour", "currentProduct": "SOURCE", "expected": ["A", "E"]},
+        {"setup": "same-manufacturer-in-stock", "currentProduct": "SOURCE", "expected": ["A", "B", "C"]},
+        {"setup": "switched-off", "currentProduct": "SOURCE", "expected": []},
+        {"_derivation": "cart placement: sources SOURCE and H, cart SOURCE, H, A. Summed co-purchase counts: B 9+3, E 7, F 6 (inactive), A 5 (in the cart), G 4 (not visible), C 4; H's 2 is below 3. Sources are never shown; the R8 fallback comes after the co-purchase ids and is cut off by maxProducts 3.",
+         "setup": "also-bought-cart-not-in-cart", "sources": ["SOURCE", "H"], "cart": ["SOURCE", "H", "A"], "expected": ["B", "E", "C"]},
+        {"_derivation": "element in 'assigned' mode on SOURCE: its own assignment same-manufacturer-in-stock wins over category C; M products without SOURCE, F (inactive), G (not visible), D (out of stock), by product number.",
+         "assignedFor": "SOURCE", "expected": ["@same-manufacturer-in-stock", "A", "B", "C"]},
+        {"_derivation": "element in 'assigned' mode on E (no own assignment, in category C): category C's cheaper-same-tag; tag T and cheaper than 95: A (90), H (70); SOURCE (100) and C (120) are not cheaper.",
+         "assignedFor": "E", "expected": ["@cheaper-same-tag", "A", "H"]}
+    ]
+}

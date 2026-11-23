@@ -24,6 +24,7 @@ Written during the flow. Read by /retro and /evolve.
 | T7 | 1 | no | yes (cache tag on every eligible page — plan was wrong; persistent S2 seed channel) | no |
 | T9 | 2 | no | yes (PlacementRecommendations struct, no placements seed, empty cart shows nothing, reuses T7's S2) | no |
 | T13 | 2 | no | yes (extra public items declared, inline-style block removed, SCSS selectors simplified for scssphp; interface docblock granted) | no |
+| T14 | 2 | no | yes (S3 seed channel, extra src fixes incl. ProductLevelAssignment, second kernel for R24) | no (ownership extended by orchestrator/reviewer) |
 | T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
 
 ## Outcome

@@ -52,11 +52,9 @@ class AssignmentResolver implements ResetInterface
         if ($product === null) {
             return EffectiveAssignment::none();
         }
-        if ($product['own'] !== []) {
-            return EffectiveAssignment::own($product['own']);
-        }
-        if ($product['parentId'] !== null && $product['parent'] !== []) {
-            return EffectiveAssignment::parent($product['parent']);
+        $productLevel = ProductLevelAssignment::resolve($product);
+        if ($productLevel !== null) {
+            return $productLevel;
         }
 
         $path = $this->source->categoryPath($productId, $context);

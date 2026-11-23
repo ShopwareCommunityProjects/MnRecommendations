@@ -11,6 +11,10 @@
  *
  * Other tests that need a second storefront channel may reuse it.
  *
+ * S2 is meant for in-process kernel requests in the integration tests only. Its
+ * theme assets are not compiled: before opening S2 in a browser, run
+ * `bin/console theme:compile` (or the storefront has no CSS/JS there).
+ *
  * This file runs in the scope of seed.php: its own variables are prefixed so they overwrite nothing there.
  */
 

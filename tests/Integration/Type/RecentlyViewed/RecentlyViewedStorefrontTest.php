@@ -10,12 +10,14 @@ use Mn\Recommendations\Type\RecentlyViewed\DbalRecentlyViewedStore;
 use Mn\Recommendations\Type\RecentlyViewed\GuestHistoryCookie;
 use Mn\Recommendations\Type\RecentlyViewed\PurgeRecentlyViewedTaskHandler;
 use Mn\Recommendations\Type\RecentlyViewed\RecentlyViewedList;
+use Shopware\Core\Checkout\Customer\CustomerDefinition;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Recently viewed against a real shop (R1–R6): the consent entry, the record
@@ -23,34 +25,49 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * pipeline result and the purge task.
  *
  * Storefront requests run in-process with a mock session per "device"
- * (native sessions can't start once PHPUnit has written output).
+ * (native sessions can't start once PHPUnit has written output), with fresh
+ * services per request. Each test logs in its own customer (created and
+ * deleted by the test), so runs at the same time don't share a stored list.
  *
  *   MN_RECOMMENDATIONS_RV_*  printed by tests/ci/seed/recently-viewed.php
  */
 class RecentlyViewedStorefrontTest extends IntegrationTestCase
 {
-    /** The password tests/ci/seed/recently-viewed.php gives its customer. */
     private const CUSTOMER_PASSWORD = 'shopware-ci-rv';
 
     private const ROUTE = '/mn-recommendations/recently-viewed';
 
     private Session $session;
 
+    private ?string $customerId = null;
+
+    private string $customerEmail = '';
+
     protected function setUp(): void
     {
         parent::setUp();
         self::env('MN_RECOMMENDATIONS_RV_URL');
         $this->session = new Session(new MockArraySessionStorage());
-        $this->clearCustomerRows();
+        $this->createCustomer();
     }
 
     protected function tearDown(): void
     {
-        if (!isset($this->session)) {
-            return;
+        try {
+            if ($this->customerId !== null) {
+                // the stored list goes with the customer (foreign key cascade)
+                $customer = ['id' => Uuid::fromHexToBytes($this->customerId)];
+                static::connection()->executeStatement('DELETE FROM cart WHERE token IN (SELECT token FROM sales_channel_api_context WHERE customer_id = :id)', $customer);
+                static::connection()->executeStatement('DELETE FROM sales_channel_api_context WHERE customer_id = :id', $customer);
+                static::repository('customer')->delete([['id' => $this->customerId]], static::adminContext());
+                $this->customerId = null;
+            }
+            if (isset($this->session)) {
+                static::repository('product')->update([['id' => self::product('B'), 'active' => true]], static::adminContext());
+            }
+        } finally {
+            parent::tearDown();
         }
-        $this->clearCustomerRows();
-        static::repository('product')->update([['id' => self::product('B'), 'active' => true]], static::adminContext());
     }
 
     public function testConsentEntryInEnglishAndGerman(): void
@@ -102,7 +119,7 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
     {
         // the customer viewed B and C earlier on another device
         $earlier = self::nowMs() - 3_600_000;
-        $this->store()->replace(self::customerIdRv(), RecentlyViewedList::fromEntries([
+        $this->store()->replace($this->customerIdRv(), RecentlyViewedList::fromEntries([
             self::product('B') => $earlier,
             self::product('C') => $earlier - 1000,
         ], self::nowMs()));
@@ -111,7 +128,7 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
         $cookies = $this->viewAsGuest(['B', 'A']);
 
         // R5: login merges (A, B) with (B, C) → A, B, C and expires the guest cookie
-        $login = $this->storefront('POST', '/account/login', ['username' => self::env('MN_RECOMMENDATIONS_RV_CUSTOMER_EMAIL'), 'password' => self::CUSTOMER_PASSWORD], $cookies, xhr: false);
+        $login = $this->storefront('POST', '/account/login', ['username' => $this->customerEmail, 'password' => self::CUSTOMER_PASSWORD], $cookies, xhr: false);
         static::assertLessThan(400, $login->getStatusCode());
         static::assertTrue(self::hasCookie($login, 'sw-states', 'logged-in'), 'the customer is logged in');
         static::assertTrue(self::historyCookie($login)?->isCleared(), 'the guest cookie is expired on login');
@@ -129,7 +146,7 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
         static::assertSame(self::product('D'), $this->storedIds()[0]);
 
         // R4: on another device (no cookie but consent) the customer sees the same list
-        $customerContext = $this->salesChannelContext(self::customerIdRv());
+        $customerContext = $this->salesChannelContext($this->customerIdRv());
         $result = static::service(RecommendationService::class)->recommend(
             RecommendationRequest::forProduct(self::env('MN_RECOMMENDATIONS_RV_SETUP_ID'), 'mn-recommendations', self::product('A'))->withRequest(new Request(cookies: $consent)),
             $customerContext,
@@ -146,7 +163,7 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
     public function testStoreRecordUpsertsOneRowAndTrims(): void
     {
         $store = $this->store();
-        $customer = self::customerIdRv();
+        $customer = $this->customerIdRv();
         $now = self::nowMs();
         $since = $now - RecentlyViewedList::MAX_AGE_MS;
 
@@ -185,7 +202,7 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
         $old = self::nowMs() - RecentlyViewedList::MAX_AGE_MS - 86_400_000;
         foreach (['A' => $old, 'B' => self::nowMs()] as $name => $viewedAt) {
             static::connection()->insert(DbalRecentlyViewedStore::TABLE, [
-                'customer_id' => Uuid::fromHexToBytes(self::customerIdRv()),
+                'customer_id' => Uuid::fromHexToBytes($this->customerIdRv()),
                 'product_id' => Uuid::fromHexToBytes(self::product($name)),
                 'viewed_at' => DbalRecentlyViewedStore::toDateTime($viewedAt),
             ]);
@@ -195,7 +212,7 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
 
         $remaining = static::connection()->fetchFirstColumn(
             'SELECT LOWER(HEX(product_id)) FROM ' . DbalRecentlyViewedStore::TABLE . ' WHERE customer_id = :customer',
-            ['customer' => Uuid::fromHexToBytes(self::customerIdRv())],
+            ['customer' => Uuid::fromHexToBytes($this->customerIdRv())],
         );
         static::assertSame([self::product('B')], $remaining);
     }
@@ -245,6 +262,13 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
      */
     private function storefront(string $method, string $path, array $parameters = [], array $cookies = [], ?string $baseUrl = null, bool $xhr = true): Response
     {
+        // Each request starts with fresh services, as in production: kernel->handle() doesn't
+        // reset them, so memoized core services (domains, contexts) of an earlier test or
+        // request would leak into this one and make the result depend on the test order.
+        $resetter = static::container()->get('services_resetter');
+        \assert($resetter instanceof ResetInterface);
+        $resetter->reset();
+
         $request = Request::create(
             rtrim($baseUrl ?? self::env('MN_RECOMMENDATIONS_RV_URL'), '/') . $path,
             $method,
@@ -305,7 +329,7 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
      */
     private function storedIds(): array
     {
-        return array_keys($this->store()->fetch(self::customerIdRv(), 0, 100));
+        return array_keys($this->store()->fetch($this->customerIdRv(), 0, 100));
     }
 
     private function store(): DbalRecentlyViewedStore
@@ -313,9 +337,43 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
         return new DbalRecentlyViewedStore(static::connection());
     }
 
-    private function clearCustomerRows(): void
+    /**
+     * A customer of the base channel for this test only, deleted in tearDown.
+     */
+    private function createCustomer(): void
     {
-        $this->store()->clear(self::customerIdRv());
+        $channel = static::connection()->fetchAssociative(
+            'SELECT LOWER(HEX(country_id)) country_id, LOWER(HEX(customer_group_id)) customer_group_id FROM sales_channel WHERE id = :id',
+            ['id' => Uuid::fromHexToBytes(static::salesChannelId())],
+        );
+        static::assertIsArray($channel);
+        $salutationId = static::connection()->fetchOne('SELECT LOWER(HEX(id)) FROM salutation LIMIT 1');
+        static::assertIsString($salutationId);
+        // older 6.7 releases still require a default payment method on the customer (as tests/ci/seed.php)
+        $payment = static::service(CustomerDefinition::class)->getField('defaultPaymentMethodId') !== null
+            ? ['defaultPaymentMethodId' => static::connection()->fetchOne('SELECT LOWER(HEX(id)) FROM payment_method WHERE active = 1 ORDER BY position LIMIT 1')]
+            : [];
+
+        $id = Uuid::randomHex();
+        $addressId = Uuid::randomHex();
+        $this->customerEmail = 'mn-recommendations-rv-' . $id . '@example.com';
+        $address = ['id' => $addressId, 'salutationId' => $salutationId, 'firstName' => 'Recently', 'lastName' => 'Viewed', 'street' => 'Teststraße 1', 'zipcode' => '10115', 'city' => 'Berlin', 'countryId' => $channel['country_id']];
+        static::repository('customer')->create([[
+            'id' => $id,
+            'salesChannelId' => static::salesChannelId(),
+            'groupId' => $channel['customer_group_id'],
+            'customerNumber' => 'MN-REC-RV-' . $id,
+            'salutationId' => $salutationId,
+            'firstName' => 'Recently',
+            'lastName' => 'Viewed',
+            'email' => $this->customerEmail,
+            'password' => self::CUSTOMER_PASSWORD,
+            'defaultBillingAddressId' => $addressId,
+            'defaultShippingAddressId' => $addressId,
+            'addresses' => [$address],
+            ...$payment,
+        ]], static::adminContext());
+        $this->customerId = $id;
     }
 
     private static function product(string $name): string
@@ -323,9 +381,11 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
         return self::env('MN_RECOMMENDATIONS_RV_PRODUCT_' . $name . '_ID');
     }
 
-    private static function customerIdRv(): string
+    private function customerIdRv(): string
     {
-        return self::env('MN_RECOMMENDATIONS_RV_CUSTOMER_ID');
+        static::assertNotNull($this->customerId);
+
+        return $this->customerId;
     }
 
     private static function env(string $name): string

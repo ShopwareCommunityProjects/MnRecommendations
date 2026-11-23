@@ -132,6 +132,20 @@ class SetupConfigValidatorTest extends TestCase
         static::assertSame([['v' => 1, 'rules' => ['x']]], $this->invalid->validated, 'the new config, not the stored one');
     }
 
+    public function testAConfigOnlyUpdateOfASetupWhoseStoredTypeIsNotRegisteredIsRejectedOnTheType(): void
+    {
+        // e.g. the extension that added the type was uninstalled
+        $id = Uuid::randomBytes();
+        $connection = $this->storedRows([['id' => $id, 'type' => 'uninstalledType', 'config' => '{"v":1}']], [$id]);
+
+        $exceptions = $this->validate([$this->update($id, ['config' => '{"v":1}'])], $connection);
+
+        static::assertCount(1, $exceptions);
+        static::assertSame([['/type', SetupConfigValidator::ERROR_UNKNOWN_TYPE]], $this->violations($exceptions[0]));
+        static::assertSame([], $this->valid->validated);
+        static::assertSame([], $this->invalid->validated);
+    }
+
     public function testATypeOnlyUpdateValidatesTheStoredConfigAgainstTheNewType(): void
     {
         $id = Uuid::randomBytes();

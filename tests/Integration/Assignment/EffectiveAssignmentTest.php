@@ -62,6 +62,8 @@ class EffectiveAssignmentTest extends IntegrationTestCase
         $rows = static::connection()->fetchAllAssociative('SELECT * FROM main_category WHERE product_id = :id', ['id' => Uuid::fromHexToBytes($productId)]);
         static::assertNotSame([], $rows);
         static::connection()->executeStatement('DELETE FROM main_category WHERE product_id = :id', ['id' => Uuid::fromHexToBytes($productId)]);
+        // in-process requests share the kernel: drop what an earlier test memoized for MAIN
+        static::service(AssignmentResolver::class)->reset();
 
         try {
             $response = static::json(static::adminApi('GET', '/api/_action/mn-recommendations/effective-assignment/' . $productId . '?salesChannelId=' . static::salesChannelId()));
@@ -72,6 +74,8 @@ class EffectiveAssignmentTest extends IntegrationTestCase
             foreach ($rows as $row) {
                 static::connection()->insert('main_category', $row);
             }
+            // and drop the Polo result memoized for MAIN, so later tests see the main category again
+            static::service(AssignmentResolver::class)->reset();
         }
     }
 

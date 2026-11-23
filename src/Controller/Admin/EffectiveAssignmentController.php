@@ -4,6 +4,9 @@ namespace Mn\Recommendations\Controller\Admin;
 
 use Mn\Recommendations\Assignment\AdminSalesChannelLookup;
 use Mn\Recommendations\Assignment\AssignmentResolver;
+use Mn\Recommendations\Assignment\AssignmentSource;
+use Mn\Recommendations\Assignment\EffectiveAssignment;
+use Mn\Recommendations\Assignment\ProductLevelAssignment;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Routing\ApiRouteScope;
 use Shopware\Core\Framework\Uuid\Uuid;
@@ -24,7 +27,10 @@ use Symfony\Component\Routing\Attribute\Route;
  *   {"productId", "salesChannelId", "source": "own|parent|category|none", "setupIds": [...],
  *    "category": {"id", "name"}|null}
  *
- * Without salesChannelId it uses the first channel the product is visible in.
+ * Ids are accepted in any case and returned in lowercase.
+ * Without salesChannelId it uses the first channel the product is visible in,
+ * else the first storefront channel. If the shop has none, only the product's
+ * own and its parent's assignments are resolved (salesChannelId null).
  * The category name is in the administration's content language if the
  * channel offers it, else in the channel's default language.
  *
@@ -37,6 +43,7 @@ class EffectiveAssignmentController extends AbstractController
         private readonly AssignmentResolver $resolver,
         private readonly AdminSalesChannelLookup $lookup,
         private readonly AbstractSalesChannelContextFactory $contextFactory,
+        private readonly AssignmentSource $source,
     ) {
     }
 
@@ -48,20 +55,20 @@ class EffectiveAssignmentController extends AbstractController
     )]
     public function effectiveAssignment(string $productId, Request $request, Context $context): JsonResponse
     {
+        $productId = strtolower($productId);
         if (!Uuid::isValid($productId)) {
             return $this->error(Response::HTTP_BAD_REQUEST, 'productId is not a valid id.');
         }
-        $productId = strtolower($productId);
         if (!$this->lookup->productExists($productId)) {
             return $this->error(Response::HTTP_NOT_FOUND, 'Product not found.');
         }
 
         $salesChannelId = $request->query->get('salesChannelId');
         if (\is_string($salesChannelId) && $salesChannelId !== '') {
+            $salesChannelId = strtolower($salesChannelId);
             if (!Uuid::isValid($salesChannelId)) {
                 return $this->error(Response::HTTP_BAD_REQUEST, 'salesChannelId is not a valid id.');
             }
-            $salesChannelId = strtolower($salesChannelId);
             if (!$this->lookup->salesChannelExists($salesChannelId)) {
                 return $this->error(Response::HTTP_NOT_FOUND, 'Sales channel not found.');
             }
@@ -70,7 +77,11 @@ class EffectiveAssignmentController extends AbstractController
         }
 
         if ($salesChannelId === null) {
-            return new JsonResponse(['productId' => $productId, 'salesChannelId' => null, 'source' => 'none', 'setupIds' => [], 'category' => null]);
+            return new JsonResponse([
+                'productId' => $productId,
+                'salesChannelId' => null,
+                ...$this->withoutSalesChannel($productId)->jsonSerialize(),
+            ]);
         }
 
         $salesChannelContext = $this->contextFactory->create(Uuid::randomHex(), $salesChannelId, [
@@ -82,6 +93,16 @@ class EffectiveAssignmentController extends AbstractController
             'salesChannelId' => $salesChannelId,
             ...$this->resolver->resolve($productId, $salesChannelContext)->jsonSerialize(),
         ]);
+    }
+
+    /**
+     * Without any sales channel only the product levels can be resolved.
+     */
+    private function withoutSalesChannel(string $productId): EffectiveAssignment
+    {
+        $product = $this->source->productAssignments($productId);
+
+        return ($product === null ? null : ProductLevelAssignment::resolve($product)) ?? EffectiveAssignment::none();
     }
 
     private function error(int $status, string $detail): JsonResponse

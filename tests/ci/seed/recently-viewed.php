@@ -6,8 +6,7 @@
  *
  *   products A, B, C, D   active, visible in the base sales channel
  *   setup                 type recentlyViewed, 8 products, active
- *   customer              own customer (MN-REC-CI-RV), password RECENTLY_VIEWED_CUSTOMER_PASSWORD
- *                         of RecentlyViewedStorefrontTest; its list is reset by the tests
+ *   (customers: RecentlyViewedStorefrontTest creates and deletes its own per test)
  *   storefront URLs       a domain of the base sales channel (English if there is one)
  *                         and, if it exists, a German one
  *
@@ -15,7 +14,6 @@
  */
 
 use Doctrine\DBAL\Connection;
-use Shopware\Core\Checkout\Customer\CustomerDefinition;
 use Shopware\Core\Content\Product\Aggregate\ProductVisibility\ProductVisibilityDefinition;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
@@ -62,48 +60,6 @@ $recentlyViewedRepository('mn_recommendation_setup')->upsert([[
     'active' => true,
 ]], $context);
 
-$recentlyViewedCustomerId = $recentlyViewedId('customer');
-if ($connection->fetchOne('SELECT 1 FROM customer WHERE id = UNHEX(:id)', ['id' => $recentlyViewedCustomerId]) === false) {
-    $recentlyViewedSalesChannel = $connection->fetchAssociative(
-        'SELECT LOWER(HEX(country_id)) AS countryId, LOWER(HEX(customer_group_id)) AS groupId FROM sales_channel WHERE id = UNHEX(:id)',
-        ['id' => $salesChannelId],
-    ) ?: throw new RuntimeException('Missing sales channel.');
-    $recentlyViewedSalutationId = $hex($connection->fetchOne('SELECT LOWER(HEX(id)) FROM salutation LIMIT 1'));
-    $recentlyViewedAddressId = $recentlyViewedId('customer-address');
-    // Older 6.7 releases still require a default payment method on the customer.
-    $recentlyViewedCustomerDefinition = $container->get(CustomerDefinition::class);
-    assert($recentlyViewedCustomerDefinition instanceof CustomerDefinition);
-    $recentlyViewedPayment = $recentlyViewedCustomerDefinition->getField('defaultPaymentMethodId') !== null
-        ? ['defaultPaymentMethodId' => $hex($connection->fetchOne('SELECT LOWER(HEX(id)) FROM payment_method WHERE active = 1 ORDER BY position LIMIT 1'))]
-        : [];
-
-    $recentlyViewedRepository('customer')->create([[
-        'id' => $recentlyViewedCustomerId,
-        'salesChannelId' => $salesChannelId,
-        'groupId' => $hex($recentlyViewedSalesChannel['groupId']),
-        'customerNumber' => 'MN-REC-CI-RV',
-        'salutationId' => $recentlyViewedSalutationId,
-        'firstName' => 'Ci',
-        'lastName' => 'Recently Viewed',
-        'email' => 'mn-recommendations-rv-ci@example.com',
-        // RecentlyViewedStorefrontTest::CUSTOMER_PASSWORD
-        'password' => 'shopware-ci-rv',
-        'defaultBillingAddressId' => $recentlyViewedAddressId,
-        'defaultShippingAddressId' => $recentlyViewedAddressId,
-        'addresses' => [[
-            'id' => $recentlyViewedAddressId,
-            'salutationId' => $recentlyViewedSalutationId,
-            'firstName' => 'Ci',
-            'lastName' => 'Recently Viewed',
-            'street' => 'Teststraße 1',
-            'zipcode' => '10115',
-            'city' => 'Berlin',
-            'countryId' => $hex($recentlyViewedSalesChannel['countryId']),
-        ]],
-        ...$recentlyViewedPayment,
-    ]], $context);
-}
-
 /** @var list<array{url: string, locale: string}> $recentlyViewedDomains */
 $recentlyViewedDomains = $connection->fetchAllAssociative(
     'SELECT d.url, l.code AS locale
@@ -128,8 +84,6 @@ $recentlyViewedUrl ??= $recentlyViewedDomains[0]['url'] ?? null;
 
 $recentlyViewedVariables = [
     'MN_RECOMMENDATIONS_RV_SETUP_ID' => $recentlyViewedId('setup'),
-    'MN_RECOMMENDATIONS_RV_CUSTOMER_ID' => $recentlyViewedCustomerId,
-    'MN_RECOMMENDATIONS_RV_CUSTOMER_EMAIL' => 'mn-recommendations-rv-ci@example.com',
 ];
 foreach ($recentlyViewedNames as $recentlyViewedName) {
     $recentlyViewedVariables['MN_RECOMMENDATIONS_RV_PRODUCT_' . strtoupper($recentlyViewedName) . '_ID'] = $recentlyViewedId('product-' . $recentlyViewedName);

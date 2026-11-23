@@ -35,10 +35,10 @@ class DbalAssignmentSource implements AssignmentSource
 
     public function productAssignments(string $productId): ?array
     {
+        $productId = strtolower($productId);
         if (!Uuid::isValid($productId)) {
             return null;
         }
-        $productId = strtolower($productId);
 
         $rows = $this->connection->fetchAllAssociative(
             'SELECT LOWER(HEX(product.parent_id)) AS parent_id,
@@ -75,6 +75,7 @@ class DbalAssignmentSource implements AssignmentSource
 
     public function categoryPath(string $productId, SalesChannelContext $context): array
     {
+        $productId = strtolower($productId);
         if (!Uuid::isValid($productId)) {
             return [];
         }

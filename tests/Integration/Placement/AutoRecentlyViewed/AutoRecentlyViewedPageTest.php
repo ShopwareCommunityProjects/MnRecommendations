@@ -217,7 +217,7 @@ class AutoRecentlyViewedPageTest extends IntegrationTestCase
         }
         $onD = ['placement' => AutoRecentlyViewedPlacement::NAME, 'productId' => $products['D']];
 
-        // without consent: nothing, even with a history cookie
+        // without consent and without history: nothing
         static::assertSame(Response::HTTP_NO_CONTENT, $this->widget($onD)->getStatusCode(), 'no consent, no history');
 
         // consent without viewed products: nothing

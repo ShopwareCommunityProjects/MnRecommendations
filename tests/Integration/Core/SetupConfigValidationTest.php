@@ -126,6 +126,21 @@ class SetupConfigValidationTest extends IntegrationTestCase
         static::assertTrue($this->exists($valid));
     }
 
+    public function testASyncUpsertWithOnlyTheConfigIsValidatedWithTheStoredType(): void
+    {
+        $this->swapValidator();
+        $id = Uuid::randomHex();
+        static::json(static::adminApi('POST', '/api/mn-recommendation-setup', ['id' => $id, 'name' => 'T14 sync config only ' . $id, 'type' => self::TYPE, 'config' => ['v' => 1]]), 204);
+        $this->created[] = $id;
+
+        // an upsert of an existing setup with only the config becomes an update without the type
+        static::assertSame([['/config/0', self::ERROR_BAD]], $this->errors($this->syncConfig($id, ['v' => 1, 'bad' => true])));
+        static::assertSame('{"v": 1}', $this->storedConfig($id));
+
+        static::json($this->syncConfig($id, ['v' => 1, 'rules' => []]), 200);
+        static::assertSame('{"v": 1, "rules": []}', $this->storedConfig($id));
+    }
+
     /**
      * Replaces the registered validator by one that also knows the fake type.
      */
@@ -155,6 +170,18 @@ class SetupConfigValidationTest extends IntegrationTestCase
 
         $this->dispatcher()->removeListener(PreWriteValidationEvent::class, [static::service(SetupConfigValidator::class), 'validate']);
         $this->dispatcher()->addListener(PreWriteValidationEvent::class, [$this->swapped, 'validate']);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function syncConfig(string $id, array $config): Response
+    {
+        return static::adminApi('POST', '/api/_action/sync', ['setups' => [
+            'entity' => 'mn_recommendation_setup',
+            'action' => 'upsert',
+            'payload' => [['id' => $id, 'config' => $config]],
+        ]]);
     }
 
     private function dispatcher(): EventDispatcherInterface

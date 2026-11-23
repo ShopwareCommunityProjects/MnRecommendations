@@ -26,7 +26,17 @@ class RegistryEndpointTest extends IntegrationTestCase
             ];
         }
 
-        static::assertSame($expected, static::json(static::adminApi('GET', '/api/_action/mn-recommendations/types')));
+        $response = static::json(static::adminApi('GET', '/api/_action/mn-recommendations/types'));
+        static::assertSame($expected, $response);
+
+        // the comparison above proves nothing if the registry is empty: the built-in types are listed
+        $byName = array_column($expected, null, 'name');
+        foreach (['recentlyViewed' => [true, false], 'alsoBought' => [false, true], 'ruleBased' => [false, true]] as $name => [$shopperSpecific, $requiresSource]) {
+            static::assertArrayHasKey($name, $byName, $name . ' is listed');
+            static::assertSame('mn-recommendations.types.' . $name . '.label', $byName[$name]['labelSnippet']);
+            static::assertSame($shopperSpecific, $byName[$name]['isShopperSpecific'], $name);
+            static::assertSame($requiresSource, $byName[$name]['requiresSourceProduct'], $name);
+        }
     }
 
     public function testThePlacementsEndpointListsTheRegisteredPlacements(): void
@@ -41,7 +51,17 @@ class RegistryEndpointTest extends IntegrationTestCase
             ];
         }
 
-        static::assertSame($expected, static::json(static::adminApi('GET', '/api/_action/mn-recommendations/placements')));
+        $response = static::json(static::adminApi('GET', '/api/_action/mn-recommendations/placements'));
+        static::assertSame($expected, $response);
+
+        // the built-in placements are listed (the CMS element is no placement row of the tab)
+        $byName = array_column($expected, null, 'name');
+        foreach (['cart' => null, 'offcanvasCart' => null, 'checkout' => null, 'autoRecentlyViewed' => ['recentlyViewed']] as $name => $allowedTypes) {
+            static::assertArrayHasKey($name, $byName, $name . ' is listed');
+            static::assertSame('mn-recommendations.placements.' . $name . '.label', $byName[$name]['labelSnippet']);
+            static::assertSame($allowedTypes, $byName[$name]['allowedTypes'], $name);
+        }
+        static::assertTrue($byName['autoRecentlyViewed']['supportsSalesChannelSwitch']);
     }
 
     public function testTheEndpointsNeedAuthentication(): void

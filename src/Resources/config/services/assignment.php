@@ -34,7 +34,7 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(EffectiveAssignmentController::class)
         ->public()
-        ->args([service(AssignmentResolver::class), service(AdminSalesChannelLookup::class), service(SalesChannelContextFactory::class)])
+        ->args([service(AssignmentResolver::class), service(AdminSalesChannelLookup::class), service(SalesChannelContextFactory::class), service(AssignmentSource::class)])
         ->call('setContainer', [service('service_container')])
         ->tag('controller.service_arguments');
 };

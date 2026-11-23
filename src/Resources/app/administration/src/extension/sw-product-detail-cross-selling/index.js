@@ -20,6 +20,7 @@ Shopware.Component.override('sw-product-detail-cross-selling', {
             mnEffectiveFailed: false,
             mnSalesChannelId: null,
             mnDirty: false,
+            mnRequestId: 0,
         };
     },
 
@@ -106,20 +107,27 @@ Shopware.Component.override('sw-product-detail-cross-selling', {
                 return;
             }
 
+            // Only the latest request may update the card: quick sales channel switches
+            // can answer out of order.
+            const token = ++this.mnRequestId;
             this.mnEffectiveLoading = true;
             this.mnEffectiveFailed = false;
             try {
                 const effective = await this.mnEffectiveApi.get(productId, this.mnSalesChannelId);
-                if (effective.productId !== productId.toLowerCase()) {
+                if (token !== this.mnRequestId || effective.productId !== productId.toLowerCase()) {
                     return;
                 }
                 this.mnEffective = effective;
                 this.mnSalesChannelId = effective.salesChannelId ?? this.mnSalesChannelId;
             } catch {
-                this.mnEffective = null;
-                this.mnEffectiveFailed = true;
+                if (token === this.mnRequestId) {
+                    this.mnEffective = null;
+                    this.mnEffectiveFailed = true;
+                }
             } finally {
-                this.mnEffectiveLoading = false;
+                if (token === this.mnRequestId) {
+                    this.mnEffectiveLoading = false;
+                }
             }
         },
 

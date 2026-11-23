@@ -19,6 +19,8 @@ Shopware.Component.register('mn-recommendations-assignment-card', {
 
     inject: ['repositoryFactory', 'acl'],
 
+    mixins: [Shopware.Mixin.getByName('notification')],
+
     emits: ['change'],
 
     props: {
@@ -130,6 +132,11 @@ Shopware.Component.register('mn-recommendations-assignment-card', {
     },
 
     watch: {
+        // A new collection (the owner was reloaded, e.g. after saving) has its own origin.
+        assignments() {
+            this.removed = {};
+        },
+
         neededSetupIds: {
             immediate: true,
             handler(ids) {
@@ -147,10 +154,17 @@ Shopware.Component.register('mn-recommendations-assignment-card', {
 
             const criteria = new Criteria(1, missing.length);
             criteria.setIds(missing);
-            const result = await this.setupRepository.search(criteria, Shopware.Context.api);
-            result.forEach((setup) => {
-                this.setups[setup.id] = setup;
-            });
+            try {
+                const result = await this.setupRepository.search(criteria, Shopware.Context.api);
+                result.forEach((setup) => {
+                    this.setups[setup.id] = setup;
+                });
+            } catch {
+                // Keep the names loaded so far; the missing ones show as unknown until the next load.
+                this.createNotificationError({
+                    message: this.$t('mn-recommendations-assignment.card.setupLoadError'),
+                });
+            }
         },
 
         setupName(setupId) {

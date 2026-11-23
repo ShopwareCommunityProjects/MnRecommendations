@@ -11,7 +11,8 @@
             "hiddenSetup": "Setup (keine Berechtigung zum Ansehen)",
             "inactiveSetup": "{name} (inaktiv)",
             "setupCount": "{count} Setup | {count} Setups",
-            "noPrivilege": "Du brauchst die Berechtigung, Empfehlungs-Setups und -Zuweisungen anzusehen, um die zugewiesenen Setups zu sehen und zu ändern."
+            "noPrivilege": "Du brauchst die Berechtigung, Empfehlungs-Setups und -Zuweisungen anzusehen, um die zugewiesenen Setups zu sehen und zu ändern.",
+            "setupLoadError": "Die Empfehlungs-Setups konnten nicht geladen werden."
         },
         "product": {
             "title": "Empfehlungen",

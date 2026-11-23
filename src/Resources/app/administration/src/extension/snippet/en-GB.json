@@ -11,7 +11,8 @@
             "hiddenSetup": "Setup (no permission to view)",
             "inactiveSetup": "{name} (inactive)",
             "setupCount": "{count} setup | {count} setups",
-            "noPrivilege": "You need the permission to view recommendation setups and assignments to see and change the assigned setups."
+            "noPrivilege": "You need the permission to view recommendation setups and assignments to see and change the assigned setups.",
+            "setupLoadError": "The recommendation setups could not be loaded."
         },
         "product": {
             "title": "Recommendations",

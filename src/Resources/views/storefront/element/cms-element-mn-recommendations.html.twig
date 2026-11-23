@@ -1,0 +1,35 @@
+{#
+    Shopping Experiences element mn-recommendations (R16). element.data is a
+    Mn\Recommendations\Cms\RecommendationsElementData: one item per setup, rendered
+    directly or as a placeholder for the widget route. No items: no output (R20).
+#}
+{% block element_mn_recommendations %}
+    {% set mnData = element.data %}
+    {% if mnData and mnData.items|length > 0 %}
+        <div class="cms-element-mn-recommendations">
+            {% for mnItem in mnData.items %}
+                {% block element_mn_recommendations_item %}
+                    {% if mnItem.placeholder %}
+                        {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/placeholder.html.twig' with {
+                            placement: 'mn-recommendations',
+                            setupId: mnItem.setupId,
+                            productId: mnItem.productId,
+                            parentProductId: mnItem.parentProductId,
+                            requiresCookie: mnItem.requiresCookie,
+                            boxLayout: mnData.layout.boxLayout,
+                            displayMode: mnData.layout.displayMode,
+                            elMinWidth: mnData.layout.elMinWidth
+                        } only %}
+                    {% else %}
+                        {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/recommendations.html.twig' with {
+                            result: mnItem.result,
+                            boxLayout: mnData.layout.boxLayout,
+                            displayMode: mnData.layout.displayMode,
+                            elMinWidth: mnData.layout.elMinWidth
+                        } %}
+                    {% endif %}
+                {% endblock %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

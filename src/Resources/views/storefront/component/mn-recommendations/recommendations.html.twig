@@ -1,0 +1,98 @@
+{#
+    Recommendations of one setup: heading and a product slider with the shop's product boxes.
+    Renders nothing for an empty result (R20).
+
+    Variables:
+    - result       Mn\Recommendations\Core\RecommendationResult (required)
+    - boxLayout    product box layout: standard (default), image, minimal
+    - displayMode  image display mode: standard (default), cover, contain
+    - elMinWidth   minimum product box width (default 300px)
+
+    Each product box wrapper carries data-mn-recommendation-setup, -placement and -type (R24).
+    Public blocks: component_mn_recommendations_*.
+#}
+{% block component_mn_recommendations %}
+    {% if result and not result.isEmpty() %}
+        {% set mnBoxLayout = boxLayout|default('standard') %}
+        {% set mnDisplayMode = displayMode|default('standard') %}
+        {% set mnMinWidth = elMinWidth|default('300px') %}
+        {% set mnSetupId = result.setupId %}
+        {% set mnPlacement = result.placement %}
+        {% set mnType = result.type %}
+        {% set mnHeading = result.heading %}
+
+        <div class="mn-recommendations cms-element-product-slider"
+             data-mn-recommendation-setup="{{ mnSetupId }}"
+             data-mn-recommendation-placement="{{ mnPlacement }}"
+             data-mn-recommendation-type="{{ mnType }}">
+
+            {% block component_mn_recommendations_heading %}
+                {% if mnHeading %}
+                    <div class="cms-element-title mn-recommendations-heading">
+                        <h2 class="cms-element-title-paragraph h4">{{ mnHeading }}</h2>
+                    </div>
+                {% endif %}
+            {% endblock %}
+
+            {% block component_mn_recommendations_slider %}
+                {% set mnSliderOptions = {
+                    productboxMinWidth: mnMinWidth,
+                    slider: {
+                        controls: true,
+                        nav: false,
+                        mouseDrag: true,
+                        autoplay: false,
+                        autoplayButtonOutput: false,
+                        ariaLive: true,
+                        gutter: 30,
+                        loop: false,
+                        rewind: true
+                    }
+                } %}
+
+                <div class="base-slider product-slider has-nav has-nav-outside"
+                     data-product-slider="true"
+                     data-product-slider-options="{{ mnSliderOptions|json_encode }}"
+                     role="region"
+                     aria-label="{{ mnHeading ?: 'mnRecommendations.element.ariaLabel'|trans|striptags }}"
+                     tabindex="0">
+
+                    {% block component_mn_recommendations_items %}
+                        <div class="product-slider-container" data-product-slider-container="true">
+                            {% for product in result.products %}
+                                {% block component_mn_recommendations_item %}
+                                    <div class="product-slider-item"
+                                         data-mn-recommendation-setup="{{ mnSetupId }}"
+                                         data-mn-recommendation-placement="{{ mnPlacement }}"
+                                         data-mn-recommendation-type="{{ mnType }}"
+                                         data-mn-recommendation-product="{{ product.id }}">
+                                        {% sw_include '@Storefront/storefront/component/product/card/box.html.twig' with {
+                                            product: product,
+                                            layout: mnBoxLayout,
+                                            displayMode: mnDisplayMode
+                                        } %}
+                                    </div>
+                                {% endblock %}
+                            {% endfor %}
+                        </div>
+                    {% endblock %}
+
+                    {% block component_mn_recommendations_controls %}
+                        <div class="product-slider-controls-container">
+                            <div class="base-slider-controls" data-product-slider-controls="true" role="navigation">
+                                <button class="base-slider-controls-prev product-slider-controls-prev is-nav-prev-outside"
+                                        aria-label="{{ 'general.previous'|trans|striptags }}">
+                                    {% sw_icon 'arrow-head-left' %}
+                                </button>
+                                <button class="base-slider-controls-next product-slider-controls-next is-nav-next-outside"
+                                        aria-label="{{ 'general.next'|trans|striptags }}">
+                                    {% sw_icon 'arrow-head-right' %}
+                                </button>
+                            </div>
+                        </div>
+                    {% endblock %}
+                </div>
+            {% endblock %}
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{#
+    Shopping Experiences block mn-recommendations with the slot `recommendations`.
+
+    The block's margins sit on Shopware's block container around this template, so an
+    element that shows nothing would still leave that space. The style hides the whole
+    block while it holds neither recommendations nor a pending placeholder (R20); it also
+    applies after the widget placeholder removed itself.
+#}
+{% block block_mn_recommendations %}
+    {% set element = block.slots.getSlot('recommendations') %}
+    {% set columns = 1 %}
+
+    {% block block_mn_recommendations_style %}
+        <style>.cms-block-mn-recommendations:not(:has(.mn-recommendations, [data-mn-recommendation-widget])){display:none}</style>
+    {% endblock %}
+
+    {% if element %}
+        <div class="col-12" data-cms-element-id="{{ element.id }}">
+            {% block block_mn_recommendations_inner %}
+                {% sw_include '@Storefront/storefront/element/cms-element-' ~ element.type ~ '.html.twig' ignore missing %}
+            {% endblock %}
+        </div>
+    {% endif %}
+{% endblock %}

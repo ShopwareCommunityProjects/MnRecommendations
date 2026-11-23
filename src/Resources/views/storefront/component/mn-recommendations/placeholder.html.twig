@@ -1,0 +1,36 @@
+{#
+    A placeholder that the storefront plugin MnRecommendationWidget fills from the uncached
+    widget route (frontend.mn-recommendations.widget). The same for every shopper, so it is
+    safe in HTTP-cached pages. Removes itself when there is nothing to show (R20).
+
+    Variables:
+    - placement        mn-recommendations (element, default) or a placement name such as autoRecentlyViewed;
+                       for a placement the route uses the setup configured for it, not setupId
+    - setupId          the setup (element)
+    - productId        optional: the current product
+    - parentProductId  optional: its parent (variants)
+    - requiresCookie   optional: a consent cookie (e.g. mn-recently-viewed); without it no request is sent
+    - boxLayout, displayMode, elMinWidth  optional presentation options
+#}
+{% block component_mn_recommendations_placeholder %}
+    {% set mnWidgetQuery = {
+        placement: placement|default('mn-recommendations'),
+        setupId: setupId|default(null),
+        productId: productId|default(null),
+        parentProductId: parentProductId|default(null),
+        boxLayout: boxLayout|default(null),
+        displayMode: displayMode|default(null),
+        elMinWidth: elMinWidth|default(null)
+    }|filter(value => value is not null and value != '') %}
+
+    {% set mnWidgetOptions = {
+        url: path('frontend.mn-recommendations.widget', mnWidgetQuery)
+    } %}
+
+    <div class="mn-recommendations-placeholder"
+         data-mn-recommendation-widget="true"
+         data-mn-recommendation-widget-options="{{ mnWidgetOptions|json_encode }}"
+         data-mn-recommendation-placement="{{ mnWidgetQuery.placement }}"
+         {% if setupId|default(null) %}data-mn-recommendation-setup="{{ setupId }}"{% endif %}
+         {% if requiresCookie|default(null) %}data-mn-requires-cookie="{{ requiresCookie }}"{% endif %}></div>
+{% endblock %}

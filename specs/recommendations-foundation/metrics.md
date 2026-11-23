@@ -19,6 +19,7 @@ Written during the flow. Read by /retro and /evolve.
 | T6 | 1 (+1 follow-up after approval) | no | yes (minor, accepted: ms timestamps, checkout guests as guests, extra RecentlyViewedHistory class, description snippet) | no |
 | T4 | 2 | no | yes (categoriesRo, MAX_SOURCES=10, displayGroup grouping; ProductFilter variant-family fix added to T4 ownership in round 2) | no (ownership extended by orchestrator) |
 | T8 | 1 (+1 follow-up after approval) | no | yes (inline block style, consent-gated element placeholders, reflection test types, no storefront seed; block template added by orchestrator) | no |
+| T5 | 2 | no | yes (multi-source fallback, padded-limit trigger, service_closure registry, no install hint) | no |
 | T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
 
 ## Outcome

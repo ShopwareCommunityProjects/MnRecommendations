@@ -25,8 +25,11 @@ use Symfony\Component\Validator\ConstraintViolationList;
  * Runs when a setup is inserted or updated with "type" or "config" in the
  * payload. For partial updates the stored type or config fills the missing
  * value, so changing only the type validates the stored config against the
- * new type. The type's validateConfig() error keys become violations with
- * property path /config; an unregistered type becomes a violation on /type.
+ * new type. Each of the type's validateConfig() error keys becomes a violation
+ * on its own property path /config/<n> (n = index of the error), an invalid
+ * config one on /config/0, an unregistered type one on /type. Sub-paths, because
+ * the administration's error resolver can't handle a violation on the root of
+ * a JSON field (it throws, and the save rejection loses the API response).
  * The violation code is the error key (an administration snippet key).
  *
  * Writes from other sources (system context: migrations, other extensions,
@@ -109,13 +112,13 @@ class SetupConfigValidator implements EventSubscriberInterface
 
         $decoded = $this->decode($config);
         if ($decoded === null) {
-            $violations->add($this->violation('The config must be a JSON object.', [], '/config', $config, self::ERROR_INVALID_CONFIG));
+            $violations->add($this->violation('The config must be a JSON object.', [], '/config/0', $config, self::ERROR_INVALID_CONFIG));
 
             return $violations;
         }
 
-        foreach ($registered->validateConfig($decoded) as $errorKey) {
-            $violations->add($this->violation($errorKey, ['{{ type }}' => $registered->getName()], '/config', $decoded, $errorKey));
+        foreach ($registered->validateConfig($decoded) as $index => $errorKey) {
+            $violations->add($this->violation($errorKey, ['{{ type }}' => $registered->getName()], '/config/' . $index, $decoded, $errorKey));
         }
 
         return $violations;

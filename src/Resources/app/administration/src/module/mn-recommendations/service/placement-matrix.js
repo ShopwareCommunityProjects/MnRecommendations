@@ -4,7 +4,7 @@
  * sales_channel_id). A missing row means inactive without a setup (R19, R29).
  * Pure helpers (no Shopware globals), so they can be tested in node.
  */
-import { isTypeAllowed } from './registry';
+import { isTypeAllowed } from './registry.js';
 
 export function buildMatrix(placements, salesChannelIds, settings) {
     const rows = {};
@@ -41,19 +41,20 @@ export function isCellChanged(cell) {
 }
 
 /**
- * The rows to write: changed cells only. For placements without a sales channel
- * switch, a chosen setup is always active.
+ * The rows to write: cells the merchandiser changed. For placements without a
+ * sales channel switch, a chosen setup is stored as active.
  */
 export function collectChanges(matrix, placements) {
     const changes = [];
 
     placements.forEach((placement) => {
         Object.entries(matrix[placement.name] ?? {}).forEach(([salesChannelId, cell]) => {
-            const active = placement.supportsSalesChannelSwitch ? cell.active : cell.setupId !== null;
-
-            if (cell.setupId === cell.originalSetupId && active === cell.originalActive) {
+            // Untouched cells are never rewritten.
+            if (!isCellChanged(cell)) {
                 return;
             }
+
+            const active = placement.supportsSalesChannelSwitch ? cell.active : cell.setupId !== null;
 
             changes.push({
                 id: cell.id,

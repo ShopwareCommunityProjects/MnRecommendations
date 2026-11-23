@@ -1,7 +1,8 @@
 /*
- * Extracts the type config errors from a failed setup write. The server rejects
- * an invalid type or config with a WriteConstraintViolation on the path /config
- * (pointer "/config" for a single write, "/0/config" for a sync write). The type's
+ * Extracts the type config errors from a failed setup write (the rejection of
+ * repository.save()). The server rejects an invalid config with one
+ * WriteConstraintViolation per error on /config/<n> (pointer e.g. "/0/config/1")
+ * and an unknown type on /type. The type's
  * validateConfig() returns error keys; they arrive as the violation code, and
  * their texts are the snippets "global.error-codes.<key>" (as for sw-field-error).
  * Pure helpers (no Shopware globals), so they can be tested in node.

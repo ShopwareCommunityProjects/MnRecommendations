@@ -7,7 +7,7 @@
  *     [{name, labelSnippet, supportsSalesChannelSwitch, allowedTypes}]
  * Both lists are loaded once per admin session; a failed request is retried on the next call.
  */
-import { normalizePlacements, normalizeTypes } from './registry';
+import { normalizePlacements, normalizeTypes } from './registry.js';
 
 const cache = {};
 

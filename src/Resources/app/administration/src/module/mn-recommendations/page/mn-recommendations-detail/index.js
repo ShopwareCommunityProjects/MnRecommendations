@@ -7,8 +7,6 @@ import { configErrorMessages } from '../../service/config-errors';
 const { Mixin } = Shopware;
 const { mapPropertyErrors } = Shopware.Component.getComponentHelper();
 
-export const MAX_PRODUCTS_LIMIT = 48;
-
 /**
  * Create and edit a recommendation setup (R12): name, type (registered types,
  * including those of other extensions, R22), type config, exclusions, maximum
@@ -46,7 +44,6 @@ Shopware.Component.register('mn-recommendations-detail', {
             isLoading: false,
             isSaveSuccessful: false,
             configErrors: [],
-            maxProductsLimit: MAX_PRODUCTS_LIMIT,
         };
     },
 
@@ -246,7 +243,6 @@ Shopware.Component.register('mn-recommendations-detail', {
             this.configErrors = [];
 
             const isNew = this.setup.isNew();
-            const failedResponse = this.captureFailedResponse();
 
             return this.setupRepository
                 .save(this.setup)
@@ -265,8 +261,7 @@ Shopware.Component.register('mn-recommendations-detail', {
                     void this.loadSetup();
                 })
                 .catch((exception) => {
-                    const response = exception?.response ? exception : failedResponse.error;
-                    this.configErrors = configErrorMessages(response, this.$t.bind(this), this.$te.bind(this));
+                    this.configErrors = configErrorMessages(exception, this.$t.bind(this), this.$te.bind(this));
 
                     this.createNotificationError({
                         message: this.configErrors.length > 0
@@ -275,33 +270,8 @@ Shopware.Component.register('mn-recommendations-detail', {
                     });
                 })
                 .finally(() => {
-                    failedResponse.stop();
                     this.isLoading = false;
                 });
-        },
-
-        /**
-         * Keeps the failed write response of the next save. The core error resolver
-         * throws a TypeError for a violation on a JSON field's root path ("/config"),
-         * so the rejection of repository.save() doesn't carry the response then.
-         */
-        captureFailedResponse() {
-            const httpClient = Shopware.Application.getContainer('init').httpClient;
-            const capture = { error: null, stop: () => {} };
-
-            const id = httpClient.interceptors.response.use(null, (error) => {
-                const url = error?.config?.url ?? '';
-
-                if (url.includes('mn-recommendation-setup') || url.includes('_action/sync')) {
-                    capture.error = error;
-                }
-
-                return Promise.reject(error);
-            });
-
-            capture.stop = () => httpClient.interceptors.response.eject(id);
-
-            return capture;
         },
 
         onCancel() {

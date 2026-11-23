@@ -75,13 +75,13 @@ class SetupConfigValidatorTest extends TestCase
         static::assertCount(1, $exceptions);
         static::assertSame('/0', $exceptions[0]->getPath());
         static::assertSame([
-            ['/config', self::ERRORS[0]],
-            ['/config', self::ERRORS[1]],
+            ['/config/0', self::ERRORS[0]],
+            ['/config/1', self::ERRORS[1]],
         ], $this->violations($exceptions[0]));
         static::assertSame([['v' => 1, 'rules' => []]], $this->invalid->validated, 'the type gets the decoded config');
 
         $error = iterator_to_array($exceptions[0]->getErrors(), false)[0];
-        static::assertSame('/0/config', $error['source']['pointer']);
+        static::assertSame('/0/config/0', $error['source']['pointer']);
         static::assertSame(self::ERRORS[0], $error['code']);
     }
 
@@ -115,8 +115,8 @@ class SetupConfigValidatorTest extends TestCase
         ]);
 
         static::assertCount(2, $exceptions);
-        static::assertSame([['/config', SetupConfigValidator::ERROR_INVALID_CONFIG]], $this->violations($exceptions[0]));
-        static::assertSame([['/config', SetupConfigValidator::ERROR_INVALID_CONFIG]], $this->violations($exceptions[1]));
+        static::assertSame([['/config/0', SetupConfigValidator::ERROR_INVALID_CONFIG]], $this->violations($exceptions[0]));
+        static::assertSame([['/config/0', SetupConfigValidator::ERROR_INVALID_CONFIG]], $this->violations($exceptions[1]));
         static::assertSame([], $this->valid->validated);
     }
 
@@ -128,7 +128,7 @@ class SetupConfigValidatorTest extends TestCase
         $exceptions = $this->validate([$this->update($id, ['config' => '{"v":1,"rules":["x"]}'])], $connection);
 
         static::assertCount(1, $exceptions);
-        static::assertSame([['/config', self::ERRORS[0]], ['/config', self::ERRORS[1]]], $this->violations($exceptions[0]));
+        static::assertSame([['/config/0', self::ERRORS[0]], ['/config/1', self::ERRORS[1]]], $this->violations($exceptions[0]));
         static::assertSame([['v' => 1, 'rules' => ['x']]], $this->invalid->validated, 'the new config, not the stored one');
     }
 

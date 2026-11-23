@@ -71,7 +71,7 @@ class SetupConfigValidationTest extends IntegrationTestCase
         $invalid = Uuid::randomHex();
         $response = static::adminApi('POST', '/api/mn-recommendation-setup', ['id' => $invalid, 'name' => 'T2b invalid ' . $invalid, 'type' => self::TYPE, 'config' => ['v' => 2, 'bad' => true]]);
         $this->created[] = $invalid;
-        static::assertSame([['/config', self::ERROR_VERSION], ['/config', self::ERROR_BAD]], $this->errors($response));
+        static::assertSame([['/config/0', self::ERROR_VERSION], ['/config/1', self::ERROR_BAD]], $this->errors($response));
         static::assertFalse($this->exists($invalid));
 
         $valid = Uuid::randomHex();
@@ -89,7 +89,7 @@ class SetupConfigValidationTest extends IntegrationTestCase
 
         // only the config: the stored type validates it
         $response = static::adminApi('PATCH', '/api/mn-recommendation-setup/' . $id, ['config' => ['v' => 1, 'bad' => true]]);
-        static::assertSame([['/config', self::ERROR_BAD]], $this->errors($response));
+        static::assertSame([['/config/0', self::ERROR_BAD]], $this->errors($response));
         static::assertSame('{"v": 1}', $this->storedConfig($id));
 
         // only the type: the stored config is checked against the new type
@@ -115,7 +115,7 @@ class SetupConfigValidationTest extends IntegrationTestCase
             'action' => 'upsert',
             'payload' => [['id' => $invalid, 'name' => 'T2b sync invalid ' . $invalid, 'type' => self::TYPE, 'config' => ['v' => 2]]],
         ]]);
-        static::assertSame([['/config', self::ERROR_VERSION]], $this->errors($response));
+        static::assertSame([['/config/0', self::ERROR_VERSION]], $this->errors($response));
         static::assertFalse($this->exists($invalid));
 
         static::json(static::adminApi('POST', '/api/_action/sync', ['setups' => [
@@ -182,7 +182,8 @@ class SetupConfigValidationTest extends IntegrationTestCase
             static::assertIsString($pointer);
             static::assertIsString($error['code']);
             // the pointer starts with the command's path, e.g. "/0" or "/setups/0"
-            $errors[] = [(string) strrchr($pointer, '/'), $error['code']];
+            static::assertMatchesRegularExpression('#/(config/\d+|type)$#', $pointer);
+            $errors[] = [(string) preg_replace('#^.*?(/(?:config/\d+|type))$#', '$1', $pointer), $error['code']];
         }
 
         return $errors;

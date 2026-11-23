@@ -18,7 +18,8 @@ import {
  *   modelValue  `null` (not customised, the FEAT-0001 boxes) or {v: 1, size, parts}
  *   disabled    read only
  * Emits `update:modelValue` with `null` or a normalized v1 value, only on user changes.
- * A value of another version is shown read only and kept unchanged (as type configs, R24).
+ * A value of another version is shown read only and kept unchanged (as type configs, R24);
+ * so is an unreadable value (not an object or without "v"), with its own message.
  */
 Shopware.Component.register('mn-recommendations-box-settings', {
     template,
@@ -26,8 +27,9 @@ Shopware.Component.register('mn-recommendations-box-settings', {
     emits: ['update:modelValue'],
 
     props: {
+        // No type: a broken stored value ('' or a list) must reach the editor without a
+        // prop warning and is shown read only (see isUnreadable).
         modelValue: {
-            type: Object,
             required: false,
             default: null,
         },
@@ -50,6 +52,14 @@ Shopware.Component.register('mn-recommendations-box-settings', {
     computed: {
         isSupported() {
             return isSupported(this.modelValue);
+        },
+
+        /** Not an object or without "v": nothing to name a version for. */
+        isUnreadable() {
+            const value = this.modelValue;
+
+            return !this.isSupported
+                && (value === null || typeof value !== 'object' || Array.isArray(value) || value.v === undefined);
         },
 
         isCustomised() {

@@ -21,6 +21,7 @@
             "summary": {
                 "default": "Standard"
             },
+            "unreadableValue": "Diese Produktbox-Einstellungen können nicht gelesen werden. Sie bleiben unverändert.",
             "unsupportedVersion": "Diese Produktbox-Einstellungen wurden in Version {version} gespeichert, die diese Administration nicht bearbeiten kann. Sie bleiben unverändert."
         }
     },

@@ -164,5 +164,7 @@ test('summary: "Default" when not customised, else size and parts in both langua
         for (const size of SIZES) t(`mn-recommendations.boxSettings.size.${size}`);
         t(`global.error-codes.${ERROR_NAME_OR_IMAGE_REQUIRED}`);
         t(`global.error-codes.${ERROR_INVALID}`);
+        t('mn-recommendations.boxSettings.unreadableValue');
+        t('mn-recommendations.boxSettings.unsupportedVersion');
     }
 });

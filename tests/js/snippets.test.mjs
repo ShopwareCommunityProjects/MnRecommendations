@@ -3,6 +3,8 @@
  * Generic: finds every en-GB/de-DE pair below src/ and examples/ (administration
  * `.../en-GB.json` at any depth, storefront `.../<name>.en-GB.json`), so new components
  * that own snippet files are covered without changing this test.
+ * A pair also fails when a value is an empty (or whitespace-only) string or not a string,
+ * so an untranslated placeholder counts as missing.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

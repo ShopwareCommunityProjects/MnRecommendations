@@ -7,7 +7,12 @@
         class="mn-recommendations-box-settings__unsupported"
         variant="attention"
     >
-        {{ $t('mn-recommendations.boxSettings.unsupportedVersion', { version: modelValue?.v }) }}
+        <template v-if="isUnreadable">
+            {{ $t('mn-recommendations.boxSettings.unreadableValue') }}
+        </template>
+        <template v-else>
+            {{ $t('mn-recommendations.boxSettings.unsupportedVersion', { version: modelValue.v }) }}
+        </template>
     </mt-banner>
     {% endblock %}
 

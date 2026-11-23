@@ -21,6 +21,7 @@
             "summary": {
                 "default": "Default"
             },
+            "unreadableValue": "These product box settings can't be read. They are kept unchanged.",
             "unsupportedVersion": "These product box settings were saved in version {version}, which this administration can't edit. They are kept unchanged."
         }
     },

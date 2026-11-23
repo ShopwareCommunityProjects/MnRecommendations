@@ -47,7 +47,12 @@ final class StaticAssignmentSource implements AssignmentSource
     /**
      * @var array<string, int> method name => number of calls
      */
-    public array $calls = ['productAssignments' => 0, 'categoryPath' => 0, 'categoryAssignments' => 0];
+    public array $calls = ['productAssignments' => 0, 'productAssignmentsMany' => 0, 'categoryPath' => 0, 'categoryPaths' => 0, 'categoryAssignments' => 0];
+
+    /**
+     * @var list<list<string>> the product ids of each productAssignmentsMany() and categoryPaths() call
+     */
+    public array $batches = [];
 
     /**
      * @var list<list<string>> the category ids of each categoryAssignments() call
@@ -65,6 +70,14 @@ final class StaticAssignmentSource implements AssignmentSource
     {
         ++$this->calls['productAssignments'];
 
+        return $this->product($productId);
+    }
+
+    /**
+     * @return array{parentId: string|null, own: list<string>, parent: list<string>}|null
+     */
+    private function product(string $productId): ?array
+    {
         return match ($productId) {
             self::SHIRT, self::POLO_SHIRT, self::BARE_PARENT, self::LOOSE => ['parentId' => null, 'own' => [], 'parent' => []],
             self::OWN, self::PARENT => ['parentId' => null, 'own' => [self::U], 'parent' => []],
@@ -75,10 +88,34 @@ final class StaticAssignmentSource implements AssignmentSource
         };
     }
 
+    public function productAssignmentsMany(array $productIds): array
+    {
+        ++$this->calls['productAssignmentsMany'];
+        $this->batches[] = $productIds;
+
+        return array_filter(array_combine($productIds, array_map($this->product(...), $productIds)), static fn (?array $product): bool => $product !== null);
+    }
+
     public function categoryPath(string $productId, SalesChannelContext $context): array
     {
         ++$this->calls['categoryPath'];
 
+        return $this->path($productId);
+    }
+
+    public function categoryPaths(array $productIds, SalesChannelContext $context): array
+    {
+        ++$this->calls['categoryPaths'];
+        $this->batches[] = $productIds;
+
+        return array_filter(array_combine($productIds, array_map($this->path(...), $productIds)), static fn (array $path): bool => $path !== []);
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    private function path(string $productId): array
+    {
         $shirts = [self::ROOT => 'Catalogue', self::SHIRTS => 'Shirts'];
 
         return match ($productId) {

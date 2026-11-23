@@ -2,27 +2,27 @@
 
 R28: a page with one recommendation placement may take at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. R29 adds the automatic recently-viewed block, which appears on most pages.
 
-Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)).
+Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b.
 
 ## Result
 
+All 18 cases meet R28 (`APP_ENV=prod`, after T15b):
+
 | Area | R28 (≤ 100 ms) |
 |---|---|
-| Product page: element with `ruleBased`, `alsoBought` (with its `ruleBased` fallback), "assigned", variant page | **met**: +22 to +25 ms |
+| Product page: element with `ruleBased`, `alsoBought` (with its `ruleBased` fallback), "assigned", variant page | **met**: +17 to +24 ms |
 | Automatic recently-viewed block: page render (category and product page) | **met**: ±1 ms |
-| Widget requests (`recentlyViewed`, 20 viewed products) | **met**: 32 to 34 ms per request, +15 ms over an empty widget request |
+| Widget requests (`recentlyViewed`, 20 viewed products) | **met**: 42 ms per request, +22 ms over an empty widget request |
 | Shopper without consent | **0 widget requests** (browser check) |
-| Cart, off-canvas cart, confirm page with `alsoBought`, enough co-purchase data | **met**: +9 to +11 ms |
-| Off-canvas cart with 1 product, `alsoBought` (with fallback) | **met**: +38 ms |
-| Cart, off-canvas cart, confirm page with `ruleBased` and a `priceRange` rule, 10 products | **not met**: +476 to +486 ms |
-| Cart with 10 products without co-purchase data, `alsoBought` (fallback for all 10) | **not met**: +504 ms |
+| Cart, off-canvas cart, confirm page with `alsoBought`, enough co-purchase data | **met**: +10 to +11 ms |
+| Off-canvas cart with 1 product, `alsoBought` (with fallback) | **met**: +22 ms |
+| Cart, off-canvas cart, confirm page with `ruleBased` and a `priceRange` rule, 10 products | **met**: +78 to +79 ms (T15: +476 to +486 ms, not met) |
+| Cart with 10 products without co-purchase data, `alsoBought` (fallback for all 10) | **met**: +79 ms (T15: +504 ms, not met) |
 
-The failures come from two causes, both profiled below:
+T15 found two causes for the cart-path failures (profile below, under "Before T15b"). T15b fixed both without changing which products are recommended:
 
-1. **`priceRange` with many active rules.** The `ruleBased` candidate search filters on `cheapestPrice`. The DAL expands that into a `COALESCE` over every rule id in the shopper's context (at most the first `dal.max_rule_prices` = 100). In the test shop, a logged-in customer with a filled cart matches more than 100 rules (the first 100 are used, and a warning is logged), so each search costs about 45 ms instead of 4 ms. A cart runs one search per product, up to 10. Guests on the product page match few rules and aren't affected. Restricting the search to the rule ids that can carry product prices (rule area `product`) brings these cases to +79 to +80 ms (experiment below).
-2. **10 × `AssignmentResolver::resolve()` in the `alsoBought` fallback.** Each call costs about 14 queries: the product's category, then Shopware's `CategoryBreadcrumbBuilder`, which loads the product and its main categories again, twice. With the rule fix, the fallback case still takes +131 ms. A batched `resolveMany()` is needed.
-
-Follow-up: task T15b in `specs/recommendations-foundation/tasks.md`.
+1. **`priceRange` with many active rules.** The `ruleBased` candidate search filters on `cheapestPrice`. The DAL expands that into a `COALESCE` over every rule id in the shopper's context (at most the first `dal.max_rule_prices` = 100). In the test shop, a logged-in customer with a filled cart matches more than 100 rules, so each search cost about 45 ms instead of 4 ms, once per cart product (up to 10). **Fix:** around the candidate search only, `RuleBasedType` narrows the context's rule ids to those core would use (the first `dal.max_rule_prices`, in the context's order) that also have product prices (`product_price`, loaded once per request), and restores them afterwards. The dropped ids only added terms that are always NULL, so the result is the same (integration test `PriceRuleScopeTest`). With locked context rules the search runs un-narrowed. Listeners of the product search events during that search see the reduced rule ids.
+2. **10 × `AssignmentResolver::resolve()` in the `alsoBought` fallback.** Each call cost about 14 queries, most of them in Shopware's `CategoryBreadcrumbBuilder`. **Fix:** an internal `AssignmentResolver::resolveMany()`: the product assignments in one query, the categories of the products without own or parent assignments in one product search (with their main and all categories), Shopware's SEO-category choice made in PHP, and the category assignments in one query. Where that choice can't be made like core's (a product only in a product stream's category; a tie between categories of the same level and visibility), core's `getProductSeoCategory()` decides for that product. A parity test (`ResolveManyParityTest`) compares the choice with core's for six product shapes and `resolveMany()` with `resolve()`.
 
 ## Test shop
 
@@ -48,7 +48,52 @@ Follow-up: task T15b in `specs/recommendations-foundation/tasks.md`.
 - Widget requests are compared with the same request without the consent cookie. The route then answers 204 after loading the placement setting and the setup. That baseline is the fixed cost of any storefront request; the storefront JS wouldn't send it at all.
 - `alsoBought`: every seeded product has fewer than 24 co-purchase partners (at most 19, by construction: clusters of 20). With 1 source, the `ruleBased` fallback always runs, which is the slower path. With 10 popular cart products, the summed partners are enough and the fallback doesn't run (`cart-alsoBought`). `cart-alsoBought-fallback` uses 10 products without any pairs.
 
-## Results: `APP_ENV=prod` (representative)
+## Results: `APP_ENV=prod` (representative, after T15b)
+
+Median server time in ms, N = 30 per state. "T15" is the delta measured before the T15b fixes.
+
+| Case | What | Without | With | Delta | T15 | Products | R28 |
+|---|---|---:|---:|---:|---:|---:|---|
+| `pdp-ruleBased-fixed` | product page, element, fixed `ruleBased` | 79.0 | 96.2 | +17.2 | +22.0 | 8 | pass |
+| `pdp-alsoBought-fixed` | product page, element, fixed `alsoBought` (co-purchase + `ruleBased` fallback) | 77.7 | 99.2 | +21.5 | +25.2 | 8 | pass |
+| `pdp-assigned` | product page, element "assigned to this product" (category → `ruleBased`) | 77.6 | 101.1 | +23.5 | +24.4 | 8 | pass |
+| `pdp-variant-alsoBought` | variant page, fixed `alsoBought` (parent as source; parent candidates) | 81.6 | 102.1 | +20.6 | +24.0 | 8 | pass |
+| `pdp-recentlyViewed-element` | product page, element with `recentlyViewed` (placeholder only) | 78.1 | 78.9 | +0.8 | −0.4 | – | pass |
+| `widget-pdp-recentlyViewed` | its widget request, consent, 20 viewed products | 20.2 ¹ | 42.2 | +21.9 | +15.0 | 8 | pass |
+| `cart-alsoBought` | cart, 10 products, `alsoBought` | 161.3 | 172.2 | +10.9 | +8.6 | 8 | pass |
+| `cart-alsoBought-fallback` | cart, 10 products without co-purchase pairs, `alsoBought` → fallback for all | 161.2 | 240.6 | **+79.4** | +503.5 | 8 | pass |
+| `cart-ruleBased` | cart, 10 products, `ruleBased` (10 searches) | 161.1 | 239.8 | **+78.6** | +475.8 | 8 | pass |
+| `cart-ruleBased-categoryOnly` | diagnostic: cart, 10 products, `ruleBased` without `priceRange` | 161.0 | 232.7 | +71.7 | +73.0 | 8 | pass |
+| `offcanvas-alsoBought` | off-canvas cart, 10 products, `alsoBought` | 133.2 | 144.0 | +10.7 | +10.5 | 8 | pass |
+| `offcanvas-ruleBased` | off-canvas cart, 10 products, `ruleBased` | 133.3 | 212.0 | **+78.7** | +478.1 | 8 | pass |
+| `offcanvas-alsoBought-1` | off-canvas cart, 1 product (guest), `alsoBought` with fallback | 103.8 | 126.1 | +22.3 | +38.1 | 8 | pass |
+| `confirm-alsoBought` | confirm page, 10 products, `alsoBought` | 225.0 | 235.4 | +10.4 | +9.4 | 8 | pass |
+| `confirm-ruleBased` | confirm page, 10 products, `ruleBased` | 225.0 | 302.7 | **+77.7** | +485.5 | 8 | pass |
+| `category-auto` | category page, automatic block off → on | 94.5 | 94.7 | +0.2 | −0.1 | – | pass |
+| `pdp-auto` | product page without element, automatic block off → on | 78.5 | 77.3 | −1.2 | −0.5 | – | pass |
+| `widget-auto` | widget request of the automatic block, consent, 20 viewed products | 20.1 ¹ | 42.0 | +21.9 | +15.8 | 8 | pass |
+
+¹ Baseline: the same request without consent (204), which the storefront never sends. The added cost for a shopper with consent is the whole request, 42 ms. It is asynchronous, after the page.
+
+- The four cart-path cases now cost about as much as the diagnostic case without `priceRange` (+72 ms): what remains is the 10 candidate searches, loading the source products and rendering 8 product boxes.
+- Every request was slower in this run than in T15, with and without the placement (product page baseline 78 ms instead of 62 ms, cart 161 ms instead of 146 ms, widget "with" 42 ms instead of 32 ms), on the same data and the same 584 rules. The cause wasn't investigated; other containers were running on the same host. The widget deltas (+6 to +7 ms over T15) follow that drift: the widget requests run no code T15b changed. No case is more than 10 ms worse than in T15.
+
+The automatic block adds nothing measurable to the page render: one placement-settings query, memoized per request and shared with the other placements, plus a placeholder `<div>`.
+
+### Queries after T15b (`APP_ENV=dev`, profiler, N = 2)
+
+| Case | Queries without → with (T15) | Plugin SQL ms (T15) |
+|---|---|---:|
+| `pdp-assigned` | 105 → 132 (105 → 131) | 5.3 (8.0) |
+| `cart-ruleBased` | 114 → 195 (114 → 194) | 30.7 (418.2) |
+| `offcanvas-ruleBased` | 79 → 160 (79 → 159) | 30.5 (414.4) |
+| `confirm-ruleBased` | 113 → 194 (113 → 193) | 30.5 (414.5) |
+| `cart-alsoBought-fallback` | 114 → 202 (114 → 296) | 29.0 (396.6) |
+| `offcanvas-alsoBought-1` | 67 → 93 (67 → 97) | 5.7 (18.5) |
+
+The `ruleBased` cases run the same queries as before plus one (the price rule ids, once per request); each candidate search is cheap again. The fallback case runs 94 fewer queries and now needs 7 more than `cart-ruleBased` (the batched assignment lookup). The rest is the same as in the `ruleBased` cases: 10 candidate searches, loading the 10 source products (for a same-category rule, `SourceProductLoader` still asks Shopware's `CategoryBreadcrumbBuilder` once per source, unchanged in T15b), and loading and rendering the recommended products. Batching that category lookup too would be the next step if this path ever needs to be faster.
+
+## Results: `APP_ENV=prod` before T15b (T15)
 
 Median server time in ms, N = 30 per state.
 
@@ -75,9 +120,7 @@ Median server time in ms, N = 30 per state.
 
 ¹ Baseline: the same request without consent (204), which the storefront never sends. The added cost for a shopper with consent is the whole request, 32 to 34 ms. It is asynchronous, after the page.
 
-The automatic block adds nothing measurable to the page render: one placement-settings query, memoized per request and shared with the other placements, plus a placeholder `<div>`.
-
-## Results: `APP_ENV=dev` (debug, profiler)
+## Results: `APP_ENV=dev` (debug, profiler; T15, before T15b)
 
 Same cases, N = 30. Absolute times are about 1.4× to 5× higher (the debug container, the profiler collecting every request, and Twig debug). Deltas made of Twig and PHP work are inflated. Deltas made of SQL are not: `cart-ruleBased` is +476 ms in both modes. Use the dev numbers for queries, the prod numbers for time.
 
@@ -106,11 +149,11 @@ Same cases, N = 30. Absolute times are about 1.4× to 5× higher (the debug cont
 
 ³ In dev the 204 baseline is slower than the full widget response. This is a dev-mode artefact: the profiler and debug toolbar handle the empty response differently. In prod the baseline is 15 ms faster, as expected.
 
-### Profile of the failing cases
+### Profile of the failing cases (T15, before T15b)
 
 **`ruleBased` in the cart (`cart-ruleBased`, same for off-canvas and confirm).** +80 queries. Ten of them are the per-source candidate searches (`mn-recommendations::rule-based::candidates`), 37 to 79 ms each, 418 ms in total. The same search costs 4.4 ms for a guest on the product page.
 
-The context holds more than 100 rule ids; the SQL contains the cheapest-price accessor for the first 100 (`dal.max_rule_prices`; Shopware logs a warning about the rest), each evaluated 4 times per row (`COALESCE(... JSON_EXTRACT(cheapest_price_accessor, '$.rule<id>.currency<id>.gross') ...)` for the lower and the upper bound). Only 1 of the shop's 584 rules carries product prices. The product listing's price filter pays the same cost. The plugin multiplies it by the number of cart sources.
+The context holds more than 100 rule ids; the SQL contains the cheapest-price accessor for the first 100 (`dal.max_rule_prices`; Shopware logs a warning about the rest), each evaluated 4 times per row (`COALESCE(... JSON_EXTRACT(cheapest_price_accessor, '$.rule<id>.currency<id>.gross') ...)` for the lower and the upper bound). Only 1 of the shop's 584 rules carries product prices. The product listing's price filter pays the same cost. The plugin multiplied it by the number of cart sources.
 
 Without `priceRange` (`cart-ruleBased-categoryOnly`), the 10 searches take 24 ms of SQL and the case passes (+73 ms prod). The remaining time goes to the extra product data and rendering 8 product boxes.
 
@@ -127,7 +170,7 @@ Without `priceRange` (`cart-ruleBased-categoryOnly`), the 10 searches take 24 ms
 
 On the product page the same path costs one `resolve()` (about 14 queries).
 
-**Experiment: product-area rule ids for the candidate search.** In the test shop's copy only, `RuleBasedType::search()` temporarily set the context's rule ids to `SalesChannelContext::getRuleIdsByAreas([RuleAreas::PRODUCT_AREA])`. Reverted afterwards; not in the plugin. Prod, N = 20:
+**Experiment: product-area rule ids for the candidate search.** (T15; T15b then implemented the narrowing with core's cut-off and the rules that have product prices.) In the test shop's copy only, `RuleBasedType::search()` temporarily set the context's rule ids to `SalesChannelContext::getRuleIdsByAreas([RuleAreas::PRODUCT_AREA])`. Reverted afterwards; not in the plugin. Prod, N = 20:
 
 | Case | Without | With | Delta |
 |---|---:|---:|---:|
@@ -170,7 +213,7 @@ Without consent the placeholder (`data-mn-requires-cookie="mn-recently-viewed"`)
 ## How representative this is
 
 - **Prod numbers are the reference.** `APP_ENV=prod`, no debug, HTTP cache off, OPcache on. A production server with more CPUs, a larger InnoDB buffer pool and a faster disk will show smaller absolute times. SQL-bound deltas (the failing cases) shrink less than render-bound ones.
-- **The rule count matters.** The `ruleBased` cart failures scale with the number of rules matching the shopper (here more than 100, of which the DAL uses the first 100 and logs a warning; most are "Tiered promotion …" leftovers from another extension's tests in this shared dev shop). A shop with a dozen rules would see far less, but the plugin shouldn't depend on that.
+- **The rule count matters less since T15b.** Before T15b, the `ruleBased` cart cases scaled with the number of rules matching the shopper (here more than 100, of which the DAL uses the first 100 and logs a warning; most are "Tiered promotion …" leftovers from another extension's tests in this shared dev shop). Now the candidate search only carries the rules that have product prices. A shop where many matching rules carry product prices still pays for each of them, in the listing's price filter as well.
 - **The HTTP cache was bypassed.** In production, product and category pages with the element are usually served from the HTTP cache. The measured deltas apply to cache misses. Cart, off-canvas, confirm and widget requests are never cached.
 - **The data shape is synthetic.** Clusters of 20 products bought together and a Zipf-like popularity give realistic pair counts (about 6 partners per product). They also force the `alsoBought` fallback on every product page, the slower path. Real shops have products with more partners, where the fallback doesn't run.
 - **Single shopper, sequential requests.** No concurrency; contention under load isn't measured.
@@ -178,4 +221,4 @@ Without consent the placeholder (`data-mn-requires-cookie="mn-recently-viewed"`)
 
 ## Reproduce
 
-See [`tests/perf/README.md`](../tests/perf/README.md). Seed, `measure.php pages`, `measure.php indexer`, then `seed-catalogue.php remove`. In this run all test data was removed afterwards.
+See [`tests/perf/README.md`](../tests/perf/README.md). Seed, `measure.php pages`, `measure.php indexer`, then `seed-catalogue.php remove`. In both runs (T15 and T15b) all test data was removed afterwards. T15b re-ran the seed (85 s; co-purchase indexer 3.41 s, 40,916 pairs) and `measure.php pages --n=10 --rounds=3` in `APP_ENV=prod`; the indexer, the consent check and the dev table above weren't repeated (T15b didn't change them).

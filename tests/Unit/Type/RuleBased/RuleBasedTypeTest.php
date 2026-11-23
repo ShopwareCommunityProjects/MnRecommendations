@@ -4,6 +4,8 @@ namespace Mn\Recommendations\Tests\Unit\Type\RuleBased;
 
 use Mn\Recommendations\Core\RecommendationRequest;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
+use Doctrine\DBAL\Connection;
+use Mn\Recommendations\Type\RuleBased\PriceRuleIds;
 use Mn\Recommendations\Type\RuleBased\RuleBasedType;
 use Mn\Recommendations\Type\RuleBased\RuleSet;
 use Mn\Recommendations\Type\RuleBased\SourceProduct;
@@ -18,6 +20,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotEqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
+use Shopware\Core\Framework\FrameworkException;
 use Shopware\Core\System\SalesChannel\Entity\SalesChannelRepository;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\Test\Generator;
@@ -37,6 +40,14 @@ class RuleBasedTypeTest extends TestCase
 
     /** @var list<Criteria> */
     private array $searches = [];
+
+    /** @var list<list<string>> the context's rule ids during each search */
+    private array $ruleIdsDuringSearches = [];
+
+    /** @var list<string> rules with product prices (PriceRuleIds) */
+    private array $priceRules = [];
+
+    private bool $searchFails = false;
 
     protected function setUp(): void
     {
@@ -147,6 +158,57 @@ class RuleBasedTypeTest extends TestCase
         static::assertCount(RuleBasedType::MAX_SOURCES, $this->searches);
     }
 
+    public function testTheSearchSeesOnlyThePriceRulesAndTheContextIsRestored(): void
+    {
+        // R28: rules without product prices only add NULL terms to the cheapest-price COALESCE
+        $this->priceRules = ['0190000000000000000000000000p002', '0190000000000000000000000000p001'];
+        $original = ['0190000000000000000000000000r001', '0190000000000000000000000000p001', '0190000000000000000000000000r002', '0190000000000000000000000000p002'];
+        $this->context->getContext()->setRuleIds($original);
+        $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a']);
+
+        $ids = $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context)->getIds();
+
+        static::assertSame(['p1'], $ids);
+        static::assertSame([['0190000000000000000000000000p001', '0190000000000000000000000000p002']], $this->ruleIdsDuringSearches, 'only price rules, in the context\'s order');
+        static::assertSame($original, array_values($this->context->getContext()->getRuleIds()));
+    }
+
+    public function testTheRuleIdsAreRestoredWhenTheSearchThrows(): void
+    {
+        $this->priceRules = ['0190000000000000000000000000p001'];
+        $original = ['0190000000000000000000000000r001', '0190000000000000000000000000p001'];
+        $this->context->getContext()->setRuleIds($original);
+        $this->searchFails = true;
+        $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a']);
+
+        try {
+            $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context);
+            static::fail('the search error is passed on');
+        } catch (\RuntimeException $exception) {
+            static::assertSame('search failed', $exception->getMessage());
+        }
+
+        static::assertSame([['0190000000000000000000000000p001']], $this->ruleIdsDuringSearches);
+        static::assertSame($original, array_values($this->context->getContext()->getRuleIds()));
+    }
+
+    public function testWithLockedRulesTheSearchRunsUnNarrowed(): void
+    {
+        $this->priceRules = ['0190000000000000000000000000p001'];
+        $original = ['0190000000000000000000000000r001', '0190000000000000000000000000p001'];
+        $this->context->getContext()->setRuleIds($original);
+        $this->context->getContext()->lockRules();
+        $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a']);
+
+        $ids = $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context)->getIds();
+
+        static::assertSame(['p1'], $ids);
+        static::assertSame([$original], $this->ruleIdsDuringSearches);
+        static::assertSame($original, array_values($this->context->getContext()->getRuleIds()));
+        $this->expectExceptionObject(FrameworkException::contextRulesLocked());
+        $this->context->getContext()->setRuleIds([]);
+    }
+
     public function testInterleave(): void
     {
         static::assertSame([], RuleBasedType::interleave([], 5));
@@ -177,6 +239,10 @@ class RuleBasedTypeTest extends TestCase
         $repository = $this->createStub(SalesChannelRepository::class);
         $repository->method('searchIds')->willReturnCallback(function (Criteria $criteria, SalesChannelContext $context) use ($resultsByManufacturer): IdSearchResult {
             $this->searches[] = $criteria;
+            $this->ruleIdsDuringSearches[] = array_values($context->getContext()->getRuleIds());
+            if ($this->searchFails) {
+                throw new \RuntimeException('search failed');
+            }
             $rules = $criteria->getFilters()[1];
             \assert($rules instanceof MultiFilter);
             $manufacturer = $rules->getQueries()[0];
@@ -191,7 +257,10 @@ class RuleBasedTypeTest extends TestCase
             return new IdSearchResult(\count($ids), $data, $criteria, $context->getContext());
         });
 
-        return new RuleBasedType($loader, $repository);
+        $connection = $this->createStub(Connection::class);
+        $connection->method('fetchFirstColumn')->willReturnCallback(fn (): array => $this->priceRules);
+
+        return new RuleBasedType($loader, $repository, new PriceRuleIds($connection, 100));
     }
 
     /**

@@ -30,7 +30,7 @@ The PHPUnit and PHPStan commands and the `tests/bootstrap.php` resolution work l
 | T13 | Example plugin, public contract docs, README | T2, T7, T8, T9, T10 | R16 (docs: no per-product opt-out), R22, R23, R25 | done |
 | T14 | Cross-cutting acceptance, multi-channel and iteration-2 regression tests | T4, T5, T6, T7, T9 | R6, R11, R21, R24, R27, R29 | done |
 | T15 | Performance harness and measurement | T5, T6, T7, T8, T9 | R28, R29 | done (R28 not met → T15b) |
-| T15b | Cart-path performance: price-rule scope and batched assignment resolution (added during build) | T15 | R28 | todo |
+| T15b | Cart-path performance: price-rule scope and batched assignment resolution (added during build) | T15 | R28 | done |
 
 Parallel waves:
 1. T1

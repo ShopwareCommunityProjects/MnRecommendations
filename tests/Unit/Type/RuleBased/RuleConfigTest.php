@@ -7,6 +7,8 @@ use Mn\Recommendations\Type\RuleBased\Rule\SameCategoryRule;
 use Mn\Recommendations\Type\RuleBased\Rule\SameManufacturerRule;
 use Mn\Recommendations\Type\RuleBased\Rule\SameTagRule;
 use Mn\Recommendations\Type\RuleBased\Rule\SharedPropertyRule;
+use Doctrine\DBAL\Connection;
+use Mn\Recommendations\Type\RuleBased\PriceRuleIds;
 use Mn\Recommendations\Type\RuleBased\RuleBasedType;
 use Mn\Recommendations\Type\RuleBased\RuleConfig;
 use Mn\Recommendations\Type\RuleBased\SourceProductLoader;
@@ -114,6 +116,6 @@ class RuleConfigTest extends TestCase
 
     private function type(): RuleBasedType
     {
-        return new RuleBasedType($this->createStub(SourceProductLoader::class), $this->createStub(SalesChannelRepository::class));
+        return new RuleBasedType($this->createStub(SourceProductLoader::class), $this->createStub(SalesChannelRepository::class), new PriceRuleIds($this->createStub(Connection::class), 100));
     }
 }

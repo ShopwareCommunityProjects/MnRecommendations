@@ -45,6 +45,9 @@ class AlsoBoughtTypeTest extends TestCase
 
     private RecordingRuleBasedType $ruleBased;
 
+    /** @var list<list<string>> the setup ids of each SetupLoader::loadMany() call */
+    private array $setupLoads = [];
+
     protected function setUp(): void
     {
         $this->context = Generator::generateSalesChannelContext();
@@ -200,6 +203,23 @@ class AlsoBoughtTypeTest extends TestCase
         ], $this->ruleBased->calls);
     }
 
+    public function testTheFallbackLooksUpAllSourcesAtOnce(): void
+    {
+        // R28: one batched assignment lookup and one setup load for the whole cart
+        $this->assignments = new StaticAssignments([self::A => [self::X, self::Z], self::E => [self::Y, self::W], self::F => [self::Z]]);
+        $this->ruleBased = new RecordingRuleBasedType([self::Z => [self::R1, self::R2], self::W => [self::R3]]);
+
+        $candidates = $this->candidates(new StaticCoPurchaseSource([]), [self::A, self::E, self::F], 6);
+
+        static::assertSame([self::R1, self::R2, self::R3], $candidates->getIds());
+        static::assertSame([[self::A, self::E, self::F]], $this->assignments->batches);
+        static::assertSame([[self::X, self::Z, self::Y, self::W, self::Z]], $this->setupLoads);
+        static::assertSame([
+            ['setupId' => self::Z, 'sourceIds' => [self::A, self::F], 'limit' => 6],
+            ['setupId' => self::W, 'sourceIds' => [self::E], 'limit' => 6],
+        ], $this->ruleBased->calls, 'per source the first active ruleBased setup, as before');
+    }
+
     public function testNoFallbackWhenTheRuleBasedTypeIsUnavailable(): void
     {
         $this->assignments = new StaticAssignments([self::A => [self::Z]]);
@@ -221,6 +241,7 @@ class AlsoBoughtTypeTest extends TestCase
 
         static::assertSame(\array_slice($sources, 0, AlsoBoughtType::MAX_SOURCES), $source->calls[0]['productIds']);
         static::assertCount(AlsoBoughtType::MAX_SOURCES, $this->assignments->asked);
+        static::assertCount(1, $this->assignments->batches, 'one batched lookup');
     }
 
     public function testWithoutSourcesNothingIsAsked(): void
@@ -252,7 +273,8 @@ class AlsoBoughtTypeTest extends TestCase
             self::W => $this->setupEntity(self::W, 'ruleBased'),
         ];
         $setupLoader = $this->createMock(SetupLoader::class);
-        $setupLoader->method('loadMany')->willReturnCallback(static function (array $ids) use ($setups): SetupCollection {
+        $setupLoader->method('loadMany')->willReturnCallback(function (array $ids) use ($setups): SetupCollection {
+            $this->setupLoads[] = array_values($ids);
             $collection = new SetupCollection();
             foreach ($ids as $id) {
                 if (isset($setups[$id])) {

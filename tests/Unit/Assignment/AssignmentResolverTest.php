@@ -142,6 +142,58 @@ class AssignmentResolverTest extends TestCase
         static::assertSame(3, $source->calls['categoryAssignments']);
     }
 
+    public function testResolveManyEqualsResolvePerId(): void
+    {
+        $all = [Source::SHIRT, Source::POLO_SHIRT, Source::OWN, Source::PARENT, Source::VARIANT, Source::VARIANT_OWN, Source::BARE_PARENT, Source::BARE_VARIANT, Source::LOOSE, Source::UNKNOWN, 'not-an-id'];
+        $assignments = [Source::SHIRTS => [Source::S], Source::POLO => [Source::T, Source::V]];
+
+        $many = (new AssignmentResolver(new Source($assignments)))->resolveMany($all, $this->context());
+
+        $single = new AssignmentResolver(new Source($assignments));
+        static::assertSame($all, array_keys($many), 'keyed by id, in the order of the ids');
+        foreach ($all as $productId) {
+            static::assertEquals($single->resolve($productId, $this->context()), $many[$productId], $productId);
+        }
+    }
+
+    public function testResolveManyBatchesTheLookups(): void
+    {
+        $source = new Source([Source::SHIRTS => [Source::S], Source::POLO => [Source::T]]);
+
+        $result = (new AssignmentResolver($source))->resolveMany([Source::OWN, Source::SHIRT, Source::VARIANT, Source::POLO_SHIRT, Source::LOOSE], $this->context());
+
+        static::assertSame(['own', 'category', 'parent', 'category', 'none'], array_map(static fn (EffectiveAssignment $a): string => $a->source, array_values($result)));
+        static::assertSame(1, $source->calls['productAssignmentsMany']);
+        static::assertSame(1, $source->calls['categoryPaths']);
+        static::assertSame(1, $source->calls['categoryAssignments']);
+        static::assertSame(0, $source->calls['productAssignments'] + $source->calls['categoryPath'], 'no per-product lookup');
+        static::assertSame([
+            [Source::OWN, Source::SHIRT, Source::VARIANT, Source::POLO_SHIRT, Source::LOOSE],
+            [Source::SHIRT, Source::POLO_SHIRT, Source::LOOSE],
+        ], $source->batches, 'categories only for products without product-level assignments');
+        static::assertSame([[Source::ROOT, Source::SHIRTS, Source::POLO]], $source->categoryQueries, 'the categories of all paths in one query');
+    }
+
+    public function testResolveManySharesTheMemoWithResolve(): void
+    {
+        $source = new Source([Source::SHIRTS => [Source::S]]);
+        $resolver = new AssignmentResolver($source);
+
+        $first = $resolver->resolve(Source::SHIRT, $this->context());
+        $many = $resolver->resolveMany([strtoupper(Source::SHIRT), Source::POLO_SHIRT], $this->context());
+        static::assertSame([Source::SHIRT, Source::POLO_SHIRT], array_keys($many), 'lowercase keys');
+        static::assertSame($first, $many[Source::SHIRT]);
+        static::assertSame([[Source::POLO_SHIRT], [Source::POLO_SHIRT]], $source->batches, 'only the product not resolved yet');
+
+        static::assertSame($many[Source::POLO_SHIRT], $resolver->resolve(Source::POLO_SHIRT, $this->context()));
+        static::assertSame(1, $source->calls['productAssignments'], 'resolve() uses what resolveMany() found');
+
+        $resolver->resolveMany([Source::SHIRT, Source::POLO_SHIRT], $this->context());
+        static::assertSame(1, $source->calls['productAssignmentsMany'], 'everything memoized: no lookup');
+
+        static::assertSame([], $resolver->resolveMany([], $this->context()));
+    }
+
     public function testJsonShape(): void
     {
         static::assertSame(

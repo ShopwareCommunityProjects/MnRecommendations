@@ -7,12 +7,15 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
 
 /**
  * Own assignments per product, no parents and no categories. Records the
- * products asked for.
+ * products asked for, and each batched lookup.
  */
 final class StaticAssignments implements AssignmentSource
 {
     /** @var list<string> */
     public array $asked = [];
+
+    /** @var list<list<string>> the product ids of each productAssignmentsMany() call */
+    public array $batches = [];
 
     /**
      * @param array<string, list<string>> $own product id => setup ids
@@ -28,7 +31,23 @@ final class StaticAssignments implements AssignmentSource
         return ['parentId' => null, 'own' => $this->own[$productId] ?? [], 'parent' => []];
     }
 
+    public function productAssignmentsMany(array $productIds): array
+    {
+        $this->batches[] = $productIds;
+        $result = [];
+        foreach ($productIds as $productId) {
+            $result[$productId] = $this->productAssignments($productId);
+        }
+
+        return $result;
+    }
+
     public function categoryPath(string $productId, SalesChannelContext $context): array
+    {
+        return [];
+    }
+
+    public function categoryPaths(array $productIds, SalesChannelContext $context): array
     {
         return [];
     }

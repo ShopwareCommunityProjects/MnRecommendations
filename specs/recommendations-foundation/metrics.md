@@ -26,6 +26,7 @@ Written during the flow. Read by /retro and /evolve.
 | T13 | 2 | no | yes (extra public items declared, inline-style block removed, SCSS selectors simplified for scssphp; interface docblock granted) | no |
 | T14 | 2 | no | yes (S3 seed channel, extra src fixes incl. ProductLevelAssignment, second kernel for R24) | no (ownership extended by orchestrator/reviewer) |
 | T15 | 2 | no | yes (3 extra cases; R28 fails for 4 cart-path cases → follow-up task T15b added) | no |
+| T15b | 1 (+1 follow-up after approval) | no | yes (task added during build; AssignmentSource internal interface extended; tie fallback to core) | no |
 | T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
 
 ## Outcome

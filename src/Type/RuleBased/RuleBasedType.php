@@ -9,6 +9,7 @@ use Mn\Recommendations\Entity\Setup\SetupEntity;
 use Shopware\Core\Content\Product\Aggregate\ProductVisibility\ProductVisibilityDefinition;
 use Shopware\Core\Content\Product\ProductCollection;
 use Shopware\Core\Content\Product\SalesChannel\ProductAvailableFilter;
+use Shopware\Core\Framework\FrameworkException;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\Filter;
@@ -42,6 +43,7 @@ class RuleBasedType implements RecommendationTypeInterface
     public function __construct(
         private readonly SourceProductLoader $sourceLoader,
         private readonly SalesChannelRepository $productRepository,
+        private readonly PriceRuleIds $priceRuleIds,
     ) {
     }
 
@@ -141,13 +143,53 @@ class RuleBasedType implements RecommendationTypeInterface
         $criteria = self::criteria($rules, $excluded, $limit, $context);
 
         $ids = [];
-        foreach ($this->productRepository->searchIds($criteria, $context)->getIds() as $id) {
+        foreach ($this->searchIdsWithPriceRules($criteria, $context) as $id) {
             if (\is_string($id)) {
                 $ids[] = $id;
             }
         }
 
         return $ids;
+    }
+
+    /**
+     * Runs the candidate search with the context's rule ids narrowed to those
+     * that can carry product prices (PriceRuleIds), and restores the
+     * original rule ids afterwards, also when the search throws (R28). The
+     * result is the same as without narrowing: the other rule ids only add
+     * terms to the cheapest-price COALESCE that are always NULL.
+     *
+     * Event listeners and subscribers that run during this search (criteria
+     * and search events of the product repository) see the reduced rule ids.
+     * With locked rules (Context::lockRules()) the search runs un-narrowed.
+     *
+     * @return array<mixed> the ids of IdSearchResult::getIds()
+     */
+    private function searchIdsWithPriceRules(Criteria $criteria, SalesChannelContext $context): array
+    {
+        $shopwareContext = $context->getContext();
+        $original = $shopwareContext->getRuleIds();
+        $narrowed = $this->priceRuleIds->narrow($original);
+
+        $changed = false;
+        if ($narrowed !== $original) {
+            try {
+                $shopwareContext->setRuleIds($narrowed);
+                $changed = true;
+            } catch (FrameworkException $exception) {
+                if ($exception->getErrorCode() !== 'FRAMEWORK__CONTEXT_RULES_LOCKED') {
+                    throw $exception;
+                }
+            }
+        }
+
+        try {
+            return $this->productRepository->searchIds($criteria, $context)->getIds();
+        } finally {
+            if ($changed) {
+                $shopwareContext->setRuleIds($original);
+            }
+        }
     }
 
     /**

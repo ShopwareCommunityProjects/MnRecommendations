@@ -3,6 +3,7 @@
 namespace Mn\Recommendations\Type\AlsoBought;
 
 use Mn\Recommendations\Assignment\AssignmentResolver;
+use Mn\Recommendations\Assignment\EffectiveAssignment;
 use Mn\Recommendations\Core\Cache\RecommendationCacheInvalidator;
 use Mn\Recommendations\Core\Candidates;
 use Mn\Recommendations\Core\RecommendationRequest;
@@ -138,15 +139,26 @@ class AlsoBoughtType implements RecommendationTypeInterface
             return [$ids, $tags];
         }
 
+        // one batched assignment lookup and one setup load for all sources (R28)
+        $assignments = $this->assignments->resolveMany($sourceIds, $context);
+        $allSetupIds = [];
+        foreach ($assignments as $assignment) {
+            foreach ($assignment->setupIds as $setupId) {
+                $allSetupIds[] = $setupId;
+            }
+        }
+        $setups = $this->setupLoader->loadMany($allSetupIds, $context);
+
         /** @var array<string, array{setup: SetupEntity, sources: list<string>}> $groups */
         $groups = [];
         foreach ($sourceIds as $sourceId) {
-            $setupIds = $this->assignments->resolve($sourceId, $context)->setupIds;
+            $setupIds = ($assignments[strtolower($sourceId)] ?? EffectiveAssignment::none())->setupIds;
             foreach ($setupIds as $setupId) {
                 $tags[] = RecommendationCacheInvalidator::setupTag($setupId);
             }
-            foreach ($this->setupLoader->loadMany($setupIds, $context) as $setup) {
-                if ($setup->getActive() && $setup->getType() === RuleBasedType::NAME) {
+            foreach ($setupIds as $setupId) {
+                $setup = $setups->get(strtolower($setupId));
+                if ($setup !== null && $setup->getActive() && $setup->getType() === RuleBasedType::NAME) {
                     $groups[$setup->getId()]['setup'] = $setup;
                     $groups[$setup->getId()]['sources'][] = $sourceId;
                     break;

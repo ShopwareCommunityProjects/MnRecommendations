@@ -1,0 +1,308 @@
+<?php declare(strict_types=1);
+
+namespace Mn\Recommendations\Tests\Integration\Type\RecentlyViewed;
+
+use Mn\Recommendations\Core\RecommendationRequest;
+use Mn\Recommendations\Core\RecommendationService;
+use Mn\Recommendations\Tests\Integration\IntegrationTestCase;
+use Mn\Recommendations\Type\RecentlyViewed\ConsentCookie;
+use Mn\Recommendations\Type\RecentlyViewed\DbalRecentlyViewedStore;
+use Mn\Recommendations\Type\RecentlyViewed\GuestHistoryCookie;
+use Mn\Recommendations\Type\RecentlyViewed\PurgeRecentlyViewedTaskHandler;
+use Mn\Recommendations\Type\RecentlyViewed\RecentlyViewedList;
+use Shopware\Core\Framework\Uuid\Uuid;
+use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+
+/**
+ * Recently viewed against a real shop (R1–R6): the consent entry, the record
+ * and clear routes through the storefront kernel, the login merge, the
+ * pipeline result and the purge task.
+ *
+ * Storefront requests run in-process with a mock session per "device"
+ * (native sessions can't start once PHPUnit has written output).
+ *
+ *   MN_RECOMMENDATIONS_RV_*  printed by tests/ci/seed/recently-viewed.php
+ */
+class RecentlyViewedStorefrontTest extends IntegrationTestCase
+{
+    /** The password tests/ci/seed/recently-viewed.php gives its customer. */
+    private const CUSTOMER_PASSWORD = 'shopware-ci-rv';
+
+    private const ROUTE = '/mn-recommendations/recently-viewed';
+
+    private Session $session;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        self::env('MN_RECOMMENDATIONS_RV_URL');
+        $this->session = new Session(new MockArraySessionStorage());
+        $this->clearCustomerRows();
+    }
+
+    protected function tearDown(): void
+    {
+        if (!isset($this->session)) {
+            return;
+        }
+        $this->clearCustomerRows();
+        static::repository('product')->update([['id' => self::product('B'), 'active' => true]], static::adminContext());
+    }
+
+    public function testConsentEntryInEnglishAndGerman(): void
+    {
+        static::assertSame('Recently viewed products', $this->consentEntryName(self::env('MN_RECOMMENDATIONS_RV_URL')));
+
+        $german = getenv('MN_RECOMMENDATIONS_RV_URL_DE');
+        if (!\is_string($german) || $german === '') {
+            static::markTestIncomplete('No German storefront domain in the base sales channel; English checked only.');
+        }
+        static::assertSame('Zuletzt angesehene Produkte', $this->consentEntryName($german));
+    }
+
+    public function testGuestWithoutConsentGetsNothingRecorded(): void
+    {
+        $response = $this->storefront('POST', self::ROUTE, ['productId' => self::product('A')]);
+
+        static::assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode());
+        static::assertNull(self::historyCookie($response));
+    }
+
+    public function testGuestHistoryIsNewestFirstAndUnavailableProductsDisappear(): void
+    {
+        // R1: A, B, C viewed, now on D → C, B, A
+        $cookies = $this->viewAsGuest(['A', 'B', 'C', 'D']);
+        static::assertSame([self::product('D'), self::product('C'), self::product('B'), self::product('A')], GuestHistoryCookie::decode($cookies[GuestHistoryCookie::NAME], self::nowMs())->getProductIds());
+
+        static::assertSame([self::product('C'), self::product('B'), self::product('A')], $this->recommendOn('D', $cookies));
+
+        // R2: the same cookie without consent shows nothing
+        static::assertSame([], $this->recommendOn('D', [GuestHistoryCookie::NAME => $cookies[GuestHistoryCookie::NAME]]));
+
+        // R6: B deactivated → gone on the next view
+        static::repository('product')->update([['id' => self::product('B'), 'active' => false]], static::adminContext());
+        static::assertSame([self::product('C'), self::product('A')], $this->recommendOn('D', $cookies));
+    }
+
+    public function testDeleteExpiresTheGuestCookie(): void
+    {
+        $cookies = $this->viewAsGuest(['A']);
+
+        $response = $this->storefront('DELETE', self::ROUTE, [], $cookies);
+
+        static::assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode());
+        static::assertTrue(self::historyCookie($response)?->isCleared());
+    }
+
+    public function testLoginMergesTheGuestListRecordsForTheCustomerAndDeleteClearsIt(): void
+    {
+        // the customer viewed B and C earlier on another device
+        $earlier = self::nowMs() - 3_600_000;
+        $this->store()->replace(self::customerIdRv(), RecentlyViewedList::fromEntries([
+            self::product('B') => $earlier,
+            self::product('C') => $earlier - 1000,
+        ], self::nowMs()));
+
+        // as a guest on this device: B, then A
+        $cookies = $this->viewAsGuest(['B', 'A']);
+
+        // R5: login merges (A, B) with (B, C) → A, B, C and expires the guest cookie
+        $login = $this->storefront('POST', '/account/login', ['username' => self::env('MN_RECOMMENDATIONS_RV_CUSTOMER_EMAIL'), 'password' => self::CUSTOMER_PASSWORD], $cookies, xhr: false);
+        static::assertLessThan(400, $login->getStatusCode());
+        static::assertTrue(self::hasCookie($login, 'sw-states', 'logged-in'), 'the customer is logged in');
+        static::assertTrue(self::historyCookie($login)?->isCleared(), 'the guest cookie is expired on login');
+        static::assertSame([self::product('A'), self::product('B'), self::product('C')], $this->storedIds());
+
+        // logged in: a view goes to the table, not into a cookie
+        $consent = [ConsentCookie::NAME => ConsentCookie::VALUE];
+        $record = $this->storefront('POST', self::ROUTE, ['productId' => self::product('D')], $consent);
+        static::assertSame(Response::HTTP_NO_CONTENT, $record->getStatusCode());
+        static::assertNull(self::historyCookie($record));
+        static::assertSame([self::product('D'), self::product('A'), self::product('B'), self::product('C')], $this->storedIds());
+
+        // without consent nothing is written
+        $this->storefront('POST', self::ROUTE, ['productId' => self::product('C')]);
+        static::assertSame(self::product('D'), $this->storedIds()[0]);
+
+        // R4: on another device (no cookie but consent) the customer sees the same list
+        $customerContext = $this->salesChannelContext(self::customerIdRv());
+        $result = static::service(RecommendationService::class)->recommend(
+            RecommendationRequest::forProduct(self::env('MN_RECOMMENDATIONS_RV_SETUP_ID'), 'mn-recommendations', self::product('A'))->withRequest(new Request(cookies: $consent)),
+            $customerContext,
+        );
+        static::assertSame([self::product('D'), self::product('B'), self::product('C')], array_values($result->getProducts()->getIds()));
+
+        // resolved Q6: DELETE clears the stored list and the cookie
+        $delete = $this->storefront('DELETE', self::ROUTE);
+        static::assertSame(Response::HTTP_NO_CONTENT, $delete->getStatusCode());
+        static::assertTrue(self::historyCookie($delete)?->isCleared());
+        static::assertSame([], $this->storedIds());
+    }
+
+    public function testPurgeTaskDeletesRowsOlderThanThirtyDays(): void
+    {
+        $old = self::nowMs() - RecentlyViewedList::MAX_AGE_MS - 86_400_000;
+        foreach (['A' => $old, 'B' => self::nowMs()] as $name => $viewedAt) {
+            static::connection()->insert(DbalRecentlyViewedStore::TABLE, [
+                'customer_id' => Uuid::fromHexToBytes(self::customerIdRv()),
+                'product_id' => Uuid::fromHexToBytes(self::product($name)),
+                'viewed_at' => DbalRecentlyViewedStore::toDateTime($viewedAt),
+            ]);
+        }
+
+        static::service(PurgeRecentlyViewedTaskHandler::class)->run();
+
+        $remaining = static::connection()->fetchFirstColumn(
+            'SELECT LOWER(HEX(product_id)) FROM ' . DbalRecentlyViewedStore::TABLE . ' WHERE customer_id = :customer',
+            ['customer' => Uuid::fromHexToBytes(self::customerIdRv())],
+        );
+        static::assertSame([self::product('B')], $remaining);
+    }
+
+    /**
+     * Records the products as a guest with consent, one request each, and
+     * returns the cookies the browser then holds.
+     *
+     * @param list<string> $names
+     *
+     * @return array<string, string>
+     */
+    private function viewAsGuest(array $names): array
+    {
+        $cookies = [ConsentCookie::NAME => ConsentCookie::VALUE];
+        foreach ($names as $name) {
+            $response = $this->storefront('POST', self::ROUTE, ['productId' => self::product($name)], $cookies);
+            static::assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode());
+            $cookie = self::historyCookie($response);
+            static::assertNotNull($cookie);
+            $cookies[GuestHistoryCookie::NAME] = (string) $cookie->getValue();
+            usleep(2000);
+        }
+
+        return $cookies;
+    }
+
+    /**
+     * @param array<string, string> $cookies
+     *
+     * @return list<string>
+     */
+    private function recommendOn(string $current, array $cookies): array
+    {
+        $result = static::service(RecommendationService::class)->recommend(
+            RecommendationRequest::forProduct(self::env('MN_RECOMMENDATIONS_RV_SETUP_ID'), 'mn-recommendations', self::product($current))
+                ->withRequest(new Request(cookies: $cookies)),
+            $this->salesChannelContext(),
+        );
+
+        return array_values($result->getProducts()->getIds());
+    }
+
+    /**
+     * @param array<string, string> $parameters
+     * @param array<string, string> $cookies
+     */
+    private function storefront(string $method, string $path, array $parameters = [], array $cookies = [], ?string $baseUrl = null, bool $xhr = true): Response
+    {
+        $request = Request::create(
+            rtrim($baseUrl ?? self::env('MN_RECOMMENDATIONS_RV_URL'), '/') . $path,
+            $method,
+            $parameters,
+            $cookies,
+            [],
+            $xhr ? ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : [],
+        );
+        $request->setSession($this->session);
+
+        return static::kernel()->handle($request);
+    }
+
+    private function consentEntryName(string $baseUrl): ?string
+    {
+        $groups = static::json($this->storefront('GET', '/cookie/groups', baseUrl: $baseUrl));
+        static::assertIsArray($groups['elements'] ?? null);
+        foreach ($groups['elements'] as $group) {
+            static::assertIsArray($group);
+            foreach ((array) ($group['entries'] ?? []) as $entry) {
+                static::assertIsArray($entry);
+                if (($entry['cookie'] ?? null) === ConsentCookie::NAME) {
+                    static::assertFalse($group['isRequired'] ?? true, 'the entry is optional');
+                    static::assertIsString($entry['name'] ?? null);
+
+                    return $entry['name'];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static function historyCookie(Response $response): ?Cookie
+    {
+        foreach ($response->headers->getCookies() as $cookie) {
+            if ($cookie->getName() === GuestHistoryCookie::NAME) {
+                return $cookie;
+            }
+        }
+
+        return null;
+    }
+
+    private static function hasCookie(Response $response, string $name, string $value): bool
+    {
+        foreach ($response->headers->getCookies() as $cookie) {
+            if ($cookie->getName() === $name && $cookie->getValue() === $value) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function storedIds(): array
+    {
+        return array_keys($this->store()->fetch(self::customerIdRv(), 0, 100));
+    }
+
+    private function store(): DbalRecentlyViewedStore
+    {
+        return new DbalRecentlyViewedStore(static::connection());
+    }
+
+    private function clearCustomerRows(): void
+    {
+        $this->store()->clear(self::customerIdRv());
+    }
+
+    private static function product(string $name): string
+    {
+        return self::env('MN_RECOMMENDATIONS_RV_PRODUCT_' . $name . '_ID');
+    }
+
+    private static function customerIdRv(): string
+    {
+        return self::env('MN_RECOMMENDATIONS_RV_CUSTOMER_ID');
+    }
+
+    private static function env(string $name): string
+    {
+        $value = getenv($name);
+        if (!\is_string($value) || $value === '') {
+            static::markTestSkipped('Set ' . $name . ' (see tests/ci/seed/recently-viewed.php).');
+        }
+
+        return $value;
+    }
+
+    private static function nowMs(): int
+    {
+        return (int) floor(microtime(true) * 1000);
+    }
+}

@@ -20,7 +20,7 @@ The PHPUnit and PHPStan commands and the `tests/bootstrap.php` resolution work l
 | T3 | Assignment inheritance resolver and effective-assignment API | T1 | R8, R13, R14, R15 | done |
 | T4 | Rule-based type | T2 | R9 | todo |
 | T5 | Customers-also-bought type, co-purchase indexer | T2, T3, T4 | R7, R8, R28 | todo |
-| T6 | Recently viewed: consent, storage, record/clear routes, login merge, type | T2 | R1, R2, R3, R4, R5, R6 | todo |
+| T6 | Recently viewed: consent, storage, record/clear routes, login merge, type | T2 | R1, R2, R3, R4, R5, R6 | done |
 | T7 | Recently viewed storefront: recording JS, revoke, automatic block above the footer | T6, T8 | R1, R2, R4, R29 | todo |
 | T8 | Storefront rendering: component, CMS element resolver, widget route and JS | T2, T3 | R16, R20, R21, R24, R26, R28, R29 (suppression flag, consent-gated placeholder) | todo |
 | T9 | Cart, off-canvas and checkout placements | T2, T8 | R10, R17, R18, R19, R20, R23 | todo |
@@ -132,6 +132,7 @@ No two tasks in the same wave own the same file.
 - **Owns files:**
   - `src/Type/RuleBased/**`: `RuleBasedType`, `RuleSet`, `Rule/SameCategoryRule`, `SameManufacturerRule`, `SharedPropertyRule`, `PriceRangeRule`, `SameTagRule`, `RuleConfig`
   - `src/Resources/config/services/rule-based.php`
+  - `src/Core/ProductFilter.php` and `tests/Unit/Core/**` / `tests/Integration/Core/**` for it (added during build, T4 review round 1: exclude the whole variant family of current and source products centrally for all types; T2 is done)
   - `tests/Integration/Foundation/FoundationTest.php` (added during build, payload only: its `ruleBased` setup must use a config that `RuleBasedType::validateConfig()` accepts, since T2b validates Admin API writes)
   - `tests/Unit/Type/RuleBased/**`, `tests/Integration/Type/RuleBased/**`, `tests/ci/seed/rule-based.php`
 - **Depends on:** T2

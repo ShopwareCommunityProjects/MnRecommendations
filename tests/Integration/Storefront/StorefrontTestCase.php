@@ -45,6 +45,7 @@ abstract class StorefrontTestCase extends IntegrationTestCase
             static::repository($entity)->delete([['id' => $id]], static::adminContext());
         }
         $this->created = [];
+        parent::tearDown();
     }
 
     /**

@@ -99,7 +99,9 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
             $setupIds = $this->assignedSetupIds($product, $context);
         } else {
             $setupId = $config->get('setupId')?->getValue();
-            $setupIds = \is_string($setupId) && Uuid::isValid($setupId) ? [strtolower($setupId)] : [];
+            // Uuid::isValid() rejects uppercase hex
+            $setupId = \is_string($setupId) ? strtolower($setupId) : null;
+            $setupIds = $setupId !== null && Uuid::isValid($setupId) ? [$setupId] : [];
         }
 
         $items = [];

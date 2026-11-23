@@ -107,7 +107,7 @@ test('a placeholder requiring a consent cookie loads when the cookie is set', as
     assert.equal(el.hasAttribute('data-mn-requires-cookie'), false);
 });
 
-test('the request is marked as XmlHttpRequest (the route only accepts XHR)', async () => {
+test('the request is marked as XmlHttpRequest', async () => {
     let headers = null;
     const env = installStorefront({ responses: { [`GET ${URL}`]: { status: 204 } } });
     const original = globalThis.fetch;

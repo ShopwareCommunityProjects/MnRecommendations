@@ -135,6 +135,18 @@ class RecommendationsCmsElementResolverTest extends TestCase
         static::assertSame($products, array_values($item->getResult()->getProducts()->getIds()));
     }
 
+    public function testUppercaseSetupIdFromTheSlotConfigIsAccepted(): void
+    {
+        $setup = $this->createSetup('ruleBased');
+        $this->results[$setup] = [Uuid::randomHex()];
+
+        $data = $this->enrich($this->fixed(strtoupper($setup)), $this->productPage(self::PRODUCT));
+
+        static::assertCount(1, $data->getItems());
+        static::assertSame($setup, $data->getItems()[0]->getSetupId());
+        static::assertSame($setup, $this->recommendRequests[0]->getSetupId());
+    }
+
     public function testAssignedModeRendersTheEffectiveSetupsInOrder(): void
     {
         $own = $this->createSetup('ruleBased', id: StaticAssignmentSource::U);

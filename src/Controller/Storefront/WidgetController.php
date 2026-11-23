@@ -92,6 +92,12 @@ class WidgetController extends StorefrontController
 
     private static function id(mixed $value): ?string
     {
-        return \is_string($value) && Uuid::isValid($value) ? strtolower($value) : null;
+        if (!\is_string($value)) {
+            return null;
+        }
+        // Uuid::isValid() rejects uppercase hex
+        $id = strtolower($value);
+
+        return Uuid::isValid($id) ? $id : null;
     }
 }

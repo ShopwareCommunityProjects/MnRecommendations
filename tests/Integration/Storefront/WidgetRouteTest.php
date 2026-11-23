@@ -84,6 +84,43 @@ class WidgetRouteTest extends StorefrontTestCase
         static::assertSame(Response::HTTP_NO_CONTENT, $this->widget([])->getStatusCode());
         static::assertSame(Response::HTTP_NO_CONTENT, $this->widget(['setupId' => 'nope'])->getStatusCode());
         static::assertSame(Response::HTTP_NO_CONTENT, $this->widget(['setupId' => Uuid::randomHex()])->getStatusCode());
+        static::assertSame(Response::HTTP_NO_CONTENT, $this->widget(['setupId' => strtoupper(Uuid::randomHex())])->getStatusCode());
+
+        // uppercase ids are valid (Uuid::isValid() alone rejects them)
+        $current = $this->createProduct();
+        $other = $this->createProduct();
+        $setupId = $this->createSetup([$current, $other]);
+        $html = (string) $this->widget(['setupId' => strtoupper($setupId), 'productId' => strtoupper($current)])->getContent();
+        static::assertStringContainsString('data-mn-recommendation-setup="' . $setupId . '"', $html);
+        static::assertStringContainsString('data-mn-recommendation-product="' . $other . '"', $html);
+        static::assertStringNotContainsString('data-mn-recommendation-product="' . $current . '"', $html);
+    }
+
+    public function testVariantPageExcludesTheParentAndSiblingVariants(): void
+    {
+        $parent = $this->createProduct();
+        $variant = $this->createVariant($parent);
+        $sibling = $this->createVariant($parent);
+        $other = $this->createProduct();
+        $setupId = $this->createSetup([$parent, $sibling, $variant, $other]);
+
+        $response = $this->widget(['setupId' => $setupId, 'productId' => $variant, 'parentProductId' => $parent]);
+
+        $html = (string) $response->getContent();
+        static::assertSame(Response::HTTP_OK, $response->getStatusCode(), $html);
+        static::assertStringContainsString('data-mn-recommendation-product="' . $other . '"', $html);
+        foreach ([$parent, $variant, $sibling] as $family) {
+            static::assertStringNotContainsString('data-mn-recommendation-product="' . $family . '"', $html);
+        }
+    }
+
+    private function createVariant(string $parentId): string
+    {
+        return $this->create('product', [
+            'parentId' => $parentId,
+            'productNumber' => 'MN-REC-SF-V-' . Uuid::randomHex(),
+            'stock' => 10,
+        ]);
     }
 
     private function assertNotCacheable(Response $response): void

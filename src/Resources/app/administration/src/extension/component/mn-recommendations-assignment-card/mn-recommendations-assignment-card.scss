@@ -1,0 +1,48 @@
+.mn-recommendations-assignment-card {
+    &__description {
+        margin-bottom: var(--scale-size-16);
+        color: var(--color-text-secondary-default);
+    }
+
+    &__no-privilege {
+        margin-bottom: var(--scale-size-16);
+    }
+
+    &__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--color-border-primary-default);
+        border-radius: var(--border-radius-default);
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: var(--scale-size-12);
+        padding: var(--scale-size-8) var(--scale-size-12);
+
+        & + & {
+            border-top: 1px solid var(--color-border-primary-default);
+        }
+    }
+
+    &__position {
+        min-width: var(--scale-size-20);
+        color: var(--color-text-secondary-default);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__name {
+        flex: 1;
+    }
+
+    &__actions {
+        display: flex;
+        gap: var(--scale-size-4);
+    }
+
+    &__empty {
+        color: var(--color-text-secondary-default);
+    }
+}

@@ -53,3 +53,6 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-23 | T2b | reviewer [LEARNING] | The admin looks up a DAL violation code under `global.error-codes.<code>` (dotted code = nested path) → T10's error snippets go under `global.error-codes.mn-recommendations.setup.errors.*` (corrects the T2b follow-up line above). |
 | 2026-11-23 | T2b | reviewer [LEARNING] | Scope write validation of user-supplied config to API sources when seeds/migrations/other extensions may store data for types not installed yet; document the limit in the public contract (T13). |
 | 2026-11-23 | T2b | reviewer follow-up (non-blocking) | Missing tests: config-only update with unregistered stored type (unit), Sync upsert with only config (integration) → T14. |
+| 2026-11-23 | T11 | reviewer [LEARNING] | When a request can be re-triggered by user input, drop stale responses with a request token, not only by entity id (effective-assignment on channel switch). |
+| 2026-11-23 | T11 | reviewer [LEARNING] | Component caches of entity objects must be reset with (or keyed to) the owning collection's identity. |
+| 2026-11-23 | T11 | reviewer follow-up | Stale-response race, `removed` map reset, loadSetups error handling → small T11 follow-up round after approval. Product with own setups but no channel visibility shows "none" (T3 controller) → T14. |

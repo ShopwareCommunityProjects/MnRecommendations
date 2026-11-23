@@ -1,0 +1,16 @@
+{% block sw_category_detail_product_assignment %}
+{% parent %}
+
+{% block mn_recommendations_category_card %}
+<mn-recommendations-assignment-card
+    v-if="category"
+    class="mn-recommendations-category-card"
+    assignment-entity="mn_recommendation_category_assignment"
+    :assignments="mnAssignments"
+    :title="$t('mn-recommendations-assignment.category.title')"
+    :description="$t('mn-recommendations-assignment.category.description')"
+    :is-loading="isLoading"
+    :disabled="!acl.can('category.editor')"
+/>
+{% endblock %}
+{% endblock %}

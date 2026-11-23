@@ -1,0 +1,34 @@
+{
+    "mn-recommendations-assignment": {
+        "card": {
+            "labelAdd": "Setup hinzufügen",
+            "placeholderAdd": "Setup auswählen ...",
+            "empty": "Keine Setups zugewiesen.",
+            "moveUp": "Nach oben",
+            "moveDown": "Nach unten",
+            "remove": "Entfernen",
+            "unknownSetup": "Unbekanntes Setup",
+            "hiddenSetup": "Setup (keine Berechtigung zum Ansehen)",
+            "inactiveSetup": "{name} (inaktiv)",
+            "setupCount": "{count} Setup | {count} Setups",
+            "noPrivilege": "Du brauchst die Berechtigung, Empfehlungs-Setups und -Zuweisungen anzusehen, um die zugewiesenen Setups zu sehen und zu ändern."
+        },
+        "product": {
+            "title": "Empfehlungen",
+            "description": "Diesem Produkt zugewiesene Setups, in dieser Reihenfolge. Ohne eigene Setups verwendet das Produkt die seiner Kategorie. Erlebniswelten-Elemente, die die zugewiesenen Setups zeigen, stellen sie dar.",
+            "descriptionVariant": "Dieser Variante zugewiesene Setups, in dieser Reihenfolge. Ohne eigene Setups verwendet die Variante die ihres Hauptprodukts, danach die ihrer Kategorie.",
+            "labelSalesChannel": "Verkaufskanal",
+            "applies": "Gilt:",
+            "sourceOwn": "eigene Einstellung",
+            "sourceParent": "vom Hauptprodukt",
+            "sourceCategory": "aus Kategorie {name}",
+            "sourceNone": "keine",
+            "loadError": "konnte nicht ermittelt werden",
+            "unsavedHint": "Zeigt den gespeicherten Stand. Speichere das Produkt, um deine Änderungen zu übernehmen."
+        },
+        "category": {
+            "title": "Empfehlungen",
+            "description": "Dieser Kategorie zugewiesene Setups, in dieser Reihenfolge. Produkte in dieser Kategorie und ihren Unterkategorien verwenden sie, außer das Produkt oder eine Unterkategorie hat eigene."
+        }
+    }
+}

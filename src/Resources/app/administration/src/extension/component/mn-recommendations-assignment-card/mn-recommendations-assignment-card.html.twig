@@ -1,0 +1,116 @@
+{% block mn_recommendations_assignment_card %}
+<mt-card
+    class="mn-recommendations-assignment-card"
+    position-identifier="mn-recommendations-assignment-card"
+    :title="title"
+    :is-loading="isLoading"
+>
+    {% block mn_recommendations_assignment_card_description %}
+    <p
+        v-if="description"
+        class="mn-recommendations-assignment-card__description"
+    >
+        {{ description }}
+    </p>
+    {% endblock %}
+
+    {% block mn_recommendations_assignment_card_applies %}
+    <slot
+        name="applies"
+        :setup-labels="setupLabels"
+    ></slot>
+    {% endblock %}
+
+    {% block mn_recommendations_assignment_card_no_privilege %}
+    <mt-banner
+        v-if="!isLoaded || !canReadSetups"
+        class="mn-recommendations-assignment-card__no-privilege"
+        variant="info"
+    >
+        {{ $t('mn-recommendations-assignment.card.noPrivilege') }}
+    </mt-banner>
+    {% endblock %}
+
+    <template v-if="isLoaded">
+        {% block mn_recommendations_assignment_card_select %}
+        <sw-entity-single-select
+            v-if="canReadSetups"
+            class="mn-recommendations-assignment-card__select"
+            entity="mn_recommendation_setup"
+            value=""
+            :label="$t('mn-recommendations-assignment.card.labelAdd')"
+            :placeholder="$t('mn-recommendations-assignment.card.placeholderAdd')"
+            :criteria="setupCriteria"
+            :disabled="!canEdit"
+            @update:value="onAddSetup"
+        />
+        {% endblock %}
+
+        {% block mn_recommendations_assignment_card_list %}
+        <ol
+            v-if="sortedAssignments.length > 0"
+            class="mn-recommendations-assignment-card__list"
+        >
+            <li
+                v-for="(assignment, index) in sortedAssignments"
+                :key="assignment.id"
+                class="mn-recommendations-assignment-card__item"
+            >
+                <span class="mn-recommendations-assignment-card__position">{{ index + 1 }}</span>
+                <span class="mn-recommendations-assignment-card__name">{{ setupName(assignment.setupId) }}</span>
+                <span class="mn-recommendations-assignment-card__actions">
+                    <mt-button
+                        class="mn-recommendations-assignment-card__up"
+                        variant="secondary"
+                        size="x-small"
+                        square
+                        :aria-label="$t('mn-recommendations-assignment.card.moveUp')"
+                        :disabled="!canEdit || index === 0"
+                        @click="onMove(index, -1)"
+                    >
+                        <mt-icon
+                            name="regular-chevron-up-xs"
+                            size="12px"
+                        />
+                    </mt-button>
+                    <mt-button
+                        class="mn-recommendations-assignment-card__down"
+                        variant="secondary"
+                        size="x-small"
+                        square
+                        :aria-label="$t('mn-recommendations-assignment.card.moveDown')"
+                        :disabled="!canEdit || index === sortedAssignments.length - 1"
+                        @click="onMove(index, 1)"
+                    >
+                        <mt-icon
+                            name="regular-chevron-down-xs"
+                            size="12px"
+                        />
+                    </mt-button>
+                    <mt-button
+                        class="mn-recommendations-assignment-card__remove"
+                        variant="secondary"
+                        size="x-small"
+                        square
+                        :aria-label="$t('mn-recommendations-assignment.card.remove')"
+                        :disabled="!canEdit"
+                        @click="onRemove(assignment)"
+                    >
+                        <mt-icon
+                            name="regular-trash"
+                            size="12px"
+                        />
+                    </mt-button>
+                </span>
+            </li>
+        </ol>
+        <p
+            v-else
+            class="mn-recommendations-assignment-card__empty"
+        >
+            {{ $t('mn-recommendations-assignment.card.empty') }}
+        </p>
+        {% endblock %}
+    </template>
+</mt-card>
+{% endblock %}

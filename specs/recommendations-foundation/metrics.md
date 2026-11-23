@@ -15,6 +15,7 @@ Written during the flow. Read by /retro and /evolve.
 | T3 | 1 | no | yes (minor, accepted: EffectiveAssignment public API, AdminSalesChannelLookup, storefront-channel fallback) | no |
 | T12 | 1 | no | yes (minor, accepted: type-info fallback, extra assigned-mode warning, own snippet namespace; storefront block template moved to T8) | no |
 | T2b | 1 | no | yes (task added during build; AdminApiSource-only scope accepted) | no |
+| T11 | 1 | no | yes (minor, accepted: extra sw-product-detail/ and sw-category-detail/ criteria overrides inside owned path) | no |
 | T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
 
 ## Outcome

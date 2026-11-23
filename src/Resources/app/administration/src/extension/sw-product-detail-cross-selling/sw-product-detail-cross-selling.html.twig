@@ -1,0 +1,55 @@
+{% block sw_product_detail_cross_selling_items_wrapper %}
+{% block mn_recommendations_product_card %}
+<mn-recommendations-assignment-card
+    class="mn-recommendations-product-card"
+    assignment-entity="mn_recommendation_product_assignment"
+    :assignments="mnAssignments"
+    :title="$t('mn-recommendations-assignment.product.title')"
+    :description="mnCardDescription"
+    :extra-setup-ids="mnEffectiveSetupIds"
+    :disabled="!acl.can('product.editor')"
+    @change="mnOnAssignmentChange"
+>
+    <template #applies="{ setupLabels }">
+        {% block mn_recommendations_product_card_applies %}
+        <div
+            v-if="!product.isNew()"
+            class="mn-recommendations-product-card__applies"
+        >
+            <mt-select
+                v-if="mnSalesChannelOptions.length > 1"
+                class="mn-recommendations-product-card__sales-channel"
+                :label="$t('mn-recommendations-assignment.product.labelSalesChannel')"
+                :options="mnSalesChannelOptions"
+                :model-value="mnSalesChannelId"
+                hide-clearable-button
+                @update:model-value="mnOnSalesChannelChange"
+            />
+
+            <p class="mn-recommendations-product-card__applies-line">
+                <strong>{{ $t('mn-recommendations-assignment.product.applies') }}</strong>
+                <template v-if="mnEffectiveLoading && !mnEffective">…</template>
+                <template v-else-if="mnEffectiveFailed">{{ $t('mn-recommendations-assignment.product.loadError') }}</template>
+                <template v-else-if="mnEffective">
+                    <span class="mn-recommendations-product-card__source">{{ mnAppliesText }}</span>
+                    <span
+                        v-if="mnEffective.setupIds.length > 0 && setupLabels(mnEffective.setupIds)"
+                        class="mn-recommendations-product-card__setups"
+                    > ({{ setupLabels(mnEffective.setupIds) }})</span>
+                </template>
+            </p>
+
+            <p
+                v-if="mnDirty"
+                class="mn-recommendations-product-card__dirty"
+            >
+                {{ $t('mn-recommendations-assignment.product.unsavedHint') }}
+            </p>
+        </div>
+        {% endblock %}
+    </template>
+</mn-recommendations-assignment-card>
+{% endblock %}
+
+{% parent %}
+{% endblock %}

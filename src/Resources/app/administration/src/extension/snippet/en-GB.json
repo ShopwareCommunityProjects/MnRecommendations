@@ -1,0 +1,34 @@
+{
+    "mn-recommendations-assignment": {
+        "card": {
+            "labelAdd": "Add setup",
+            "placeholderAdd": "Select a setup...",
+            "empty": "No setups assigned.",
+            "moveUp": "Move up",
+            "moveDown": "Move down",
+            "remove": "Remove",
+            "unknownSetup": "Unknown setup",
+            "hiddenSetup": "Setup (no permission to view)",
+            "inactiveSetup": "{name} (inactive)",
+            "setupCount": "{count} setup | {count} setups",
+            "noPrivilege": "You need the permission to view recommendation setups and assignments to see and change the assigned setups."
+        },
+        "product": {
+            "title": "Recommendations",
+            "description": "Setups assigned to this product, in this order. Without own setups, the product uses those of its category. Shopping Experiences elements showing the assigned setups display them.",
+            "descriptionVariant": "Setups assigned to this variant, in this order. Without own setups, the variant uses those of its parent product, then those of its category.",
+            "labelSalesChannel": "Sales channel",
+            "applies": "Applies:",
+            "sourceOwn": "own setting",
+            "sourceParent": "from parent product",
+            "sourceCategory": "from category {name}",
+            "sourceNone": "none",
+            "loadError": "could not be determined",
+            "unsavedHint": "Shows the saved state. Save the product to apply your changes."
+        },
+        "category": {
+            "title": "Recommendations",
+            "description": "Setups assigned to this category, in this order. Products in this category and its subcategories use them, unless the product or a subcategory has its own."
+        }
+    }
+}

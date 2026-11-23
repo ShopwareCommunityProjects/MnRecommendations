@@ -1,0 +1,15 @@
+.mn-recommendations-product-card {
+    &__applies {
+        margin-bottom: var(--scale-size-16);
+    }
+
+    &__applies-line {
+        margin: 0;
+    }
+
+    &__dirty {
+        margin: var(--scale-size-4) 0 0;
+        color: var(--color-text-secondary-default);
+        font-size: var(--font-size-xs);
+    }
+}

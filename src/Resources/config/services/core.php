@@ -9,6 +9,7 @@ use Mn\Recommendations\Core\ProductFilter;
 use Mn\Recommendations\Core\RecommendationService;
 use Mn\Recommendations\Core\SetupLoader;
 use Mn\Recommendations\Core\TypeRegistry;
+use Mn\Recommendations\Core\Validation\SetupConfigValidator;
 use Mn\Recommendations\Tags;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartService;
 use Shopware\Core\Content\Product\SalesChannel\ProductCloseoutFilterFactory;
@@ -73,6 +74,12 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(RecommendationCacheInvalidator::class)
         ->args([service(CacheInvalidator::class), service(Connection::class)])
+        ->tag('kernel.event_subscriber')
+        ->public();
+
+    // rejects Admin API writes of setups with an unknown type or an invalid config
+    $services->set(SetupConfigValidator::class)
+        ->args([service(TypeRegistry::class), service(Connection::class)])
         ->tag('kernel.event_subscriber')
         ->public();
 

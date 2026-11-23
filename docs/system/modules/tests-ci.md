@@ -1,5 +1,5 @@
 # Module: tests-ci
-_Path: tests/**, phpunit.xml.dist, phpstan.neon.dist, .github/workflows/tests.yml, .shopware-extension.yml, examples/MnRecommendationsExample/**, CLAUDE.md (plugin root: <workspace>/MnRecommendations)_
+_Path: tests/**, phpunit.xml.dist, phpstan.neon.dist, .github/workflows/tests.yml, .shopware-extension.yml, examples/MnRecommendationsExample/**, CLAUDE.md (plugin root: MnRecommendations)_
 
 Legend: [verified] = read in the cited file; [inferred] = concluded from structure or the task brief, not confirmed in code. Last full run (2026-11-23, tier-app, Shopware 6.7.16): unit 293 OK, integration 108 OK (default and random order, 1 core deprecation), PHPStan level 8 clean, JS 28 pass, admin override check 4 components 0 problems. Those numbers come from the task brief and CLAUDE.md's command table (CLAUDE.md says "all pass" only); not re-run here [inferred].
 

@@ -1,5 +1,5 @@
 # Module: types
-_Path: <workspace>/MnRecommendations (paths below relative to it): src/Type/{RuleBased,AlsoBought,RecentlyViewed}, src/Controller/Storefront/RecentlyViewedController.php, src/Resources/config/services/{rule-based,also-bought,recently-viewed}.php, src/Resources/snippet/mn-recommendations-cookie.*_
+_Path: plugin root (paths below relative to it): src/Type/{RuleBased,AlsoBought,RecentlyViewed}, src/Controller/Storefront/RecentlyViewedController.php, src/Resources/config/services/{rule-based,also-bought,recently-viewed}.php, src/Resources/snippet/mn-recommendations-cookie.*_
 
 Marker legend: [verified] = read in code/docs, [inferred] = concluded, not directly confirmed. Note: the repo is not a git checkout at the shopware root; git was read inside MnRecommendations (23 commits, all dated 2026-11-23).
 

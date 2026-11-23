@@ -38,7 +38,7 @@ Recommendations (`mn/recommendations`, version 0.1.0, unreleased) is a Shopware 
 - **Performance (R28):** ≤ +79 ms per placement in prod mode on 10,000 products / 50,000 orders, measured in a 2-CPU container [verified: docs/performance.md].
 
 ## Global hotspots
-The repository has 26 commits, all from 2026-11-23 (one per task plus follow-ups), so churn is not yet meaningful [verified: git log]. Most changed: `src/Type/RuleBased/RuleBasedType.php`, `src/Assignment/{AssignmentResolver,DbalAssignmentSource}.php`, `src/Core/ProductFilter.php`, the setup config validator and the recently-viewed storage [verified].
+The repository has 24 commits, all from 2026-11-23 (one per task plus follow-ups), so churn is not yet meaningful [verified: git log]. Most changed: `src/Type/RuleBased/RuleBasedType.php`, `src/Assignment/{AssignmentResolver,DbalAssignmentSource}.php`, `src/Core/ProductFilter.php`, the setup config validator and the recently-viewed storage [verified].
 
 ## Open questions
 1. Feedback-board links as evidence for the PRD (owner).

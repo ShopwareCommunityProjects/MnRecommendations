@@ -1,5 +1,5 @@
 # Module: storefront
-_Path: <workspace>/MnRecommendations (paths below relative to it). Scope: `src/Cms/**`, `src/Placement/**`, `src/Controller/Storefront/WidgetController.php`, `src/Resources/config/services/{storefront,placements,auto-recently-viewed}.php`, `src/Resources/views/**`, `src/Resources/app/storefront/**`, `src/Resources/snippet/mn-recommendations*`._
+_Path: plugin root (paths below relative to it). Scope: `src/Cms/**`, `src/Placement/**`, `src/Controller/Storefront/WidgetController.php`, `src/Resources/config/services/{storefront,placements,auto-recently-viewed}.php`, `src/Resources/views/**`, `src/Resources/app/storefront/**`, `src/Resources/snippet/mn-recommendations*`._
 
 Legend: [verified] = read in code/docs this session; [inferred] = concluded, not confirmed in code or by running. No tests were run.
 

@@ -1,5 +1,5 @@
 # Module: core
-_Path: <workspace>/MnRecommendations (src/Core, src/Assignment, src/Entity, src/Extension, src/Migration, src/Controller/Admin, src/MnRecommendations.php, src/Tags.php, src/Resources/config/services.php + services/{entities,core,assignment}.php)_
+_Path: plugin root (src/Core, src/Assignment, src/Entity, src/Extension, src/Migration, src/Controller/Admin, src/MnRecommendations.php, src/Tags.php, src/Resources/config/services.php + services/{entities,core,assignment}.php)_
 
 Paths below are relative to the plugin root. Marks: [verified] = read in code/docs/git, [inferred] = deduced.
 

@@ -28,6 +28,9 @@ class RecentlyViewedType implements RecommendationTypeInterface
     /** Administration snippet key returned by validateConfig() for an unknown config version. */
     public const ERROR_UNSUPPORTED_VERSION = 'mn-recommendations.types.recentlyViewed.errors.unsupportedVersion';
 
+    /** Administration snippet key returned by validateConfig() for keys other than "v". */
+    public const ERROR_UNKNOWN_KEY = 'mn-recommendations.types.recentlyViewed.errors.unknownKey';
+
     public function __construct(
         private readonly RecentlyViewedHistory $history,
         private readonly RequestStack $requestStack,
@@ -67,14 +70,20 @@ class RecentlyViewedType implements RecommendationTypeInterface
     }
 
     /**
-     * The type has no settings: an empty config or {"v": 1}.
+     * The type has no settings: an empty config or {"v": 1}. Other keys are
+     * rejected, so no setup stores settings that a later version could
+     * start to interpret (R24).
      */
     public function validateConfig(array $config): array
     {
+        $errors = [];
         if (\array_key_exists('v', $config) && $config['v'] !== self::CONFIG_VERSION) {
-            return [self::ERROR_UNSUPPORTED_VERSION];
+            $errors[] = self::ERROR_UNSUPPORTED_VERSION;
+        }
+        if (array_diff(array_map(strval(...), array_keys($config)), ['v']) !== []) {
+            $errors[] = self::ERROR_UNKNOWN_KEY;
         }
 
-        return [];
+        return $errors;
     }
 }

@@ -143,6 +143,43 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
         static::assertSame([], $this->storedIds());
     }
 
+    public function testStoreRecordUpsertsOneRowAndTrims(): void
+    {
+        $store = $this->store();
+        $customer = self::customerIdRv();
+        $now = self::nowMs();
+        $since = $now - RecentlyViewedList::MAX_AGE_MS;
+
+        // a row 31 days old is trimmed by the next view
+        static::connection()->insert(DbalRecentlyViewedStore::TABLE, [
+            'customer_id' => Uuid::fromHexToBytes($customer),
+            'product_id' => Uuid::fromHexToBytes(self::product('A')),
+            'viewed_at' => DbalRecentlyViewedStore::toDateTime($now - RecentlyViewedList::MAX_AGE_MS - 86_400_000),
+        ]);
+
+        // 22 views (ids need no product row): the 20 newest stay, newest first
+        $ids = [];
+        for ($i = 0; $i < 22; ++$i) {
+            $ids[] = $id = Uuid::randomHex();
+            $store->record($customer, $id, $now - 22 + $i, $since, RecentlyViewedList::MAX_ENTRIES);
+        }
+        $expected = array_reverse(\array_slice($ids, 2));
+        static::assertSame($expected, $this->storedIds());
+
+        // two tabs: a view recorded with an older time than the stored one neither
+        // moves the product back nor touches the other rows
+        $store->record($customer, $ids[21], $now - 1000, $since, RecentlyViewedList::MAX_ENTRIES);
+        $afterOlderView = $this->storedIds();
+        static::assertSame($expected, $afterOlderView);
+
+        // a repeated view moves the product to the front without a duplicate
+        $store->record($customer, $ids[5], $now + 1, $since, RecentlyViewedList::MAX_ENTRIES);
+        $stored = $this->storedIds();
+        static::assertSame($ids[5], $stored[0]);
+        static::assertCount(20, $stored);
+        static::assertCount(20, array_unique($stored));
+    }
+
     public function testPurgeTaskDeletesRowsOlderThanThirtyDays(): void
     {
         $old = self::nowMs() - RecentlyViewedList::MAX_AGE_MS - 86_400_000;

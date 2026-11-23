@@ -18,6 +18,13 @@ interface RecentlyViewedStore
     public function fetch(string $customerId, int $sinceMs, int $limit): array;
 
     /**
+     * Records one view atomically: upserts only this product's row, then
+     * deletes the customer's rows beyond the $keep newest and those viewed
+     * before $sinceMs. Concurrent views (several tabs) don't overwrite each other.
+     */
+    public function record(string $customerId, string $productId, int $viewedAtMs, int $sinceMs, int $keep): void;
+
+    /**
      * Makes the stored list equal to $list: writes its entries and deletes
      * every other entry of the customer (trim to the list's maximum).
      */

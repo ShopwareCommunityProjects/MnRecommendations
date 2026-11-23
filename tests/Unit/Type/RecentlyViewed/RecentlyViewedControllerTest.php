@@ -89,6 +89,21 @@ class RecentlyViewedControllerTest extends TestCase
         static::assertSame([], $this->store->writes);
     }
 
+    public function testUppercaseProductIdIsRecordedLowercase(): void
+    {
+        $response = $this->controller->record(self::post(strtoupper(md5('a'))), Contexts::customer('c1'));
+
+        static::assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode());
+        static::assertSame([md5('a')], array_keys($this->store->lists['c1']));
+    }
+
+    public function testCustomerViewWritesOnlyItsRow(): void
+    {
+        $this->controller->record(self::post(md5('a')), Contexts::customer('c1'));
+
+        static::assertSame(['record:c1:' . md5('a')], $this->store->writes, 'one upserted row, no list replace');
+    }
+
     public function testInvalidProductIdIsRejected(): void
     {
         static::assertSame(Response::HTTP_BAD_REQUEST, $this->controller->record(self::post('nope'), Contexts::guest())->getStatusCode());

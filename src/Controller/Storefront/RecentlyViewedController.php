@@ -77,7 +77,10 @@ class RecentlyViewedController
             $productId = \is_array($body) ? ($body['productId'] ?? null) : null;
         }
 
-        return \is_string($productId) && Uuid::isValid($productId) ? strtolower($productId) : null;
+        // Uuid::isValid() accepts lowercase hex only
+        $productId = \is_string($productId) ? strtolower($productId) : null;
+
+        return $productId !== null && Uuid::isValid($productId) ? $productId : null;
     }
 
     private static function noStore(Response $response): Response

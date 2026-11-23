@@ -45,6 +45,33 @@ class DbalRecentlyViewedStore implements RecentlyViewedStore
         return $entries;
     }
 
+    public function record(string $customerId, string $productId, int $viewedAtMs, int $sinceMs, int $keep): void
+    {
+        $customer = Uuid::fromHexToBytes($customerId);
+
+        $this->connection->executeStatement(
+            'INSERT INTO `' . self::TABLE . '` (`customer_id`, `product_id`, `viewed_at`) VALUES (:customerId, :productId, :viewedAt)
+             ON DUPLICATE KEY UPDATE `viewed_at` = GREATEST(`viewed_at`, VALUES(`viewed_at`))',
+            ['customerId' => $customer, 'productId' => Uuid::fromHexToBytes($productId), 'viewedAt' => self::toDateTime($viewedAtMs)],
+        );
+
+        // Trim: older than the maximum age, or beyond the $keep newest. The
+        // derived table lets MySQL read the table it deletes from.
+        $this->connection->executeStatement(
+            'DELETE FROM `' . self::TABLE . '`
+             WHERE `customer_id` = :customerId
+               AND (`viewed_at` <= :since OR `product_id` NOT IN (
+                   SELECT `product_id` FROM (
+                       SELECT `product_id` FROM `' . self::TABLE . '`
+                       WHERE `customer_id` = :customerId
+                       ORDER BY `viewed_at` DESC, `product_id`
+                       LIMIT ' . max(0, $keep) . '
+                   ) AS `newest`
+               ))',
+            ['customerId' => $customer, 'since' => self::toDateTime($sinceMs)],
+        );
+    }
+
     public function replace(string $customerId, RecentlyViewedList $list): void
     {
         if ($list->isEmpty()) {

@@ -45,6 +45,9 @@ class RecentlyViewedTypeTest extends TestCase
         static::assertSame([], $this->type->validateConfig([]));
         static::assertSame([], $this->type->validateConfig(['v' => 1]));
         static::assertSame([RecentlyViewedType::ERROR_UNSUPPORTED_VERSION], $this->type->validateConfig(['v' => 2]));
+        static::assertSame([RecentlyViewedType::ERROR_UNKNOWN_KEY], $this->type->validateConfig(['v' => 1, 'limit' => 5]));
+        static::assertSame([RecentlyViewedType::ERROR_UNKNOWN_KEY], $this->type->validateConfig(['rules' => []]));
+        static::assertSame([RecentlyViewedType::ERROR_UNSUPPORTED_VERSION, RecentlyViewedType::ERROR_UNKNOWN_KEY], $this->type->validateConfig(['v' => 2, 'x' => 1]));
     }
 
     public function testGuestListNewestFirstWithoutTheCurrentProduct(): void

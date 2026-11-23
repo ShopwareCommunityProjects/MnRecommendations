@@ -24,6 +24,16 @@ class StaticRecentlyViewedStore implements RecentlyViewedStore
         return \array_slice($entries, 0, $limit, true);
     }
 
+    public function record(string $customerId, string $productId, int $viewedAtMs, int $sinceMs, int $keep): void
+    {
+        $this->writes[] = 'record:' . $customerId . ':' . $productId;
+        $entries = $this->lists[$customerId] ?? [];
+        $entries[$productId] = max($entries[$productId] ?? 0, $viewedAtMs);
+        $entries = array_filter($entries, static fn (int $viewedAt): bool => $viewedAt > $sinceMs);
+        arsort($entries);
+        $this->lists[$customerId] = \array_slice($entries, 0, $keep, true);
+    }
+
     public function replace(string $customerId, RecentlyViewedList $list): void
     {
         $this->writes[] = 'replace:' . $customerId;

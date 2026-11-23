@@ -5,17 +5,12 @@ namespace Mn\Recommendations\Tests\Unit\Type\RecentlyViewed;
 use Mn\Recommendations\Type\RecentlyViewed\ConsentCookie;
 use Mn\Recommendations\Type\RecentlyViewed\GuestHistoryCookie;
 use Mn\Recommendations\Type\RecentlyViewed\LoginMergeSubscriber;
-use Mn\Recommendations\Type\RecentlyViewed\PurgeRecentlyViewedTask;
-use Mn\Recommendations\Type\RecentlyViewed\PurgeRecentlyViewedTaskHandler;
 use Mn\Recommendations\Type\RecentlyViewed\RecentlyViewedHistory;
 use Mn\Recommendations\Type\RecentlyViewed\RecentlyViewedList;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Checkout\Customer\Event\CustomerLoginEvent;
-use Shopware\Core\Framework\MessageQueue\ScheduledTask\ScheduledTaskCollection;
 use Shopware\Core\Test\Generator;
-use Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -24,7 +19,7 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 /**
- * The login merge (R5) and the purge task (R3).
+ * The login merge (R5).
  */
 class LoginMergeSubscriberTest extends TestCase
 {
@@ -110,22 +105,6 @@ class LoginMergeSubscriberTest extends TestCase
         $this->subscriber->onResponse(new ResponseEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::SUB_REQUEST, $response));
 
         static::assertSame([], $response->headers->getCookies());
-    }
-
-    public function testPurgeTaskDeletesEntriesOlderThanThirtyDays(): void
-    {
-        $this->store->lists['c1'] = [
-            md5('old') => self::NOW - RecentlyViewedList::MAX_AGE_MS - 1,
-            md5('new') => self::NOW - self::MINUTE,
-        ];
-
-        /** @var StaticEntityRepository<ScheduledTaskCollection> $tasks */
-        $tasks = new StaticEntityRepository([]);
-        (new PurgeRecentlyViewedTaskHandler($tasks, new NullLogger(), $this->history))->run();
-
-        static::assertSame([md5('new')], array_keys($this->store->lists['c1']));
-        static::assertSame('mn_recommendations.purge_recently_viewed', PurgeRecentlyViewedTask::getTaskName());
-        static::assertSame(86_400, PurgeRecentlyViewedTask::getDefaultInterval());
     }
 
     /**

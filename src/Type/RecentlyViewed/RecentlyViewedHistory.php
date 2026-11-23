@@ -53,14 +53,18 @@ class RecentlyViewedHistory
         }
 
         $now = $this->nowMs();
-        $list = $this->load($request, $context)->record($productId, $now);
+        $productId = strtolower($productId);
 
         $customerId = self::customerId($context);
         if ($customerId !== null) {
-            $this->store->replace($customerId, $list);
-        } else {
-            $response->headers->setCookie(GuestHistoryCookie::create($list, $request, $now));
+            // one row, not the whole list: concurrent views in several tabs all survive
+            $this->store->record($customerId, $productId, $now, $now - RecentlyViewedList::MAX_AGE_MS, RecentlyViewedList::MAX_ENTRIES);
+
+            return true;
         }
+
+        $list = GuestHistoryCookie::read($request, $now)->record($productId, $now);
+        $response->headers->setCookie(GuestHistoryCookie::create($list, $request, $now));
 
         return true;
     }

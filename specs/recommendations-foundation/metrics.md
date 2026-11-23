@@ -11,6 +11,7 @@ Written during the flow. Read by /retro and /evolve.
 ## Build
 | Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
 |---|---|---|---|---|
+| T2 | 1 | no | yes (additive, accepted: Candidates cache tags, ?Request param, naming conventions, assignments tag, stricter out-of-stock) | no |
 | T3 | 1 | no | yes (minor, accepted: EffectiveAssignment public API, AdminSalesChannelLookup, storefront-channel fallback) | no |
 | T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
 

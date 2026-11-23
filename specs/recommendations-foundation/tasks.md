@@ -15,7 +15,8 @@ The PHPUnit and PHPStan commands and the `tests/bootstrap.php` resolution work l
 | ID | Title | Depends on | Requirements | Status |
 |---|---|---|---|---|
 | T1 | Foundation: plugin skeleton, entities, migration, wiring, CI | none | R10, R12, R13, R19, R26 (data); enables all | done |
-| T2 | Core pipeline, registries, events, cache invalidation | T1 | R6, R10, R11, R12, R21, R22, R23, R24, R27, R29 (invalidation) | todo |
+| T2 | Core pipeline, registries, events, cache invalidation | T1 | R6, R10, R11, R12, R21, R22, R23, R24, R27, R29 (invalidation) | done |
+| T2b | Setup config validation on write (added during build) | T2 | R9, R12, R22 | todo |
 | T3 | Assignment inheritance resolver and effective-assignment API | T1 | R8, R13, R14, R15 | done |
 | T4 | Rule-based type | T2 | R9 | todo |
 | T5 | Customers-also-bought type, co-purchase indexer | T2, T3, T4 | R7, R8, R28 | todo |
@@ -90,6 +91,21 @@ No two tasks in the same wave own the same file.
   - The admin endpoints return the registered types and placements (integration test).
   - PHPStan level 8 is clean.
   - Public classes carry the marker.
+
+## T2b: Setup config validation on write (added during build)
+- **Why:** `RecommendationTypeInterface::validateConfig()` is documented as "used by the admin API on write", but no task owned the caller (T2 reviewer finding, 2026-11-23). Added by the orchestrator.
+- **Goal:** writes of `mn_recommendation_setup` with an invalid type or config are rejected through the Admin API and Sync API.
+- **Owns files:**
+  - `src/Core/Validation/SetupConfigValidator.php` (`PreWriteValidationEvent` subscriber, `@internal`)
+  - `src/Resources/config/services/core.php` (register it; T2's file, T2 is done)
+  - `tests/Unit/Core/Validation/**`, `tests/Integration/Core/SetupConfigValidationTest.php`
+- **Depends on:** T2
+- **Requirements:** R9, R12, R22
+- **Done when:**
+  - On insert or update of a setup with `type` or `config` in the payload, the stored type/config is loaded for partial updates, the type's `validateConfig()` is called, and returned error keys become a `WriteConstraintViolationException` with property path `/config`.
+  - An unknown type is rejected on insert.
+  - Unit test with `FakeType` returning error keys; integration test where an Admin API write with an invalid config fails and a valid one succeeds.
+  - PHPStan level 8 clean.
 
 ## T3: Assignment inheritance resolver and effective-assignment API
 - **Goal:** resolve a product's effective setups and their source (own, parent, category name, none) for a sales channel. Expose this to the admin.

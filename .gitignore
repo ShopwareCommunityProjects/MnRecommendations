@@ -1,0 +1,8 @@
+/vendor/
+/composer.lock
+.phpunit.cache/
+node_modules/
+.DS_Store
+# Built at release time with shopware-cli (see .github/workflows/tests.yml), never committed
+/src/Resources/app/storefront/dist/
+/src/Resources/public/administration/

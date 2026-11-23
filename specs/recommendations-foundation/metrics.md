@@ -1,0 +1,20 @@
+# Run metrics: FEAT-0001
+Written during the flow. Read by /retro and /evolve.
+
+## Gate edits (how much the human changed agent drafts)
+| Artifact | Lines changed | Sections changed | Main reason |
+|---|---|---|---|
+| prd.md | 1 | front matter only (status) | approved without content changes |
+| architecture.md | 59+/37- | Summary, placements (new automatic recently-viewed block), widget route, risks, test strategy, traceability, Open questions → Resolved | owner answers to Q1–Q10 after planning, new requirement R29 (added to PRD after approval) |
+| tasks.md | 76+/52- | T2, T7 (scope + depends on T8), T8, T9 (owned files narrowed), T10, T12, T13, T14, T15 | follow-through of the same answers and R29; waves unchanged |
+
+## Build
+| Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
+|---|---|---|---|---|
+| T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
+
+## Outcome
+- Acceptance criteria met first time:
+- Acceptance criteria needing rework:
+- Total escalations to user:
+- agent-stack plugin version: 1.0.0 (git 5d5c15c)

@@ -1,0 +1,111 @@
+name: Tests
+
+on:
+    push:
+        branches: [main]
+        tags: ['v*']
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    static:
+        name: PHPStan and unit tests (${{ matrix.dependencies }} Shopware 6.7, PHP ${{ matrix.php }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: '8.2', dependencies: lowest }
+                    - { php: '8.3', dependencies: highest }
+                    - { php: '8.4', dependencies: highest }
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: intl, pdo_mysql, zip, gd
+                  coverage: none
+
+            - name: Install Shopware and the dev tools (${{ matrix.dependencies }} versions)
+              run: composer update --no-interaction --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
+
+            - name: Shopware version under test
+              run: composer show shopware/core | grep -E '^versions'
+
+            - name: PHPStan
+              run: composer phpstan -- --no-progress
+
+            - name: Unit tests
+              run: composer test
+
+    js:
+        name: JS unit tests
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+
+            # Glob form: a directory argument fails on Node 22 and newer.
+            - name: JS unit tests
+              run: node --test tests/js/*.test.mjs
+
+    integration:
+        name: Integration tests (Shopware ${{ matrix.shopware }})
+        runs-on: ubuntu-latest
+        continue-on-error: ${{ matrix.shopware == 'trunk' }}
+        strategy:
+            fail-fast: false
+            matrix:
+                # lowest version composer.json promises, latest release, next minor (early warning)
+                shopware: ['v6.7.14.0', 'v6.7.16.0', 'trunk']
+        steps:
+            - uses: shopware/github-actions/setup-extension@main
+              with:
+                  extensionName: MnRecommendations
+                  shopwareVersion: ${{ matrix.shopware }}
+                  install: true
+                  # older releases may have known vulnerabilities; fine for a throwaway test shop
+                  allow-insecure-versions: true
+
+            - name: Administration internals the plugin overrides still exist
+              run: php custom/plugins/MnRecommendations/tests/ci/check-admin-overrides.php src/Administration/Resources/app/administration/src
+
+            - name: Test data
+              run: php custom/plugins/MnRecommendations/tests/ci/seed.php "$PWD" >> "$GITHUB_ENV"
+
+            - name: Integration tests
+              working-directory: custom/plugins/MnRecommendations
+              run: ../../../vendor/bin/phpunit --testsuite integration
+
+    release:
+        name: Release zip
+        if: startsWith(github.ref, 'refs/tags/v')
+        needs: [static, js, integration]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - uses: shopware/shopware-cli-action@v3
+
+            # Builds the administration and storefront assets into the zip; they are never committed.
+            # `extension package` replaces the plan's `extension zip` (deprecated alias).
+            - name: Build the plugin zip
+              run: shopware-cli extension package . --git-commit "$GITHUB_SHA" --output-directory build
+
+            - name: Attach the zip to the GitHub release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.ref_name }}
+              run: |
+                  gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "See CHANGELOG.md."
+                  gh release upload "$TAG" build/*.zip --clobber

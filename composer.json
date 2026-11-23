@@ -1,0 +1,54 @@
+{
+    "name": "mn/recommendations",
+    "description": "Recommendations - reusable product recommendation setups (recently viewed, customers also bought, rule-based) for product pages, listings, cart and checkout",
+    "type": "shopware-platform-plugin",
+    "version": "0.1.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "mn"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "shopware/core": "~6.7.14",
+        "shopware/storefront": "~6.7.14",
+        "shopware/administration": "~6.7.14"
+    },
+    "extra": {
+        "shopware-plugin-class": "Mn\\Recommendations\\MnRecommendations",
+        "label": {
+            "de-DE": "Produktempfehlungen",
+            "en-GB": "Recommendations"
+        },
+        "description": {
+            "de-DE": "Wiederverwendbare Produktempfehlungen: zuletzt angesehen, Kunden kauften auch und regelbasiert. Pro Kategorie und Produkt zuweisbar, als Erlebniswelten-Element sowie im Warenkorb und Checkout.",
+            "en-GB": "Reusable product recommendations: recently viewed, customers also bought and rule-based. Assignable per category and product, shown as a Shopping Experiences element and in the cart and checkout."
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Mn\\Recommendations\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Mn\\Recommendations\\Tests\\": "tests/"
+        }
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
+    },
+    "config": {
+        "allow-plugins": {
+            "symfony/runtime": true,
+            "php-http/discovery": true
+        }
+    },
+    "scripts": {
+        "test": "phpunit --testsuite unit",
+        "test:integration": "phpunit --testsuite integration",
+        "phpstan": "phpstan analyse --memory-limit=2G"
+    }
+}

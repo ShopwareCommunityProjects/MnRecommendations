@@ -1,0 +1,161 @@
+{
+    "mn-recommendations": {
+        "general": {
+            "mainMenuItemGeneral": "Recommendations",
+            "descriptionTextModule": "Create recommendation setups once and show them in Shopping Experiences, the cart, the checkout and above the footer.",
+            "unknownType": "Unknown type ({name})"
+        },
+        "types": {
+            "recentlyViewed": {
+                "label": "Recently viewed"
+            },
+            "alsoBought": {
+                "label": "Customers also bought"
+            },
+            "ruleBased": {
+                "label": "Rule-based",
+                "config": {
+                    "intro": "Recommends products that match all rules you switch on, compared with the current product (or the products in the cart).",
+                    "unsupportedVersion": "This configuration was saved in version {version}, which this administration can't edit. It is kept unchanged.",
+                    "labelSameCategory": "Same category",
+                    "helpTextSameCategory": "Products in the current product's main category of the sales channel, including its subcategories.",
+                    "labelSameManufacturer": "Same manufacturer",
+                    "labelSharedProperty": "Shared property",
+                    "helpTextSharedProperty": "Products sharing a value of the chosen property group with the current product, for example the same colour.",
+                    "labelPropertyGroup": "Property group",
+                    "placeholderPropertyGroup": "Select a property group...",
+                    "labelPriceRange": "Price range",
+                    "helpTextPriceRange": "Compared with the current product's price.",
+                    "labelPriceMode": "Price",
+                    "priceMode": {
+                        "range": "Within a range above and below",
+                        "cheaperOnly": "Cheaper only",
+                        "moreExpensiveOnly": "More expensive only"
+                    },
+                    "helpTextPercentage": "For example 20 % down and 20 % up shows products priced from 80 % to 120 % of the current product's price.",
+                    "labelSameTag": "Same tag",
+                    "helpTextSameTag": "Products sharing at least one tag with the current product.",
+                    "textNoRule": "No rule switched on yet. Switch on at least one rule.",
+                    "labelPercentBelow": "Down to",
+                    "labelPercentAbove": "Up to"
+                }
+            }
+        },
+        "placements": {
+            "cart": {
+                "label": "Cart"
+            },
+            "offcanvasCart": {
+                "label": "Off-canvas cart"
+            },
+            "checkout": {
+                "label": "Checkout (confirm page)"
+            },
+            "autoRecentlyViewed": {
+                "label": "Recently viewed above the footer"
+            }
+        },
+        "list": {
+            "textHeadline": "Recommendations",
+            "tabSetups": "Setups",
+            "tabPlacements": "Placements",
+            "placeholderSearch": "Search setups...",
+            "buttonAddSetup": "Add setup",
+            "columnName": "Name",
+            "columnType": "Type",
+            "columnMaxProducts": "Max. products",
+            "columnActive": "Active",
+            "messageEmpty": "No recommendation setups yet",
+            "textDeleteConfirm": "Do you really want to delete the setup \"{name}\"? It is removed from all products, categories and placements it is assigned to. Shopping Experiences elements showing it show nothing."
+        },
+        "detail": {
+            "textHeadline": "New setup",
+            "cardTitleGeneral": "General",
+            "labelName": "Name",
+            "placeholderName": "Enter a name...",
+            "helpTextName": "Only shown in the administration.",
+            "labelType": "Type",
+            "placeholderType": "Select a type...",
+            "labelHeading": "Heading",
+            "placeholderHeading": "Enter a heading...",
+            "helpTextHeading": "Shown above the products in the storefront. Translatable: switch the language at the top.",
+            "labelMaxProducts": "Maximum number of products",
+            "helpTextMaxProducts": "At most this many products are shown.",
+            "labelActive": "Active",
+            "helpTextActive": "Inactive setups show nothing anywhere.",
+            "textUnknownType": "The type \"{name}\" isn't available. The extension that added it may be inactive. This setup shows nothing until the type is available again.",
+            "cardTitleConfig": "Rules",
+            "titleConfigErrors": "The configuration is invalid",
+            "cardTitleExclusions": "Exclusions",
+            "labelExcludeOutOfStock": "Exclude products that are out of stock",
+            "helpTextExcludeOutOfStock": "Hides products without available stock.",
+            "labelExcludeInCart": "Exclude products already in the cart",
+            "helpTextExcludeInCart": "Hides products the shopper already has in the cart.",
+            "textShopperSpecific": "This setup depends on the shopper, so it is loaded after the page in cached pages.",
+            "notificationTypesLoadError": "The recommendation types could not be loaded.",
+            "notificationConfigInvalid": "The setup could not be saved: the configuration is invalid."
+        },
+        "placementsTab": {
+            "intro": "Choose per sales channel which setup each placement shows and whether it is active. Placements are off until you switch them on.",
+            "textAllowedTypes": "Setups of type: {types}",
+            "labelSetup": "Setup",
+            "placeholderSetup": "Select a setup...",
+            "labelActive": "Active",
+            "setupInactive": "{name} (inactive)",
+            "textNoSalesChannel": "There are no sales channels.",
+            "textNoMatchingSetup": "There is no setup of a type this placement accepts yet. Create one in the \"Setups\" tab.",
+            "emptyHeadline": "No placements available",
+            "emptyDescription": "No placement is registered. Recommendations can still be shown with the Shopping Experiences element.",
+            "notificationInvalid": "The placements could not be saved. Check the marked fields.",
+            "notificationSaveError": "The placements could not be saved.",
+            "errors": {
+                "missingSetup": "Select a setup to activate this placement.",
+                "typeNotAllowed": "This placement doesn't accept setups of this type."
+            }
+        }
+    },
+    "global": {
+        "entities": {
+            "mn_recommendation_setup": "Recommendation setup | Recommendation setups"
+        },
+        "error-codes": {
+            "mn-recommendations": {
+                "setup": {
+                    "errors": {
+                        "unknownType": "This type isn't available.",
+                        "invalidConfig": "The configuration is invalid."
+                    }
+                },
+                "types": {
+                    "ruleBased": {
+                        "errors": {
+                            "unsupportedVersion": "This configuration version is not supported.",
+                            "rulesMissing": "Switch on at least one rule.",
+                            "invalidRule": "The configuration contains an invalid rule.",
+                            "unknownRule": "The configuration contains an unknown rule.",
+                            "duplicateRule": "Each rule can only be used once (\"Shared property\" once per property group).",
+                            "propertyGroupMissing": "Select a property group for the rule \"Shared property\".",
+                            "invalidPriceMode": "Select how prices are compared for the rule \"Price range\".",
+                            "percentageMissing": "Enter both percentages for the price range.",
+                            "negativePercentage": "The percentages of the price range must not be negative.",
+                            "percentageTooHigh": "The price range can go down by at most 100 %."
+                        }
+                    },
+                    "recentlyViewed": {
+                        "errors": {
+                            "unsupportedVersion": "This configuration version of the type \"Recently viewed\" is not supported.",
+                            "unknownKey": "The configuration of the type \"Recently viewed\" contains an unknown setting."
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "mn_recommendation_setup": {
+                "label": "Recommendations"
+            }
+        }
+    }
+}

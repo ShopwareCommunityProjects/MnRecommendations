@@ -1,0 +1,161 @@
+{
+    "mn-recommendations": {
+        "general": {
+            "mainMenuItemGeneral": "Empfehlungen",
+            "descriptionTextModule": "Lege Empfehlungs-Setups einmal an und zeige sie in Erlebniswelten, im Warenkorb, im Checkout und über dem Footer.",
+            "unknownType": "Unbekannter Typ ({name})"
+        },
+        "types": {
+            "recentlyViewed": {
+                "label": "Zuletzt angesehen"
+            },
+            "alsoBought": {
+                "label": "Kunden kauften auch"
+            },
+            "ruleBased": {
+                "label": "Regelbasiert",
+                "config": {
+                    "intro": "Empfiehlt Produkte, die alle eingeschalteten Regeln erfüllen, verglichen mit dem aktuellen Produkt (oder den Produkten im Warenkorb).",
+                    "unsupportedVersion": "Diese Konfiguration wurde in Version {version} gespeichert, die diese Administration nicht bearbeiten kann. Sie bleibt unverändert.",
+                    "labelSameCategory": "Gleiche Kategorie",
+                    "helpTextSameCategory": "Produkte in der Hauptkategorie des aktuellen Produkts im Verkaufskanal, einschließlich ihrer Unterkategorien.",
+                    "labelSameManufacturer": "Gleicher Hersteller",
+                    "labelSharedProperty": "Gemeinsame Eigenschaft",
+                    "helpTextSharedProperty": "Produkte, die einen Wert der gewählten Eigenschaftsgruppe mit dem aktuellen Produkt teilen, zum Beispiel die gleiche Farbe.",
+                    "labelPropertyGroup": "Eigenschaftsgruppe",
+                    "placeholderPropertyGroup": "Eigenschaftsgruppe auswählen ...",
+                    "labelPriceRange": "Preisbereich",
+                    "helpTextPriceRange": "Verglichen mit dem Preis des aktuellen Produkts.",
+                    "labelPriceMode": "Preis",
+                    "priceMode": {
+                        "range": "In einem Bereich darüber und darunter",
+                        "cheaperOnly": "Nur günstiger",
+                        "moreExpensiveOnly": "Nur teurer"
+                    },
+                    "helpTextPercentage": "Zum Beispiel zeigen 20 % darunter und 20 % darüber Produkte mit 80 % bis 120 % des Preises des aktuellen Produkts.",
+                    "labelSameTag": "Gleicher Tag",
+                    "helpTextSameTag": "Produkte, die mindestens einen Tag mit dem aktuellen Produkt teilen.",
+                    "textNoRule": "Noch keine Regel eingeschaltet. Schalte mindestens eine Regel ein.",
+                    "labelPercentBelow": "Bis zu darunter",
+                    "labelPercentAbove": "Bis zu darüber"
+                }
+            }
+        },
+        "placements": {
+            "cart": {
+                "label": "Warenkorb"
+            },
+            "offcanvasCart": {
+                "label": "Off-Canvas-Warenkorb"
+            },
+            "checkout": {
+                "label": "Checkout (Bestellabschluss-Seite)"
+            },
+            "autoRecentlyViewed": {
+                "label": "Zuletzt angesehen über dem Footer"
+            }
+        },
+        "list": {
+            "textHeadline": "Empfehlungen",
+            "tabSetups": "Setups",
+            "tabPlacements": "Platzierungen",
+            "placeholderSearch": "Setups durchsuchen ...",
+            "buttonAddSetup": "Setup hinzufügen",
+            "columnName": "Name",
+            "columnType": "Typ",
+            "columnMaxProducts": "Max. Produkte",
+            "columnActive": "Aktiv",
+            "messageEmpty": "Noch keine Empfehlungs-Setups",
+            "textDeleteConfirm": "Möchtest du das Setup \"{name}\" wirklich löschen? Es wird von allen Produkten, Kategorien und Platzierungen entfernt, denen es zugewiesen ist. Erlebniswelten-Elemente, die es anzeigen, zeigen nichts mehr."
+        },
+        "detail": {
+            "textHeadline": "Neues Setup",
+            "cardTitleGeneral": "Allgemein",
+            "labelName": "Name",
+            "placeholderName": "Namen eingeben ...",
+            "helpTextName": "Wird nur in der Administration angezeigt.",
+            "labelType": "Typ",
+            "placeholderType": "Typ auswählen ...",
+            "labelHeading": "Überschrift",
+            "placeholderHeading": "Überschrift eingeben ...",
+            "helpTextHeading": "Wird in der Storefront über den Produkten angezeigt. Übersetzbar: Wechsle oben die Sprache.",
+            "labelMaxProducts": "Maximale Anzahl Produkte",
+            "helpTextMaxProducts": "Es werden höchstens so viele Produkte angezeigt.",
+            "labelActive": "Aktiv",
+            "helpTextActive": "Inaktive Setups zeigen nirgends etwas an.",
+            "textUnknownType": "Der Typ \"{name}\" ist nicht verfügbar. Die Erweiterung, die ihn hinzugefügt hat, ist eventuell inaktiv. Dieses Setup zeigt nichts an, bis der Typ wieder verfügbar ist.",
+            "cardTitleConfig": "Regeln",
+            "titleConfigErrors": "Die Konfiguration ist ungültig",
+            "cardTitleExclusions": "Ausschlüsse",
+            "labelExcludeOutOfStock": "Nicht vorrätige Produkte ausschließen",
+            "helpTextExcludeOutOfStock": "Blendet Produkte ohne verfügbaren Bestand aus.",
+            "labelExcludeInCart": "Produkte im Warenkorb ausschließen",
+            "helpTextExcludeInCart": "Blendet Produkte aus, die bereits im Warenkorb liegen.",
+            "textShopperSpecific": "Dieses Setup hängt vom Kunden ab und wird in gecachten Seiten deshalb nach der Seite geladen.",
+            "notificationTypesLoadError": "Die Empfehlungstypen konnten nicht geladen werden.",
+            "notificationConfigInvalid": "Das Setup konnte nicht gespeichert werden: Die Konfiguration ist ungültig."
+        },
+        "placementsTab": {
+            "intro": "Wähle pro Verkaufskanal, welches Setup jede Platzierung zeigt und ob sie aktiv ist. Platzierungen sind aus, bis du sie einschaltest.",
+            "textAllowedTypes": "Setups vom Typ: {types}",
+            "labelSetup": "Setup",
+            "placeholderSetup": "Setup auswählen ...",
+            "labelActive": "Aktiv",
+            "setupInactive": "{name} (inaktiv)",
+            "textNoSalesChannel": "Es gibt keine Verkaufskanäle.",
+            "textNoMatchingSetup": "Es gibt noch kein Setup eines Typs, den diese Platzierung akzeptiert. Lege eines im Tab \"Setups\" an.",
+            "emptyHeadline": "Keine Platzierungen verfügbar",
+            "emptyDescription": "Es ist keine Platzierung registriert. Empfehlungen können trotzdem mit dem Erlebniswelten-Element angezeigt werden.",
+            "notificationInvalid": "Die Platzierungen konnten nicht gespeichert werden. Prüfe die markierten Felder.",
+            "notificationSaveError": "Die Platzierungen konnten nicht gespeichert werden.",
+            "errors": {
+                "missingSetup": "Wähle ein Setup, um diese Platzierung zu aktivieren.",
+                "typeNotAllowed": "Diese Platzierung akzeptiert keine Setups dieses Typs."
+            }
+        }
+    },
+    "global": {
+        "entities": {
+            "mn_recommendation_setup": "Empfehlungs-Setup | Empfehlungs-Setups"
+        },
+        "error-codes": {
+            "mn-recommendations": {
+                "setup": {
+                    "errors": {
+                        "unknownType": "Dieser Typ ist nicht verfügbar.",
+                        "invalidConfig": "Die Konfiguration ist ungültig."
+                    }
+                },
+                "types": {
+                    "ruleBased": {
+                        "errors": {
+                            "unsupportedVersion": "Diese Konfigurationsversion wird nicht unterstützt.",
+                            "rulesMissing": "Schalte mindestens eine Regel ein.",
+                            "invalidRule": "Die Konfiguration enthält eine ungültige Regel.",
+                            "unknownRule": "Die Konfiguration enthält eine unbekannte Regel.",
+                            "duplicateRule": "Jede Regel kann nur einmal verwendet werden (\"Gemeinsame Eigenschaft\" einmal pro Eigenschaftsgruppe).",
+                            "propertyGroupMissing": "Wähle eine Eigenschaftsgruppe für die Regel \"Gemeinsame Eigenschaft\".",
+                            "invalidPriceMode": "Wähle, wie Preise für die Regel \"Preisbereich\" verglichen werden.",
+                            "percentageMissing": "Gib beide Prozentwerte für den Preisbereich an.",
+                            "negativePercentage": "Die Prozentwerte des Preisbereichs dürfen nicht negativ sein.",
+                            "percentageTooHigh": "Der Preisbereich kann höchstens 100 % nach unten reichen."
+                        }
+                    },
+                    "recentlyViewed": {
+                        "errors": {
+                            "unsupportedVersion": "Diese Konfigurationsversion des Typs \"Zuletzt angesehen\" wird nicht unterstützt.",
+                            "unknownKey": "Die Konfiguration des Typs \"Zuletzt angesehen\" enthält eine unbekannte Einstellung."
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "mn_recommendation_setup": {
+                "label": "Empfehlungen"
+            }
+        }
+    }
+}

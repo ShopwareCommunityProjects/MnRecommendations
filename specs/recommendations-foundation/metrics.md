@@ -20,6 +20,7 @@ Written during the flow. Read by /retro and /evolve.
 | T4 | 2 | no | yes (categoriesRo, MAX_SOURCES=10, displayGroup grouping; ProductFilter variant-family fix added to T4 ownership in round 2) | no (ownership extended by orchestrator) |
 | T8 | 1 (+1 follow-up after approval) | no | yes (inline block style, consent-gated element placeholders, reflection test types, no storefront seed; block template added by orchestrator) | no |
 | T5 | 2 | no | yes (multi-source fallback, padded-limit trigger, service_closure registry, no install hint) | no |
+| T10 | 1 (+1 follow-up after approval) | no | yes (service/ helpers, placement label convention, axios interceptor workaround, max 48) | no |
 | T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
 
 ## Outcome

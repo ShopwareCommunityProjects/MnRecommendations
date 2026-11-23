@@ -1,0 +1,150 @@
+{% block mn_recommendations_type_config_rule_based %}
+<div class="mn-recommendations-type-config-rule-based">
+
+    {% block mn_recommendations_type_config_rule_based_intro %}
+    <p class="mn-recommendations-type-config-rule-based__intro">
+        {{ $t('mn-recommendations.types.ruleBased.config.intro') }}
+    </p>
+    {% endblock %}
+
+    {% block mn_recommendations_type_config_rule_based_unsupported %}
+    <mt-banner
+        v-if="!isSupported"
+        class="mn-recommendations-type-config-rule-based__unsupported"
+        variant="attention"
+    >
+        {{ $t('mn-recommendations.types.ruleBased.config.unsupportedVersion', { version: config?.v }) }}
+    </mt-banner>
+    {% endblock %}
+
+    {% block mn_recommendations_type_config_rule_based_same_category %}
+    <mt-switch
+        class="mn-recommendations-type-config-rule-based__same-category"
+        name="mn-recommendations-rule-same-category"
+        :model-value="state.sameCategory"
+        :label="$t('mn-recommendations.types.ruleBased.config.labelSameCategory')"
+        :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextSameCategory')"
+        :disabled="isDisabled || undefined"
+        @update:model-value="update('sameCategory', $event)"
+    />
+    {% endblock %}
+
+    {% block mn_recommendations_type_config_rule_based_same_manufacturer %}
+    <mt-switch
+        class="mn-recommendations-type-config-rule-based__same-manufacturer"
+        name="mn-recommendations-rule-same-manufacturer"
+        :model-value="state.sameManufacturer"
+        :label="$t('mn-recommendations.types.ruleBased.config.labelSameManufacturer')"
+        :disabled="isDisabled || undefined"
+        @update:model-value="update('sameManufacturer', $event)"
+    />
+    {% endblock %}
+
+    {% block mn_recommendations_type_config_rule_based_shared_property %}
+    <mt-switch
+        class="mn-recommendations-type-config-rule-based__shared-property"
+        name="mn-recommendations-rule-shared-property"
+        :model-value="state.sharedProperty"
+        :label="$t('mn-recommendations.types.ruleBased.config.labelSharedProperty')"
+        :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextSharedProperty')"
+        :disabled="isDisabled || undefined"
+        @update:model-value="update('sharedProperty', $event)"
+    />
+
+    <sw-entity-single-select
+        v-if="state.sharedProperty"
+        class="mn-recommendations-type-config-rule-based__property-group"
+        entity="property_group"
+        :value="state.propertyGroupId"
+        :label="$t('mn-recommendations.types.ruleBased.config.labelPropertyGroup')"
+        :placeholder="$t('mn-recommendations.types.ruleBased.config.placeholderPropertyGroup')"
+        :disabled="isDisabled || undefined"
+        required
+        @update:value="update('propertyGroupId', $event ?? null)"
+    />
+    {% endblock %}
+
+    {% block mn_recommendations_type_config_rule_based_price_range %}
+    <mt-switch
+        class="mn-recommendations-type-config-rule-based__price-range"
+        name="mn-recommendations-rule-price-range"
+        :model-value="state.priceRange"
+        :label="$t('mn-recommendations.types.ruleBased.config.labelPriceRange')"
+        :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextPriceRange')"
+        :disabled="isDisabled || undefined"
+        @update:model-value="update('priceRange', $event)"
+    />
+
+    <div
+        v-if="state.priceRange"
+        class="mn-recommendations-type-config-rule-based__price-fields"
+    >
+        <mt-select
+            class="mn-recommendations-type-config-rule-based__price-mode"
+            name="mn-recommendations-rule-price-mode"
+            :label="$t('mn-recommendations.types.ruleBased.config.labelPriceMode')"
+            :options="priceModeOptions"
+            :model-value="state.priceMode"
+            :disabled="isDisabled || undefined"
+            hide-clearable-button
+            @update:model-value="update('priceMode', $event)"
+        />
+
+        <mt-number-field
+            v-if="state.priceMode === 'range'"
+            class="mn-recommendations-type-config-rule-based__percent-below"
+            name="mn-recommendations-rule-percent-below"
+            number-type="int"
+            :min="0"
+            :max="maxPercentBelow"
+            :label="$t('mn-recommendations.types.ruleBased.config.labelPercentBelow')"
+            :model-value="state.percentBelow"
+            :disabled="isDisabled || undefined"
+            @update:model-value="update('percentBelow', $event)"
+        >
+            <template #suffix>
+                %
+            </template>
+        </mt-number-field>
+
+        <mt-number-field
+            v-if="state.priceMode === 'range'"
+            class="mn-recommendations-type-config-rule-based__percent-above"
+            name="mn-recommendations-rule-percent-above"
+            number-type="int"
+            :min="0"
+            :label="$t('mn-recommendations.types.ruleBased.config.labelPercentAbove')"
+            :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextPercentage')"
+            :model-value="state.percentAbove"
+            :disabled="isDisabled || undefined"
+            @update:model-value="update('percentAbove', $event)"
+        >
+            <template #suffix>
+                %
+            </template>
+        </mt-number-field>
+    </div>
+    {% endblock %}
+
+    {% block mn_recommendations_type_config_rule_based_same_tag %}
+    <mt-switch
+        class="mn-recommendations-type-config-rule-based__same-tag"
+        name="mn-recommendations-rule-same-tag"
+        :model-value="state.sameTag"
+        :label="$t('mn-recommendations.types.ruleBased.config.labelSameTag')"
+        :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextSameTag')"
+        :disabled="isDisabled || undefined"
+        @update:model-value="update('sameTag', $event)"
+    />
+    {% endblock %}
+
+    {% block mn_recommendations_type_config_rule_based_no_rule %}
+    <p
+        v-if="hasNoRule"
+        class="mn-recommendations-type-config-rule-based__no-rule"
+    >
+        {{ $t('mn-recommendations.types.ruleBased.config.textNoRule') }}
+    </p>
+    {% endblock %}
+</div>
+{% endblock %}

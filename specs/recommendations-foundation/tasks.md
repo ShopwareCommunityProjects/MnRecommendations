@@ -24,7 +24,7 @@ The PHPUnit and PHPStan commands and the `tests/bootstrap.php` resolution work l
 | T7 | Recently viewed storefront: recording JS, revoke, automatic block above the footer | T6, T8 | R1, R2, R4, R29 | todo |
 | T8 | Storefront rendering: component, CMS element resolver, widget route and JS | T2, T3 | R16, R20, R21, R24, R26, R28, R29 (suppression flag, consent-gated placeholder) | done |
 | T9 | Cart, off-canvas and checkout placements | T2, T8 | R10, R17, R18, R19, R20, R23 | todo |
-| T10 | Admin: setups module and placements tab | T1, T2 | R12, R19, R22, R26, R29 (admin) | todo |
+| T10 | Admin: setups module and placements tab | T1, T2 | R12, R19, R22, R26, R29 (admin) | done |
 | T11 | Admin: product and category assignment cards | T1, T3 | R13, R15, R26 | done |
 | T12 | Admin: Shopping Experiences element and block | T1 | R16, R26 | done |
 | T13 | Example plugin, public contract docs, README | T2, T7, T8, T9, T10 | R16 (docs: no per-product opt-out), R22, R23, R25 | todo |

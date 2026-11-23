@@ -1,0 +1,238 @@
+{% block mn_recommendations_detail %}
+<sw-page class="mn-recommendations-detail">
+
+    {% block mn_recommendations_detail_header %}
+    <template #smart-bar-header>
+        <h2>{{ placeholder(setup, 'name', $t('mn-recommendations.detail.textHeadline')) }}</h2>
+    </template>
+    {% endblock %}
+
+    {% block mn_recommendations_detail_actions %}
+    <template #smart-bar-actions>
+        <mt-button
+            v-tooltip.bottom="tooltipCancel"
+            :disabled="isSetupLoading || undefined"
+            variant="secondary"
+            size="default"
+            @click="onCancel"
+        >
+            {{ $t('global.default.cancel') }}
+        </mt-button>
+
+        <sw-button-process
+            v-model:process-success="isSaveSuccessful"
+            v-tooltip.bottom="tooltipSave"
+            class="mn-recommendations-detail__save-action"
+            :is-loading="isLoading"
+            :disabled="isSetupLoading || !canEdit || undefined"
+            variant="primary"
+            @click.prevent="onSave"
+        >
+            {{ $t('global.default.save') }}
+        </sw-button-process>
+    </template>
+    {% endblock %}
+
+    {% block mn_recommendations_detail_language_switch %}
+    <template #language-switch>
+        <sw-language-switch
+            :disabled="setupId == null || undefined"
+            :save-changes-function="saveOnLanguageChange"
+            :abort-change-function="abortOnLanguageChange"
+            @on-change="onChangeLanguage"
+        />
+    </template>
+    {% endblock %}
+
+    {% block mn_recommendations_detail_content %}
+    <template #content>
+        <sw-card-view>
+            <template v-if="isSetupLoading && setup === null">
+                <sw-skeleton variant="detail-bold" />
+                <sw-skeleton />
+            </template>
+
+            <template v-else>
+                {% block mn_recommendations_detail_language_info %}
+                <sw-language-info
+                    :entity-description="placeholder(setup, 'name', $t('mn-recommendations.detail.textHeadline'))"
+                />
+                {% endblock %}
+
+                {% block mn_recommendations_detail_general_card %}
+                <mt-card
+                    class="mn-recommendations-detail__general"
+                    position-identifier="mn-recommendations-detail-general"
+                    :title="$t('mn-recommendations.detail.cardTitleGeneral')"
+                    :is-loading="isLoading"
+                >
+                    <div class="mn-recommendations-detail__grid">
+                        {% block mn_recommendations_detail_field_name %}
+                        <mt-text-field
+                            v-model="setup.name"
+                            class="mn-recommendations-detail__name"
+                            name="mn-recommendations-detail-name"
+                            :label="$t('mn-recommendations.detail.labelName')"
+                            :placeholder="$t('mn-recommendations.detail.placeholderName')"
+                            :help-text="$t('mn-recommendations.detail.helpTextName')"
+                            :error="setupNameError"
+                            :disabled="!canEdit || undefined"
+                            required
+                        />
+                        {% endblock %}
+
+                        {% block mn_recommendations_detail_field_type %}
+                        <mt-select
+                            class="mn-recommendations-detail__type"
+                            name="mn-recommendations-detail-type"
+                            :label="$t('mn-recommendations.detail.labelType')"
+                            :placeholder="$t('mn-recommendations.detail.placeholderType')"
+                            :options="typeOptions"
+                            :model-value="setup.type"
+                            :error="setupTypeError"
+                            :disabled="!canEdit || undefined"
+                            hide-clearable-button
+                            required
+                            @update:model-value="onChangeType"
+                        />
+                        {% endblock %}
+
+                        {% block mn_recommendations_detail_field_heading %}
+                        <mt-text-field
+                            v-model="setup.heading"
+                            class="mn-recommendations-detail__heading"
+                            name="mn-recommendations-detail-heading"
+                            :label="$t('mn-recommendations.detail.labelHeading')"
+                            :placeholder="placeholder(setup, 'heading', $t('mn-recommendations.detail.placeholderHeading'))"
+                            :help-text="$t('mn-recommendations.detail.helpTextHeading')"
+                            :error="setupHeadingError"
+                            :disabled="!canEdit || undefined"
+                        />
+                        {% endblock %}
+
+                        {% block mn_recommendations_detail_field_max_products %}
+                        <mt-number-field
+                            v-model="setup.maxProducts"
+                            class="mn-recommendations-detail__max-products"
+                            name="mn-recommendations-detail-max-products"
+                            number-type="int"
+                            :min="1"
+                            :max="maxProductsLimit"
+                            :label="$t('mn-recommendations.detail.labelMaxProducts')"
+                            :help-text="$t('mn-recommendations.detail.helpTextMaxProducts')"
+                            :error="setupMaxProductsError"
+                            :disabled="!canEdit || undefined"
+                            required
+                        />
+                        {% endblock %}
+                    </div>
+
+                    {% block mn_recommendations_detail_field_active %}
+                    <mt-switch
+                        v-model="setup.active"
+                        class="mn-recommendations-detail__active"
+                        name="mn-recommendations-detail-active"
+                        :label="$t('mn-recommendations.detail.labelActive')"
+                        :help-text="$t('mn-recommendations.detail.helpTextActive')"
+                        :disabled="!canEdit || undefined"
+                    />
+                    {% endblock %}
+
+                    {% block mn_recommendations_detail_type_hints %}
+                    <mt-banner
+                        v-if="isUnknownType"
+                        class="mn-recommendations-detail__unknown-type"
+                        variant="attention"
+                    >
+                        {{ $t('mn-recommendations.detail.textUnknownType', { name: setup.type }) }}
+                    </mt-banner>
+                    {% endblock %}
+                </mt-card>
+                {% endblock %}
+
+                {% block mn_recommendations_detail_config_card %}
+                <mt-card
+                    v-if="configComponent || configErrors.length > 0"
+                    class="mn-recommendations-detail__config"
+                    position-identifier="mn-recommendations-detail-config"
+                    :title="$t('mn-recommendations.detail.cardTitleConfig')"
+                    :is-loading="isLoading"
+                >
+                    {% block mn_recommendations_detail_config_errors %}
+                    <mt-banner
+                        v-if="configErrors.length > 0"
+                        class="mn-recommendations-detail__config-errors"
+                        variant="critical"
+                        :title="$t('mn-recommendations.detail.titleConfigErrors')"
+                    >
+                        <ul>
+                            <li
+                                v-for="message in configErrors"
+                                :key="message"
+                            >
+                                {{ message }}
+                            </li>
+                        </ul>
+                    </mt-banner>
+                    {% endblock %}
+
+                    {% block mn_recommendations_detail_config_component %}
+                    <component
+                        :is="configComponent"
+                        v-if="configComponent"
+                        :key="setup.type"
+                        :config="setup.config"
+                        :setup="setup"
+                        :disabled="!canEdit"
+                        :errors="configErrors"
+                        @update:config="onUpdateConfig"
+                    />
+                    {% endblock %}
+                </mt-card>
+                {% endblock %}
+
+                {% block mn_recommendations_detail_exclusions_card %}
+                <mt-card
+                    class="mn-recommendations-detail__exclusions"
+                    position-identifier="mn-recommendations-detail-exclusions"
+                    :title="$t('mn-recommendations.detail.cardTitleExclusions')"
+                    :is-loading="isLoading"
+                >
+                    {% block mn_recommendations_detail_field_exclude_out_of_stock %}
+                    <mt-switch
+                        v-model="setup.excludeOutOfStock"
+                        class="mn-recommendations-detail__exclude-out-of-stock"
+                        name="mn-recommendations-detail-exclude-out-of-stock"
+                        :label="$t('mn-recommendations.detail.labelExcludeOutOfStock')"
+                        :help-text="$t('mn-recommendations.detail.helpTextExcludeOutOfStock')"
+                        :disabled="!canEdit || undefined"
+                    />
+                    {% endblock %}
+
+                    {% block mn_recommendations_detail_field_exclude_in_cart %}
+                    <mt-switch
+                        v-model="setup.excludeInCart"
+                        class="mn-recommendations-detail__exclude-in-cart"
+                        name="mn-recommendations-detail-exclude-in-cart"
+                        :label="$t('mn-recommendations.detail.labelExcludeInCart')"
+                        :help-text="$t('mn-recommendations.detail.helpTextExcludeInCart')"
+                        :disabled="!canEdit || undefined"
+                    />
+                    {% endblock %}
+
+                    {% block mn_recommendations_detail_shopper_specific_hint %}
+                    <p
+                        v-if="isShopperSpecificHint"
+                        class="mn-recommendations-detail__hint"
+                    >
+                        {{ $t('mn-recommendations.detail.textShopperSpecific') }}
+                    </p>
+                    {% endblock %}
+                </mt-card>
+                {% endblock %}
+            </template>
+        </sw-card-view>
+    </template>
+    {% endblock %}
+</sw-page>
+{% endblock %}

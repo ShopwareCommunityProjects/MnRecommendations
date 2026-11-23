@@ -1,0 +1,23 @@
+.mn-recommendations-detail__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 0 var(--scale-size-30);
+}
+
+.mn-recommendations-detail__unknown-type {
+    margin-top: var(--scale-size-16);
+}
+
+.mn-recommendations-detail__config-errors {
+    margin-bottom: var(--scale-size-16);
+
+    ul {
+        margin: 0;
+        padding-left: var(--scale-size-16);
+    }
+}
+
+.mn-recommendations-detail__hint {
+    color: var(--color-text-secondary-default);
+    font-size: var(--font-size-xs);
+}

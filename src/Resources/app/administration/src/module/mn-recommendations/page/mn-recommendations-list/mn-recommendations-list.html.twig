@@ -1,0 +1,161 @@
+{% block mn_recommendations_list %}
+<sw-page class="mn-recommendations-list">
+
+    {% block mn_recommendations_list_search_bar %}
+    <template #search-bar>
+        <sw-search-bar
+            v-if="!isPlacementsView"
+            initial-search-type="mn_recommendation_setup"
+            :placeholder="$t('mn-recommendations.list.placeholderSearch')"
+            :initial-search="term"
+            @search="onSearch"
+        />
+    </template>
+    {% endblock %}
+
+    {% block mn_recommendations_list_smart_bar_header %}
+    <template #smart-bar-header>
+        <h2>
+            {{ $t('mn-recommendations.list.textHeadline') }}
+            <span
+                v-if="!isPlacementsView && !isLoading"
+                class="sw-page__smart-bar-amount"
+            >
+                ({{ total }})
+            </span>
+        </h2>
+    </template>
+    {% endblock %}
+
+    {% block mn_recommendations_list_smart_bar_actions %}
+    <template #smart-bar-actions>
+        <mt-button
+            v-if="!isPlacementsView"
+            v-tooltip.bottom="{
+                message: $t('sw-privileges.tooltip.warning'),
+                disabled: acl.can('mn_recommendation_setup.creator'),
+                showOnDisabledElements: true
+            }"
+            class="mn-recommendations-list__add-setup"
+            variant="primary"
+            size="default"
+            :disabled="!acl.can('mn_recommendation_setup.creator') || undefined"
+            @click="onAddSetup"
+        >
+            {{ $t('mn-recommendations.list.buttonAddSetup') }}
+        </mt-button>
+
+        <sw-button-process
+            v-else
+            v-model:process-success="isPlacementsSaveSuccessful"
+            v-tooltip.bottom="{
+                message: $t('sw-privileges.tooltip.warning'),
+                disabled: acl.can('mn_recommendation_setup.editor'),
+                showOnDisabledElements: true
+            }"
+            class="mn-recommendations-list__save-placements"
+            variant="primary"
+            :is-loading="isPlacementsLoading"
+            :disabled="isPlacementsLoading || !acl.can('mn_recommendation_setup.editor') || undefined"
+            @click.prevent="onSavePlacements"
+        >
+            {{ $t('global.default.save') }}
+        </sw-button-process>
+    </template>
+    {% endblock %}
+
+    {% block mn_recommendations_list_content %}
+    <template #content>
+        <div class="mn-recommendations-list__content">
+
+            {% block mn_recommendations_list_tabs %}
+            <div class="mn-recommendations-list__tabs-wrapper">
+                <mt-tabs
+                    class="mn-recommendations-list__tabs"
+                    position-identifier="mn-recommendations-list-tabs"
+                    :default-item="$route.name"
+                    :items="tabItems"
+                    :small="true"
+                />
+            </div>
+            {% endblock %}
+
+            <div
+                class="mn-recommendations-list__body"
+                :class="{ 'mn-recommendations-list__body--placements': isPlacementsView }"
+            >
+                {% block mn_recommendations_list_placements %}
+                <mn-recommendations-placements
+                    v-if="isPlacementsView"
+                    ref="placements"
+                    @loading="onPlacementsLoading"
+                />
+                {% endblock %}
+
+                <template v-else>
+                    {% block mn_recommendations_list_empty_state %}
+                    <mt-empty-state
+                        v-if="!isLoading && !total"
+                        class="mn-recommendations-list__empty-state"
+                        centered
+                        :icon="$route.meta.$module.icon"
+                        :headline="isValidTerm(term) ? $t('sw-empty-state.messageNoResultTitle') : $t('mn-recommendations.list.messageEmpty')"
+                        :description="isValidTerm(term) ? $t('sw-empty-state.messageNoResultSubline') : $t('mn-recommendations.general.descriptionTextModule')"
+                    >
+                        <template
+                            v-if="!isValidTerm(term)"
+                            #button
+                        >
+                            <mt-button
+                                variant="primary"
+                                :disabled="!acl.can('mn_recommendation_setup.creator') || undefined"
+                                @click="onAddSetup"
+                            >
+                                {{ $t('mn-recommendations.list.buttonAddSetup') }}
+                            </mt-button>
+                        </template>
+                    </mt-empty-state>
+                    {% endblock %}
+
+                    {% block mn_recommendations_list_grid %}
+                    <sw-entity-listing
+                        v-else
+                        class="mn-recommendations-list__grid"
+                        identifier="mn-recommendations-list"
+                        detail-route="mn.recommendations.detail"
+                        :is-loading="isLoading"
+                        :columns="columns"
+                        :repository="setupRepository"
+                        :data-source="setups"
+                        :criteria-limit="limit"
+                        :sort-by="currentSortBy"
+                        :sort-direction="sortDirection"
+                        :disable-data-fetching="true"
+                        :allow-edit="acl.can('mn_recommendation_setup.editor') || undefined"
+                        :allow-inline-edit="acl.can('mn_recommendation_setup.editor') || undefined"
+                        :allow-delete="acl.can('mn_recommendation_setup.deleter') || undefined"
+                        :show-selections="acl.can('mn_recommendation_setup.deleter') || undefined"
+                        @update-records="updateTotal"
+                        @page-change="onPageChange"
+                        @column-sort="onSortColumn"
+                    >
+                        {% block mn_recommendations_list_grid_column_type %}
+                        <template #column-type="{ item }">
+                            {{ typeLabel(item.type) }}
+                        </template>
+                        {% endblock %}
+
+                        {% block mn_recommendations_list_grid_delete_modal %}
+                        <template #delete-confirm-text="{ item }">
+                            {{ $t('mn-recommendations.list.textDeleteConfirm', { name: item.name }) }}
+                        </template>
+                        {% endblock %}
+                    </sw-entity-listing>
+                    {% endblock %}
+                </template>
+            </div>
+        </div>
+    </template>
+    {% endblock %}
+</sw-page>
+{% endblock %}

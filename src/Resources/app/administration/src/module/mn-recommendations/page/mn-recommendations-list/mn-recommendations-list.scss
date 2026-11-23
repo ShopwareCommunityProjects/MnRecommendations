@@ -1,0 +1,36 @@
+.mn-recommendations-list__content {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.mn-recommendations-list__tabs-wrapper {
+    flex: 0 0 auto;
+    padding: var(--scale-size-16) var(--scale-size-24) var(--scale-size-8);
+}
+
+
+.mn-recommendations-list__body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    &:has(.mt-empty-state) {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+}
+
+.mn-recommendations-list__body--placements {
+    overflow-y: auto;
+    padding: var(--scale-size-16) var(--scale-size-24) var(--scale-size-24);
+}
+
+// mt-tabs leaves room for a card view below; the list starts right after the tabs.
+.mn-recommendations-list .mn-recommendations-list__tabs-wrapper .mt-tabs {
+    margin-bottom: 0;
+}

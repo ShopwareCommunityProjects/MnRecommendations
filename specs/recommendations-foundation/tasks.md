@@ -16,7 +16,7 @@ The PHPUnit and PHPStan commands and the `tests/bootstrap.php` resolution work l
 |---|---|---|---|---|
 | T1 | Foundation: plugin skeleton, entities, migration, wiring, CI | none | R10, R12, R13, R19, R26 (data); enables all | done |
 | T2 | Core pipeline, registries, events, cache invalidation | T1 | R6, R10, R11, R12, R21, R22, R23, R24, R27, R29 (invalidation) | todo |
-| T3 | Assignment inheritance resolver and effective-assignment API | T1 | R8, R13, R14, R15 | todo |
+| T3 | Assignment inheritance resolver and effective-assignment API | T1 | R8, R13, R14, R15 | done |
 | T4 | Rule-based type | T2 | R9 | todo |
 | T5 | Customers-also-bought type, co-purchase indexer | T2, T3, T4 | R7, R8, R28 | todo |
 | T6 | Recently viewed: consent, storage, record/clear routes, login merge, type | T2 | R1, R2, R3, R4, R5, R6 | todo |

@@ -88,6 +88,17 @@ jobs:
             - name: Test data
               run: php custom/plugins/MnRecommendations/tests/ci/seed.php "$PWD" >> "$GITHUB_ENV"
 
+            # R5 baselines (tests/Integration/Regression/BoxBaselineTest.php) were recorded with these
+            # listing settings; in this leg a fingerprint mismatch fails instead of skipping.
+            - name: Pin the box baseline fingerprint
+              if: matrix.shopware == 'v6.7.16.0'
+              run: |
+                  bin/console system:config:set --json core.cart.wishlistEnabled false
+                  bin/console system:config:set --json core.listing.allowBuyInListing true
+                  bin/console system:config:set --json core.listing.showReview true
+                  bin/console cache:clear
+                  echo "MN_RECOMMENDATIONS_BOX_BASELINE_REQUIRED=1" >> "$GITHUB_ENV"
+
             - name: Integration tests
               working-directory: custom/plugins/MnRecommendations
               run: ../../../vendor/bin/phpunit --testsuite integration

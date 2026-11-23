@@ -13,7 +13,7 @@ Rules for all tasks:
 | ID | Title | Depends on | Requirements | Status |
 |---|---|---|---|---|
 | T1 | Backend foundation: box settings contract, storage, result, validation | – | R1, R2, R4, R5, R9 | todo |
-| T2 | R5 baselines: golden HTML of today's boxes (before any template change) | – | R5 | todo |
+| T2 | R5 baselines: golden HTML of today's boxes (before any template change) | – | R5 | done |
 | T3 | Measurement spike: slider geometry in the default and custom themes, compact constants, visual script | – | R7, R2 | todo |
 | T4 | Storefront: configurable and compact product boxes for placements | T1, T2, T3 | R1, R2, R4, R5, R6, R7, R8 | todo |
 | T5 | Storefront: box settings for the Shopping Experiences element and the widget | T4 | R3, R5 | todo |
@@ -25,6 +25,7 @@ Rules for all tasks:
 | T11 | Admin: setups list aligned with the core list structure | T10 | R11, R12, R13 | todo |
 | T12 | Public contract docs, example plugin proof, changelog and version | T1, T4, T5, T9 | R9 | todo |
 | T13 | Final acceptance: all ACs, themes, screenshots, system docs | T6, T8, T9, T11, T12 | R1–R13 | todo |
+| T14 | Fix: setup heading shown in every language without a default-language row (FEAT-0001 R26 bug, added during build) | T10 | R13, FEAT-0001 R26 | todo |
 
 Waves:
 1. T1, T2, T3, T7, T10 (no shared files).
@@ -352,4 +353,17 @@ Waves:
 - Done when:
   - Every AC R1–R13 is listed in the task report with its evidence (test name, screenshot or measurement), and failures are reported with numbers.
   - The throwaway sales channel and theme plugins are removed from tier-app.
-  - The system docs reflect FEAT-0002.
+  - The system docs reflect FEAT-0002.- **Added during build (review round 1):** `.github/workflows/tests.yml` — only the v6.7.16.0 integration leg: set `MN_RECOMMENDATIONS_BOX_BASELINE_REQUIRED=1` and pin the fingerprint config before phpunit.
+
+## T14: Fix: setup heading shown in every language without a default-language row (added during build)
+- **Why:** found in T10 (2026-11-23): a setup created without a heading in the system default language returns `heading: null` / `translated.heading: null` in every language, although the German translation row exists. The admin's changeset drops null/'' on create, so the default row is never written. Likely also hides headings in the storefront (FEAT-0001 R26).
+- **Goal:** a heading saved in any language is read back in that language in the admin and the storefront, for new and existing setups.
+- **Owns files:** `src/Entity/Setup/**` and/or a write subscriber in `src/Core/**` (no changes to T1's BoxSettings files), a migration only if existing data needs repair, `tests/Unit/Entity/**`, `tests/Integration/Core/SetupHeadingTranslationTest.php`.
+- **Depends on:** T10 (reported), none technically.
+- **Requirements:** FEAT-0002 R13 (texts), FEAT-0001 R26.
+- **Done when:**
+  - Root cause confirmed (DAL translation fallback rules) and documented in the test.
+  - Admin API: create a setup with only a German heading; reading with German language returns it; storefront widget in a German channel shows it.
+  - Existing affected setups are repaired or shown correctly (migration or read-time fallback), without changing setups that already have a default row.
+  - Unit + integration tests, PHPStan level 8.
+

@@ -30,7 +30,8 @@ Written during the flow. Read by /retro and /evolve.
 | T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
 
 ## Outcome
-- Acceptance criteria met first time:
-- Acceptance criteria needing rework:
-- Total escalations to user:
+- Acceptance criteria met first time: 24 of 29 (R1–R5, R7–R10, R12–R21, R23, R25–R27, R29)
+- Acceptance criteria needing rework: 5 — R6/R11 (sibling variants recommended, T4 round 2; R6 "deleted" untested, T14 round 2), R22 (example type returned several variants, T13 round 2), R24 (regression fixture lacked cart/assigned requests, T14 round 2), R28 (4 cart-path cases +476..+504 ms → new task T15b, now +79 ms max)
+- Total escalations to user: 0 during /build (2 clarifications at /plan: Q1–Q10, R29). Tasks added by the orchestrator during build: T2b (validateConfig had no caller), T15b (R28). 17 tasks, 7 with 2 review rounds, 6 with a follow-up round after approval, no escalations after 2 failed rounds.
+- Learnings log: 156 lines, 98 [LEARNING] candidates; repeated mistakes: lowercase before Uuid::isValid (4 tasks), setup()/setUp() helper name (5 times), parallel suites on one shared test DB (main source of flakes).
 - agent-stack plugin version: 1.0.0 (git 5d5c15c)

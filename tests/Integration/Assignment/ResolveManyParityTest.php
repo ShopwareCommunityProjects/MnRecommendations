@@ -24,7 +24,8 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * against Shopware's CategoryBreadcrumbBuilder::getProductSeoCategory(), the
  * category choice the batched lookup copies. Catalogue (created per test):
  *
- *   <navigation root> ── PAR [S] ─┬─ DEEP [S]
+ *   <navigation root> ── PAR [S] ─┬─ DEEP [S] ── DEEP2 [S] (inactive)
+ *                                 ├─ INACTIVE [S] (inactive)
  *                                 ├─ HIDDEN [S] (hidden in the navigation)
  *                                 ├─ SIB1 [S], SIB2 [S] (same level)
  *                                 └─ STREAM [S] (filled by a product stream)
@@ -38,13 +39,15 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  *   STREAM_P      no categories, in the stream of STREAM             → STREAM (core decides)
  *   VARIANT       variant of SEVERAL, no own categories              → DEEP
  *   TIE           in SIB1 and SIB2                                   → core's choice
+ *   MAIN_INACTIVE in PAR and INACTIVE, main category INACTIVE         → PAR (inactive main category skipped)
+ *   INACTIVE_DEEP in PAR and DEEP2                                   → PAR (inactive deeper category skipped)
  *
  * Every category has the setup S, so the category resolve() reports is the
  * one the lookup picked.
  */
 class ResolveManyParityTest extends IntegrationTestCase
 {
-    private const SHAPES = ['MAIN', 'SEVERAL', 'HIDDEN_P', 'OUTSIDE', 'OUTSIDE_ONLY', 'STREAM_P', 'VARIANT', 'TIE'];
+    private const SHAPES = ['MAIN', 'SEVERAL', 'HIDDEN_P', 'OUTSIDE', 'OUTSIDE_ONLY', 'STREAM_P', 'VARIANT', 'TIE', 'MAIN_INACTIVE', 'INACTIVE_DEEP'];
 
     /** @var list<array{string, string}> entity and id, deleted after the test (in reverse order) */
     private array $created = [];
@@ -87,7 +90,7 @@ class ResolveManyParityTest extends IntegrationTestCase
         sort($expectedFallbacks);
         static::assertSame($expectedFallbacks, $fallbacks, 'only the stream-only product and the tie fall back to the core call');
 
-        $expected = ['MAIN' => 'PAR', 'SEVERAL' => 'DEEP', 'HIDDEN_P' => 'PAR', 'OUTSIDE' => 'PAR', 'OUTSIDE_ONLY' => null, 'STREAM_P' => 'STREAM', 'VARIANT' => 'DEEP'];
+        $expected = ['MAIN' => 'PAR', 'SEVERAL' => 'DEEP', 'HIDDEN_P' => 'PAR', 'OUTSIDE' => 'PAR', 'OUTSIDE_ONLY' => null, 'STREAM_P' => 'STREAM', 'VARIANT' => 'DEEP', 'MAIN_INACTIVE' => 'PAR', 'INACTIVE_DEEP' => 'PAR'];
         foreach ($productIds as $shape => $productId) {
             $core = $builder->getProductSeoCategory($this->loadProduct($productId, $context), $context);
             $path = $paths[$productId] ?? [];
@@ -128,6 +131,8 @@ class ResolveManyParityTest extends IntegrationTestCase
         static::assertSame($this->ids['DEEP'], $byShape['SEVERAL']);
         static::assertSame($this->ids['DEEP'], $byShape['VARIANT']);
         static::assertSame($this->ids['STREAM'], $byShape['STREAM_P']);
+        static::assertSame($this->ids['PAR'], $byShape['MAIN_INACTIVE']);
+        static::assertSame($this->ids['PAR'], $byShape['INACTIVE_DEEP']);
         static::assertNull($byShape['OUTSIDE_ONLY']);
     }
 
@@ -177,6 +182,8 @@ class ResolveManyParityTest extends IntegrationTestCase
 
         $this->ids['PAR'] = $this->create('category', ['parentId' => $navigationId, 'name' => 'MN-REC IT parity', 'active' => true]);
         $this->ids['DEEP'] = $this->create('category', ['parentId' => $this->ids['PAR'], 'name' => 'MN-REC IT parity deep', 'active' => true]);
+        $this->ids['DEEP2'] = $this->create('category', ['parentId' => $this->ids['DEEP'], 'name' => 'MN-REC IT parity deep 2', 'active' => false]);
+        $this->ids['INACTIVE'] = $this->create('category', ['parentId' => $this->ids['PAR'], 'name' => 'MN-REC IT parity inactive', 'active' => false]);
         $this->ids['HIDDEN'] = $this->create('category', ['parentId' => $this->ids['PAR'], 'name' => 'MN-REC IT parity hidden', 'active' => true, 'visible' => false]);
         $this->ids['SIB1'] = $this->create('category', ['parentId' => $this->ids['PAR'], 'name' => 'MN-REC IT parity sibling 1', 'active' => true]);
         $this->ids['SIB2'] = $this->create('category', ['parentId' => $this->ids['PAR'], 'name' => 'MN-REC IT parity sibling 2', 'active' => true]);
@@ -190,7 +197,7 @@ class ResolveManyParityTest extends IntegrationTestCase
         $this->ids['OUTROOT'] = $this->create('category', ['name' => 'MN-REC IT parity outside root', 'active' => true]);
         $this->ids['OUT'] = $this->create('category', ['parentId' => $this->ids['OUTROOT'], 'name' => 'MN-REC IT parity outside', 'active' => true]);
 
-        foreach (['PAR', 'DEEP', 'HIDDEN', 'SIB1', 'SIB2', 'STREAM', 'OUT'] as $category) {
+        foreach (['PAR', 'DEEP', 'DEEP2', 'INACTIVE', 'HIDDEN', 'SIB1', 'SIB2', 'STREAM', 'OUT'] as $category) {
             $this->create('mn_recommendation_category_assignment', ['categoryId' => $this->ids[$category], 'setupId' => $this->ids['SETUP'], 'position' => 0]);
         }
 
@@ -214,6 +221,8 @@ class ResolveManyParityTest extends IntegrationTestCase
             'OUTSIDE_ONLY' => $product('OUTSIDE_ONLY', ['OUT']),
             'STREAM_P' => $product('STREAM_P', []),
             'TIE' => $product('TIE', ['SIB1', 'SIB2']),
+            'MAIN_INACTIVE' => $product('MAIN_INACTIVE', ['PAR', 'INACTIVE'], ['mainCategories' => [['categoryId' => $this->ids['INACTIVE'], 'salesChannelId' => static::salesChannelId()]]]),
+            'INACTIVE_DEEP' => $product('INACTIVE_DEEP', ['PAR', 'DEEP2']),
         ];
         foreach ($products as $shape => $data) {
             $this->ids['P_' . $shape] = $this->create('product', $data);

@@ -35,6 +35,7 @@ class RuleBasedTypeTest extends TestCase
     private const SOURCE_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
     private const SOURCE_C = 'cccccccccccccccccccccccccccccccc';
     private const CONFIG = ['v' => 1, 'rules' => [['type' => 'sameManufacturer']]];
+    private const PRICE_CONFIG = ['v' => 1, 'rules' => [['type' => 'sameManufacturer'], ['type' => 'priceRange', 'mode' => 'range', 'percentBelow' => 20, 'percentAbove' => 20]]];
 
     private SalesChannelContext $context;
 
@@ -48,6 +49,8 @@ class RuleBasedTypeTest extends TestCase
     private array $priceRules = [];
 
     private bool $searchFails = false;
+
+    private int $priceRuleQueries = 0;
 
     protected function setUp(): void
     {
@@ -166,7 +169,7 @@ class RuleBasedTypeTest extends TestCase
         $this->context->getContext()->setRuleIds($original);
         $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a']);
 
-        $ids = $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context)->getIds();
+        $ids = $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(self::PRICE_CONFIG), 24, $this->context)->getIds();
 
         static::assertSame(['p1'], $ids);
         static::assertSame([['0190000000000000000000000000p001', '0190000000000000000000000000p002']], $this->ruleIdsDuringSearches, 'only price rules, in the context\'s order');
@@ -182,7 +185,7 @@ class RuleBasedTypeTest extends TestCase
         $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a']);
 
         try {
-            $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context);
+            $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(self::PRICE_CONFIG), 24, $this->context);
             static::fail('the search error is passed on');
         } catch (\RuntimeException $exception) {
             static::assertSame('search failed', $exception->getMessage());
@@ -200,13 +203,29 @@ class RuleBasedTypeTest extends TestCase
         $this->context->getContext()->lockRules();
         $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a']);
 
-        $ids = $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context)->getIds();
+        $ids = $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(self::PRICE_CONFIG), 24, $this->context)->getIds();
 
         static::assertSame(['p1'], $ids);
         static::assertSame([$original], $this->ruleIdsDuringSearches);
         static::assertSame($original, array_values($this->context->getContext()->getRuleIds()));
         $this->expectExceptionObject(FrameworkException::contextRulesLocked());
         $this->context->getContext()->setRuleIds([]);
+    }
+
+    public function testWithoutPriceRangeTheContextsRuleIdsAreUntouched(): void
+    {
+        // only priceRange filters on cheapestPrice: other setups search with the context as it is
+        $this->priceRules = ['0190000000000000000000000000p001'];
+        $original = ['0190000000000000000000000000r001', '0190000000000000000000000000p001'];
+        $this->context->getContext()->setRuleIds($original);
+        $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a']);
+
+        $ids = $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context)->getIds();
+
+        static::assertSame(['p1'], $ids);
+        static::assertSame([$original], $this->ruleIdsDuringSearches, 'the search sees all rule ids');
+        static::assertSame($original, array_values($this->context->getContext()->getRuleIds()));
+        static::assertSame(0, $this->priceRuleQueries, 'the price rule ids aren\'t even loaded');
     }
 
     public function testInterleave(): void
@@ -258,7 +277,11 @@ class RuleBasedTypeTest extends TestCase
         });
 
         $connection = $this->createStub(Connection::class);
-        $connection->method('fetchFirstColumn')->willReturnCallback(fn (): array => $this->priceRules);
+        $connection->method('fetchFirstColumn')->willReturnCallback(function (): array {
+            ++$this->priceRuleQueries;
+
+            return $this->priceRules;
+        });
 
         return new RuleBasedType($loader, $repository, new PriceRuleIds($connection, 100));
     }

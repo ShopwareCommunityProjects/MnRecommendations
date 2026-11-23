@@ -6,6 +6,7 @@ use Mn\Recommendations\Core\Candidates;
 use Mn\Recommendations\Core\RecommendationRequest;
 use Mn\Recommendations\Core\RecommendationTypeInterface;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
+use Mn\Recommendations\Type\RuleBased\Rule\PriceRangeRule;
 use Shopware\Core\Content\Product\Aggregate\ProductVisibility\ProductVisibilityDefinition;
 use Shopware\Core\Content\Product\ProductCollection;
 use Shopware\Core\Content\Product\SalesChannel\ProductAvailableFilter;
@@ -85,12 +86,18 @@ class RuleBasedType implements RecommendationTypeInterface
         }
         $excluded = array_values(array_unique($excluded));
 
+        // only a price rule filters on cheapestPrice, which depends on the context's rule ids
+        $filtersOnPrice = false;
+        foreach ($rules->rules as $rule) {
+            $filtersOnPrice = $filtersOnPrice || $rule instanceof PriceRangeRule;
+        }
+
         $lists = [];
         foreach ($sourceIds as $sourceId) {
             $source = $sources[$sourceId] ?? null;
             $filter = $source !== null ? $rules->filter($source) : null;
             if ($filter !== null) {
-                $lists[] = $this->search($filter, $excluded, $limit, $context);
+                $lists[] = $this->search($filter, $excluded, $limit, $filtersOnPrice, $context);
             }
         }
 
@@ -138,12 +145,15 @@ class RuleBasedType implements RecommendationTypeInterface
      *
      * @return list<string>
      */
-    private function search(Filter $rules, array $excluded, int $limit, SalesChannelContext $context): array
+    private function search(Filter $rules, array $excluded, int $limit, bool $filtersOnPrice, SalesChannelContext $context): array
     {
         $criteria = self::criteria($rules, $excluded, $limit, $context);
+        $found = $filtersOnPrice
+            ? $this->searchIdsWithPriceRules($criteria, $context)
+            : $this->productRepository->searchIds($criteria, $context)->getIds();
 
         $ids = [];
-        foreach ($this->searchIdsWithPriceRules($criteria, $context) as $id) {
+        foreach ($found as $id) {
             if (\is_string($id)) {
                 $ids[] = $id;
             }
@@ -159,9 +169,12 @@ class RuleBasedType implements RecommendationTypeInterface
      * result is the same as without narrowing: the other rule ids only add
      * terms to the cheapest-price COALESCE that are always NULL.
      *
-     * Event listeners and subscribers that run during this search (criteria
-     * and search events of the product repository) see the reduced rule ids.
-     * With locked rules (Context::lockRules()) the search runs un-narrowed.
+     * Only used for setups with a `priceRange` rule (the only rule filtering
+     * on cheapestPrice); other setups search with the context unchanged.
+     * For `priceRange` setups, event listeners and subscribers that run
+     * during this search (criteria and search events of the product
+     * repository) see the reduced rule ids. With locked rules
+     * (Context::lockRules()) the search runs un-narrowed.
      *
      * @return array<mixed> the ids of IdSearchResult::getIds()
      */

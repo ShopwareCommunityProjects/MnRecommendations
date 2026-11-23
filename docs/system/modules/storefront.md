@@ -97,3 +97,7 @@ Git history is short (23 commits, all 2026-11-23, one per task), so counts are s
 - How the administration module consumes the element contract (not in scope).
 - Whether the target shop's custom themes override `base_esi_footer` (would hide the auto block).
 - No HTTP-cache behaviour was observed live; in dev `cache.app` is an array adapter, so only in-process tests prove it [verified: learnings-log T8].
+
+## Learnings (from knowledge/)
+- LRN-0005: cache tags guarding an on/off switch are set while off too; prove caching in one kernel process (raw SQL vs DAL write).
+- LRN-0011: every CMS block needs `views/storefront/block/cms-block-<name>.html.twig`, otherwise it renders nothing silently.

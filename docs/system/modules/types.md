@@ -86,3 +86,6 @@ Most recently active: T15b (cart-path performance: `PriceRuleIds`, batched `reso
 - Does `DbalCoPurchaseSource`, `IndexCoPurchaseCommand` or `SourceProduct` have a direct test? Not found by file name.
 - Product ids in `mn_recommendation_recently_viewed` have no FK; are rows for deleted products only removed by the 30-day purge? [inferred: yes]
 - Is the daily purge/index interval ever changed in a production setup? Not checked.
+
+## Learnings (from knowledge/)
+- LRN-0008: the co-purchase build reads under READ COMMITTED (no locks on order/line item/product), which needs binlog ROW or MIXED; never call `rebuild()` inside an open transaction.

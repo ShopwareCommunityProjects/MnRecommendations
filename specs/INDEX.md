@@ -3,4 +3,9 @@ One line per feature. Updated by /pm, /plan and /build.
 
 | ID | Slug | Title | Status | Created | Done | Outcome |
 |---|---|---|---|---|---|---|
-| FEAT-0001 | recommendations-foundation | Recommendations foundation | done | 2026-11-23 | 2026-11-23 | 29/29 acceptance criteria met (5 after rework); R28 needed follow-up task T15b |
+| FEAT-0001 | recommendations-foundation | Recommendations foundation | done | 2026-11-23 | 2026-11-23 | 29/29 AC met (5 after rework: R6, R11, R22, R24, R28); R28 needed T15b; live in the owner's shop 2026-11-23 (unconfigured); retro: LRN-0001..0015, ADR-0001..0009 |
+| FEAT-0002 | display-admin-polish | Display and admin polish (configurable/compact product boxes, admin aligned with core) | in-progress | 2026-11-23 | | |
+| FEAT-0003 | curated-recommendations | Curated recommendations: manual reusable lists, upsell ("better version") — from FEAT-0001 iteration 2 | backlog | 2026-11-23 | | |
+| FEAT-0004 | recommendation-tracking | Tracking: impressions, clicks, revenue per placement and setup in the admin; open: which figures first — from FEAT-0001 iteration 2 | backlog | 2026-11-23 | | |
+| FEAT-0005 | personalized-recommendations | Personalized recommendations from the shopper's history; depends on FEAT-0004; open: same or separate consent — from FEAT-0001 iteration 2 | backlog | 2026-11-23 | | |
+| FEAT-0006 | recommendations-ai | AI / Copilot: generate or explain setups; depends on FEAT-0003–0005 and Shopware's Copilot roadmap — from FEAT-0001 iteration 2 | backlog | 2026-11-23 | | |

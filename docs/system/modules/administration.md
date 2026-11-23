@@ -94,3 +94,6 @@ Git history is short: 6 commits touch this area, all on 2026-11-23. [verified] `
 - Does `type-info.js` retry after a failed request (cache on rejection)?
 - Is the `viewer` role's `user_config` write privilege intended?
 - Were the T11 follow-ups on R26 (setup names not translated) fixed later?
+
+## Learnings (from knowledge/)
+- LRN-0006: never put write violations on a JSON field's root path (`/config`), use `/config/<n>`; error texts under `global.error-codes.<key>`.

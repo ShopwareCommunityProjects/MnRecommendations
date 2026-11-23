@@ -60,3 +60,6 @@ Repo has only 23 commits, all on 2026-11-23, so counts are weak signals [verifie
 - Whether T14 follow-ups (restricted-user ACL 403 tests, no-channel cases) were closed [inferred: T14 commit exists, not checked].
 - No 1.0 release yet; deprecation policy untested.
 - Coverage percentage unknown (tests not run per instructions).
+
+## Learnings (from knowledge/)
+- LRN-0004: excluding a product means its parent and whole variant family; types group candidates by `product.displayGroup`; test with a variant as source.

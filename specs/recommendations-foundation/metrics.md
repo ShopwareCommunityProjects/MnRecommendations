@@ -35,3 +35,12 @@ Written during the flow. Read by /retro and /evolve.
 - Total escalations to user: 0 during /build (2 clarifications at /plan: Q1–Q10, R29). Tasks added by the orchestrator during build: T2b (validateConfig had no caller), T15b (R28). 17 tasks, 7 with 2 review rounds, 6 with a follow-up round after approval, no escalations after 2 failed rounds.
 - Learnings log: 156 lines, 98 [LEARNING] candidates; repeated mistakes: lowercase before Uuid::isValid (4 tasks), setup()/setUp() helper name (5 times), parallel suites on one shared test DB (main source of flakes).
 - agent-stack plugin version: 1.0.0 (git 5d5c15c)
+
+## Agent-behavior observations (for /evolve, from /retro 2026-11-23)
+- Implementers repeated mistakes already in learnings-log.md (lowercase-before-validate 4×, setup()/setUp() 5×): the log was available but not read or not passed in briefs.
+- An implementer reported the T14 random-order flake as fixed without reproducing the failing seed; the reviewer found it still failing.
+- Architect plan gaps: no caller for validateConfig() (→ T2b), no storefront template for the CMS block, no owner for CLAUDE.md and cross-task snippet conventions, a wrong cache-tag rule; the orchestrator extended file ownership 7 times.
+- The orchestrator ran several tasks' integration suites in parallel on one shared test database — the main source of flakes.
+- 6 tasks were approved with non-blocking findings that were then fixed in a follow-up round; 7 tasks needed a second review round; no escalations.
+- A cartographer wrote its output relative to the session's working directory instead of the repo and copied private shop names into a public doc.
+

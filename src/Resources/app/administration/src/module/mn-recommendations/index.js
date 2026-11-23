@@ -5,11 +5,13 @@
  *
  *   acl                                          privileges (mn_recommendation_setup.*)
  *   page/mn-recommendations-list                 tabs "Setups" and "Placements"
- *   page/mn-recommendations-detail               create and edit a setup
+ *   page/mn-recommendations-detail               create and edit a setup (smart bar, tabs)
+ *   view/mn-recommendations-detail-general       tab "General": name, type, heading, maximum, active
+ *   view/mn-recommendations-detail-configuration tab "Configuration": type config, exclusions
  *   component/mn-recommendations-placements      placements tab
  *   component/mn-recommendations-type-config-ruleBased  config form of the ruleBased type
  *
- * Type config components: the detail page renders the component
+ * Type config components: the "Configuration" tab of the detail page renders the component
  * "mn-recommendations-type-config-<type name>" if it is registered, with the props
  *   config    the setup's config (object or null)
  *   setup     the setup entity (read only)
@@ -24,6 +26,33 @@ import './component/mn-recommendations-type-config-ruleBased';
 import './component/mn-recommendations-placements';
 import './page/mn-recommendations-list';
 import './page/mn-recommendations-detail';
+import './view/mn-recommendations-detail-general';
+import './view/mn-recommendations-detail-configuration';
+
+/**
+ * Tabs of the setup detail page, the same for create and detail
+ * (route names mn.recommendations.{create,detail}.{general,configuration}).
+ */
+function detailChildren(privilege) {
+    return {
+        general: {
+            component: 'mn-recommendations-detail-general',
+            path: 'general',
+            meta: {
+                parentPath: 'mn.recommendations.index',
+                privilege,
+            },
+        },
+        configuration: {
+            component: 'mn-recommendations-detail-configuration',
+            path: 'configuration',
+            meta: {
+                parentPath: 'mn.recommendations.index',
+                privilege,
+            },
+        },
+    };
+}
 
 Shopware.Module.register('mn-recommendations', {
     type: 'plugin',
@@ -65,18 +94,27 @@ Shopware.Module.register('mn-recommendations', {
         create: {
             component: 'mn-recommendations-detail',
             path: 'create',
+            redirect: {
+                name: 'mn.recommendations.create.general',
+            },
             meta: {
                 parentPath: 'mn.recommendations.index',
                 privilege: 'mn_recommendation_setup.creator',
             },
+            children: detailChildren('mn_recommendation_setup.creator'),
         },
         detail: {
             component: 'mn-recommendations-detail',
             path: 'detail/:id',
+            // Keeps "mn.recommendations.detail" (list links, old URLs) working.
+            redirect: {
+                name: 'mn.recommendations.detail.general',
+            },
             meta: {
                 parentPath: 'mn.recommendations.index',
                 privilege: 'mn_recommendation_setup.viewer',
             },
+            children: detailChildren('mn_recommendation_setup.viewer'),
             props: {
                 default(route) {
                     return { setupId: route.params.id.toLowerCase() };

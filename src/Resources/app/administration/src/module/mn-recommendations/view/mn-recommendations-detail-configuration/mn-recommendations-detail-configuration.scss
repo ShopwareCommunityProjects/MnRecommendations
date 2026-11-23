@@ -1,0 +1,11 @@
+// Only the plugin's own elements; core components keep their widths and spacing (R11).
+.mn-recommendations-detail-configuration__config-error-list {
+    margin: 0;
+    padding-left: var(--scale-size-16);
+}
+
+.mn-recommendations-detail-configuration__no-config,
+.mn-recommendations-detail-configuration__hint {
+    color: var(--color-text-secondary-default);
+    font-size: var(--font-size-xs);
+}

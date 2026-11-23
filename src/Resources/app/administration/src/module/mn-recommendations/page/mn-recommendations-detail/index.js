@@ -1,16 +1,26 @@
 import template from './mn-recommendations-detail.html.twig';
-import './mn-recommendations-detail.scss';
 import { loadTypes } from '../../service/registry.api';
-import { label } from '../../service/registry';
 import { configErrorMessages } from '../../service/config-errors';
 
 const { Mixin } = Shopware;
 const { mapPropertyErrors } = Shopware.Component.getComponentHelper();
 
+const TAB_ROUTES = {
+    general: 'mn-recommendations.detail.tabs.general',
+    configuration: 'mn-recommendations.detail.tabs.configuration',
+};
+
 /**
- * Create and edit a recommendation setup (R12): name, type (registered types,
- * including those of other extensions, R22), type config, exclusions, maximum
- * number of products and the heading translated per language (R26).
+ * Create and edit a recommendation setup (R12), structured like the core promotion
+ * detail: smart bar (title, Cancel, Save), language switch, language info and the
+ * tabs "General" (view mn-recommendations-detail-general) and "Configuration"
+ * (view mn-recommendations-detail-configuration), also while creating, because a
+ * type may need its config before the first save.
+ *
+ * This page owns loading, saving, the language switch, shortcuts and leaving with
+ * unsaved changes (prompt, then the changes are discarded). The views get
+ * setup, types, typesLoadFailed, configErrors, canEdit and isLoading as props and
+ * edit the setup entity; they emit change-type and update:config.
  */
 Shopware.Component.register('mn-recommendations-detail', {
     template,
@@ -20,7 +30,6 @@ Shopware.Component.register('mn-recommendations-detail', {
     mixins: [
         Mixin.getByName('placeholder'),
         Mixin.getByName('notification'),
-        Mixin.getByName('discard-detail-page-changes')('setup'),
     ],
 
     shortcuts: {
@@ -39,11 +48,15 @@ Shopware.Component.register('mn-recommendations-detail', {
     data() {
         return {
             setup: null,
+            initialNewSetup: null,
             types: [],
             typesLoadFailed: false,
             isLoading: false,
             isSaveSuccessful: false,
             configErrors: [],
+            nextRoute: null,
+            isDisplayingLeaveWarning: false,
+            forceLeave: false,
         };
     },
 
@@ -66,6 +79,10 @@ Shopware.Component.register('mn-recommendations-detail', {
             return this.isLoading || this.setup === null;
         },
 
+        isCreateMode() {
+            return !this.setupId;
+        },
+
         canEdit() {
             if (this.setup?.isNew()) {
                 return this.acl.can('mn_recommendation_setup.creator');
@@ -74,49 +91,39 @@ Shopware.Component.register('mn-recommendations-detail', {
             return this.acl.can('mn_recommendation_setup.editor');
         },
 
-        typesByName() {
-            return Object.fromEntries(this.types.map((type) => [type.name, type]));
+        hasGeneralError() {
+            return !!(this.setupNameError || this.setupTypeError || this.setupMaxProductsError || this.setupHeadingError);
         },
 
-        currentType() {
-            return this.setup ? (this.typesByName[this.setup.type] ?? null) : null;
+        hasConfigurationError() {
+            return this.configErrors.length > 0;
         },
 
-        isUnknownType() {
-            return !!this.setup?.type && !this.typesLoadFailed && this.currentType === null;
+        // Stable item names: the route names change from create.* to detail.* after the first save.
+        activeTab() {
+            return Object.keys(TAB_ROUTES).find((tab) => this.$route.name?.endsWith(`.${tab}`)) ?? 'general';
         },
 
-        typeOptions() {
-            const options = this.types.map((type) => ({
-                id: type.name,
-                value: type.name,
-                label: this.typeLabel(type),
-            }));
+        tabItems() {
+            const base = this.isCreateMode ? 'mn.recommendations.create' : 'mn.recommendations.detail';
+            const params = this.isCreateMode ? {} : { id: this.$route.params.id };
+            const errors = {
+                general: this.hasGeneralError,
+                configuration: this.hasConfigurationError,
+            };
 
-            // Keep a stored type whose extension is gone, so the select shows it.
-            if (this.setup?.type && !this.typesByName[this.setup.type]) {
-                options.push({
-                    id: this.setup.type,
-                    value: this.setup.type,
-                    label: this.$t('mn-recommendations.general.unknownType', { name: this.setup.type }),
-                });
-            }
+            return Object.entries(TAB_ROUTES).map(([tab, labelKey]) => {
+                const route = { name: `${base}.${tab}`, params };
 
-            return options.sort((a, b) => a.label.localeCompare(b.label));
-        },
-
-        configComponent() {
-            const name = this.currentType?.configComponent;
-
-            if (!name || !Shopware.Component.getComponentRegistry().has(name)) {
-                return null;
-            }
-
-            return name;
-        },
-
-        isShopperSpecificHint() {
-            return !!this.currentType?.isShopperSpecific || !!this.setup?.excludeInCart;
+                return {
+                    label: this.$t(labelKey),
+                    name: tab,
+                    hasError: errors[tab],
+                    onClick: () => {
+                        void this.$router.push(route);
+                    },
+                };
+            });
         },
 
         tooltipSave() {
@@ -147,12 +154,28 @@ Shopware.Component.register('mn-recommendations-detail', {
 
     watch: {
         setupId() {
+            this.resetApiErrors();
             this.createdComponent();
         },
     },
 
     created() {
         this.createdComponent();
+    },
+
+    // Switching tabs keeps the changes; leaving the page asks first (as sw-settings-rule-detail).
+    beforeRouteLeave(to, from, next) {
+        if (this.forceLeave || !this.hasUnsavedChanges()) {
+            this.forceLeave = false;
+            this.discardChanges();
+            next();
+
+            return;
+        }
+
+        this.nextRoute = to;
+        this.isDisplayingLeaveWarning = true;
+        next(false);
     },
 
     methods: {
@@ -172,6 +195,7 @@ Shopware.Component.register('mn-recommendations-detail', {
             this.setup.excludeOutOfStock = false;
             this.setup.excludeInCart = false;
             this.setup.config = null;
+            this.initialNewSetup = this.newSetupSnapshot();
         },
 
         loadTypes() {
@@ -202,8 +226,52 @@ Shopware.Component.register('mn-recommendations-detail', {
             }
         },
 
-        typeLabel(type) {
-            return label(this.$t.bind(this), this.$te.bind(this), type.labelSnippet, type.name);
+        // A new setup always differs from its empty origin; compare with the defaults instead.
+        newSetupSnapshot() {
+            const { name, type, heading, maxProducts, active, excludeOutOfStock, excludeInCart, config } = this.setup;
+
+            return JSON.stringify({ name, type, heading, maxProducts, active, excludeOutOfStock, excludeInCart, config });
+        },
+
+        hasUnsavedChanges() {
+            if (!this.setup || !this.canEdit) {
+                return false;
+            }
+
+            if (this.setup.isNew()) {
+                return this.newSetupSnapshot() !== this.initialNewSetup;
+            }
+
+            return this.setupRepository.hasChanges(this.setup);
+        },
+
+        discardChanges() {
+            if (typeof this.setup?.discardChanges === 'function') {
+                this.setup.discardChanges();
+            }
+
+            this.resetApiErrors();
+        },
+
+        resetApiErrors() {
+            Shopware.Store.get('error').resetApiErrors();
+            this.configErrors = [];
+        },
+
+        onLeaveModalClose() {
+            this.nextRoute = null;
+            this.isDisplayingLeaveWarning = false;
+        },
+
+        onLeaveModalConfirm() {
+            const destination = this.nextRoute;
+
+            this.forceLeave = true;
+            this.onLeaveModalClose();
+
+            this.$nextTick(() => {
+                void this.$router.push(destination);
+            });
         },
 
         onChangeType(typeName) {
@@ -250,8 +318,9 @@ Shopware.Component.register('mn-recommendations-detail', {
                     this.isSaveSuccessful = true;
 
                     if (isNew) {
+                        this.forceLeave = true;
                         void this.$router.push({
-                            name: 'mn.recommendations.detail',
+                            name: 'mn.recommendations.detail.general',
                             params: { id: this.setup.id },
                         });
 

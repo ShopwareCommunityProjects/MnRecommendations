@@ -1,0 +1,95 @@
+{% block mn_recommendations_detail_configuration %}
+<div class="mn-recommendations-detail-configuration">
+
+    {% block mn_recommendations_detail_configuration_config_card %}
+    <mt-card
+        class="mn-recommendations-detail-configuration__config"
+        position-identifier="mn-recommendations-detail-config"
+        :title="configCardTitle"
+        :is-loading="isLoading"
+    >
+        {% block mn_recommendations_detail_configuration_config_errors %}
+        <mt-banner
+            v-if="configErrors.length > 0"
+            class="mn-recommendations-detail-configuration__config-errors"
+            variant="critical"
+            :title="$t('mn-recommendations.detail.titleConfigErrors')"
+        >
+            <ul class="mn-recommendations-detail-configuration__config-error-list">
+                <li
+                    v-for="message in configErrors"
+                    :key="message"
+                >
+                    {{ message }}
+                </li>
+            </ul>
+        </mt-banner>
+        {% endblock %}
+
+        {% block mn_recommendations_detail_configuration_config_component %}
+        <component
+            :is="configComponent"
+            v-if="configComponent"
+            :key="setup.type"
+            :config="setup.config"
+            :setup="setup"
+            :disabled="!canEdit"
+            :errors="configErrors"
+            @update:config="onUpdateConfig"
+        />
+        {% endblock %}
+
+        {% block mn_recommendations_detail_configuration_no_config %}
+        <p
+            v-else
+            class="mn-recommendations-detail-configuration__no-config"
+        >
+            {{ setup.type ? $t('mn-recommendations.detail.textNoConfig') : $t('mn-recommendations.detail.textNoType') }}
+        </p>
+        {% endblock %}
+    </mt-card>
+    {% endblock %}
+
+    {% block mn_recommendations_detail_configuration_exclusions_card %}
+    <mt-card
+        class="mn-recommendations-detail-configuration__exclusions"
+        position-identifier="mn-recommendations-detail-exclusions"
+        :title="$t('mn-recommendations.detail.cardTitleExclusions')"
+        :is-loading="isLoading"
+    >
+        {% block mn_recommendations_detail_configuration_field_exclude_out_of_stock %}
+        <mt-switch
+            v-model="setup.excludeOutOfStock"
+            class="mn-recommendations-detail-configuration__field-exclude-out-of-stock"
+            name="mn-recommendations-detail-exclude-out-of-stock"
+            :label="$t('mn-recommendations.detail.labelExcludeOutOfStock')"
+            :help-text="$t('mn-recommendations.detail.helpTextExcludeOutOfStock')"
+            :disabled="!canEdit || undefined"
+            bordered
+        />
+        {% endblock %}
+
+        {% block mn_recommendations_detail_configuration_field_exclude_in_cart %}
+        <mt-switch
+            v-model="setup.excludeInCart"
+            class="mn-recommendations-detail-configuration__field-exclude-in-cart"
+            name="mn-recommendations-detail-exclude-in-cart"
+            :label="$t('mn-recommendations.detail.labelExcludeInCart')"
+            :help-text="$t('mn-recommendations.detail.helpTextExcludeInCart')"
+            :disabled="!canEdit || undefined"
+            bordered
+        />
+        {% endblock %}
+
+        {% block mn_recommendations_detail_configuration_shopper_specific_hint %}
+        <p
+            v-if="isShopperSpecificHint"
+            class="mn-recommendations-detail-configuration__hint"
+        >
+            {{ $t('mn-recommendations.detail.textShopperSpecific') }}
+        </p>
+        {% endblock %}
+    </mt-card>
+    {% endblock %}
+</div>
+{% endblock %}

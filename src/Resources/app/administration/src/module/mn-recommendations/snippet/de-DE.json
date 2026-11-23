@@ -70,6 +70,10 @@
         },
         "detail": {
             "textHeadline": "Neues Setup",
+            "tabs": {
+                "general": "Allgemein",
+                "configuration": "Konfiguration"
+            },
             "cardTitleGeneral": "Allgemein",
             "labelName": "Name",
             "placeholderName": "Namen eingeben ...",
@@ -84,7 +88,9 @@
             "labelActive": "Aktiv",
             "helpTextActive": "Inaktive Setups zeigen nirgends etwas an.",
             "textUnknownType": "Der Typ \"{name}\" ist nicht verfügbar. Die Erweiterung, die ihn hinzugefügt hat, ist eventuell inaktiv. Dieses Setup zeigt nichts an, bis der Typ wieder verfügbar ist.",
-            "cardTitleConfig": "Regeln",
+            "cardTitleConfig": "Einstellungen des Typs",
+            "textNoType": "Wähle zuerst im Tab \"Allgemein\" einen Typ aus.",
+            "textNoConfig": "Dieser Typ hat keine Einstellungen.",
             "titleConfigErrors": "Die Konfiguration ist ungültig",
             "cardTitleExclusions": "Ausschlüsse",
             "labelExcludeOutOfStock": "Nicht vorrätige Produkte ausschließen",

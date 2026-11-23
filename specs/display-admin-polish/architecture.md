@@ -271,3 +271,4 @@ All six proposals under "Open questions" accepted as proposed:
 4. Element: the editor refuses switching off both name and image with a message; the Shopping Experiences save is not blocked. Placement settings are rejected on the server.
 5. Create mode shows both tabs.
 6. The setups list has no language switch.
+7. (T10 review) Open question 10: keep `mt-tabs`; the only difference to core `sw-tabs` is the active underline width.

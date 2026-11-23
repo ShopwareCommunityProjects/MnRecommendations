@@ -70,6 +70,10 @@
         },
         "detail": {
             "textHeadline": "New setup",
+            "tabs": {
+                "general": "General",
+                "configuration": "Configuration"
+            },
             "cardTitleGeneral": "General",
             "labelName": "Name",
             "placeholderName": "Enter a name...",
@@ -84,7 +88,9 @@
             "labelActive": "Active",
             "helpTextActive": "Inactive setups show nothing anywhere.",
             "textUnknownType": "The type \"{name}\" isn't available. The extension that added it may be inactive. This setup shows nothing until the type is available again.",
-            "cardTitleConfig": "Rules",
+            "cardTitleConfig": "Type settings",
+            "textNoType": "Select a type in the \"General\" tab first.",
+            "textNoConfig": "This type has no settings.",
             "titleConfigErrors": "The configuration is invalid",
             "cardTitleExclusions": "Exclusions",
             "labelExcludeOutOfStock": "Exclude products that are out of stock",

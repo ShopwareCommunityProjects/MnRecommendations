@@ -12,6 +12,7 @@ Written during the flow. Read by /retro and /evolve.
 | Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
 |---|---|---|---|---|
 | T2 | 2 | no | yes (own throwaway channel, environment fingerprint, CI leg enforcement granted) | no (workflow granted by orchestrator) |
+| T10 | 1 (+1 follow-up after approval) | no | yes (leave prompt via core pattern, extra view prop, internal block names changed) | no |
 | T7 | 1 (+1 follow-up after approval) | no | yes (minor: extra pure exports, validate semantics chosen = T1's) | no |
 
 ## Outcome

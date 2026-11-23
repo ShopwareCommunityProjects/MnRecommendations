@@ -1,0 +1,39 @@
+{
+    "mn-recommendations": {
+        "boxSettings": {
+            "labelCustomise": "Produktbox anpassen",
+            "helpTextCustomise": "Aus: die vollständige Produktbox des Shops, wie bisher. An: Größe und angezeigte Bestandteile jeder Box wählen.",
+            "labelSize": "Größe",
+            "helpTextSize": "Kompakte Boxen sind kleiner, dadurch passen mehr Produkte in eine Reihe.",
+            "labelParts": "Angezeigte Bestandteile",
+            "size": {
+                "normal": "Normal",
+                "compact": "Kompakt"
+            },
+            "parts": {
+                "image": "Bild",
+                "name": "Name",
+                "price": "Preis",
+                "rating": "Bewertung",
+                "variantCharacteristics": "Variantenmerkmale",
+                "addToCart": "Warenkorb-Button"
+            },
+            "summary": {
+                "default": "Standard"
+            },
+            "unsupportedVersion": "Diese Produktbox-Einstellungen wurden in Version {version} gespeichert, die diese Administration nicht bearbeiten kann. Sie bleiben unverändert."
+        }
+    },
+    "global": {
+        "error-codes": {
+            "mn-recommendations": {
+                "boxSettings": {
+                    "errors": {
+                        "nameOrImageRequired": "Eine Produktbox braucht mindestens den Namen oder das Bild.",
+                        "invalid": "Die Produktbox-Einstellungen sind ungültig."
+                    }
+                }
+            }
+        }
+    }
+}

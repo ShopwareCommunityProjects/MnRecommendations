@@ -11,6 +11,7 @@ Written during the flow. Read by /retro and /evolve.
 ## Build
 | Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
 |---|---|---|---|---|
+| T7 | 1 (+1 follow-up after approval) | no | yes (minor: extra pure exports, validate semantics chosen = T1's) | no |
 
 ## Outcome
 - Acceptance criteria met first time:

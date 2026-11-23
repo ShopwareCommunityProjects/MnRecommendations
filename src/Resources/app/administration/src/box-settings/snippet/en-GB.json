@@ -1,0 +1,39 @@
+{
+    "mn-recommendations": {
+        "boxSettings": {
+            "labelCustomise": "Customise product box",
+            "helpTextCustomise": "Off: the shop's full product box, as before. On: choose the size and the parts each box shows.",
+            "labelSize": "Size",
+            "helpTextSize": "Compact boxes are smaller, so more products fit in one row.",
+            "labelParts": "Shown parts",
+            "size": {
+                "normal": "Normal",
+                "compact": "Compact"
+            },
+            "parts": {
+                "image": "Image",
+                "name": "Name",
+                "price": "Price",
+                "rating": "Rating",
+                "variantCharacteristics": "Variant characteristics",
+                "addToCart": "Add to cart button"
+            },
+            "summary": {
+                "default": "Default"
+            },
+            "unsupportedVersion": "These product box settings were saved in version {version}, which this administration can't edit. They are kept unchanged."
+        }
+    },
+    "global": {
+        "error-codes": {
+            "mn-recommendations": {
+                "boxSettings": {
+                    "errors": {
+                        "nameOrImageRequired": "A product box needs at least the name or the image.",
+                        "invalid": "The product box settings are invalid."
+                    }
+                }
+            }
+        }
+    }
+}

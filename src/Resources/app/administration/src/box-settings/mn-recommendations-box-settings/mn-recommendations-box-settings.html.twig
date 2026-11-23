@@ -1,0 +1,66 @@
+{% block mn_recommendations_box_settings %}
+<div class="mn-recommendations-box-settings">
+
+    {% block mn_recommendations_box_settings_unsupported %}
+    <mt-banner
+        v-if="!isSupported"
+        class="mn-recommendations-box-settings__unsupported"
+        variant="attention"
+    >
+        {{ $t('mn-recommendations.boxSettings.unsupportedVersion', { version: modelValue?.v }) }}
+    </mt-banner>
+    {% endblock %}
+
+    {% block mn_recommendations_box_settings_customise %}
+    <mt-switch
+        class="mn-recommendations-box-settings__customise"
+        name="mn-recommendations-box-settings-customise"
+        :model-value="isCustomised"
+        :label="$t('mn-recommendations.boxSettings.labelCustomise')"
+        :help-text="$t('mn-recommendations.boxSettings.helpTextCustomise')"
+        :disabled="isDisabled || undefined"
+        @update:model-value="onToggleCustomise"
+    />
+    {% endblock %}
+
+    <template v-if="isSupported && settings">
+
+        {% block mn_recommendations_box_settings_size %}
+        <mt-select
+            class="mn-recommendations-box-settings__size"
+            name="mn-recommendations-box-settings-size"
+            :label="$t('mn-recommendations.boxSettings.labelSize')"
+            :help-text="$t('mn-recommendations.boxSettings.helpTextSize')"
+            :options="sizeOptions"
+            :model-value="settings.size"
+            :disabled="isDisabled || undefined"
+            hide-clearable-button
+            @update:model-value="onChangeSize"
+        />
+        {% endblock %}
+
+        {% block mn_recommendations_box_settings_parts %}
+        <mt-text
+            class="mn-recommendations-box-settings__parts-label"
+            weight="semibold"
+            size="xs"
+        >
+            {{ $t('mn-recommendations.boxSettings.labelParts') }}
+        </mt-text>
+
+        <mt-checkbox
+            v-for="option in partOptions"
+            :key="partKey(option.part)"
+            :class="`mn-recommendations-box-settings__part mn-recommendations-box-settings__part--${option.part}`"
+            :name="`mn-recommendations-box-settings-part-${option.part}`"
+            :label="option.label"
+            :checked="isPartSelected(option.part)"
+            :error="refusedPart === option.part ? refusalError : null"
+            :disabled="isDisabled || undefined"
+            @update:checked="onChangePart(option.part, $event)"
+        />
+        {% endblock %}
+
+    </template>
+</div>
+{% endblock %}

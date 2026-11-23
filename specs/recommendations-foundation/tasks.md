@@ -29,7 +29,8 @@ The PHPUnit and PHPStan commands and the `tests/bootstrap.php` resolution work l
 | T12 | Admin: Shopping Experiences element and block | T1 | R16, R26 | done |
 | T13 | Example plugin, public contract docs, README | T2, T7, T8, T9, T10 | R16 (docs: no per-product opt-out), R22, R23, R25 | done |
 | T14 | Cross-cutting acceptance, multi-channel and iteration-2 regression tests | T4, T5, T6, T7, T9 | R6, R11, R21, R24, R27, R29 | done |
-| T15 | Performance harness and measurement | T5, T6, T7, T8, T9 | R28, R29 | todo |
+| T15 | Performance harness and measurement | T5, T6, T7, T8, T9 | R28, R29 | done (R28 not met → T15b) |
+| T15b | Cart-path performance: price-rule scope and batched assignment resolution (added during build) | T15 | R28 | todo |
 
 Parallel waves:
 1. T1
@@ -37,6 +38,7 @@ Parallel waves:
 3. T4 ‖ T6 ‖ T8 ‖ T10 ‖ T11
 4. T5 ‖ T7 ‖ T9
 5. T13 ‖ T14 ‖ T15
+6. T15b (added during build; owns files of T3, T4, T5 and T15, all done)
 
 No two tasks in the same wave own the same file.
 
@@ -397,3 +399,46 @@ No two tasks in the same wave own the same file.
   - Median server-time differences are recorded in `docs/performance.md` for: product page (`ruleBased` and `alsoBought` element, direct), product page widget request (`recentlyViewed`), cart page, off-canvas cart and confirm page; and, with the automatic block on, a category page and a product page (page render with the subscriber, plus the widget request with 20 viewed products). Each is at most 100 ms. Also recorded: the widget request count for a shopper without consent is 0.
   - If a budget is exceeded, the task records the profile (queries, timings) and adds a follow-up task to this file's table, without editing files owned by other tasks.
   - The test data can be removed with one command.
+
+## T15b: Cart-path performance: price-rule scope and batched assignment resolution (added during build)
+- **Why:** T15 measured R28 misses on the cart, off-canvas cart and confirm page with 10 products (`docs/performance.md`, APP_ENV=prod): `ruleBased` with a `priceRange` rule +476 to +486 ms; `alsoBought` with its fallback for all 10 sources +504 ms. Causes, from the profile:
+  1. Each per-source candidate search filters on `cheapestPrice`. The DAL expands that to a COALESCE over the context's rule ids (`CheapestPriceAccessorBuilder` keeps the first `dal.max_rule_prices` = 100). A logged-in customer with a filled cart matched more than 100 rules, so each search cost about 45 ms instead of 4 ms.
+  2. The `alsoBought` fallback calls `AssignmentResolver::resolve()` once per source, about 14 queries each (`CategoryBreadcrumbBuilder` loads the product and its main categories twice).
+  An experiment in the test shop (not committed) ran the candidate search with only the rule ids of area `product`. That brought the `ruleBased` cases to +79 to +80 ms; the fallback case stayed at +131 ms.
+- **Goal:** every case of `tests/perf/measure.php pages` is at most +100 ms in APP_ENV=prod on the T15 data, without changing which products are recommended.
+- **Owns files:**
+  - `src/Type/RuleBased/RuleBasedType.php` (T4, done) and a new `@internal` helper in `src/Type/RuleBased/` (e.g. `PriceRuleIds`, implements `ResetInterface`), registered in `src/Resources/config/services/rule-based.php` (T4, done). Rules:
+    - **Price rule ids:** `SELECT DISTINCT rule_id FROM product_price` (or the rules whose `areas` contain `product`), loaded once and memoized per request (reset through `ResetInterface`).
+    - **Narrowing, exactly:** `array_values(array_intersect(array_slice($ruleIds, 0, %shopware.dal.max_rule_prices%), $priceRuleIds))`, where `$ruleIds` is `$context->getContext()->getRuleIds()`. Keep the context's order and the 100-rule cut-off: core uses only the first `max_rule_prices` ids, and a price rule behind that cut-off must stay ignored, as in the listing.
+    - **Scope:** only around the candidate `searchIds()` call in `RuleBasedType::search()`. Set the ids with `$context->getContext()->setRuleIds()` and restore the original ids in `finally`. `SourceProductLoader` stays unchanged (the source's price as the shopper sees it).
+    - **Locked rules:** `Context::setRuleIds()` throws `FrameworkException::contextRulesLocked()` after `lockRules()`. Catch it and run the search un-narrowed.
+    - **Docblock:** event listeners and subscribers running during that search (criteria/search events) see the reduced rule ids.
+  - `src/Assignment/**` (T3, done): `AssignmentResolver::resolveMany(array $productIds, SalesChannelContext): array<string, EffectiveAssignment>`, **`@internal`** (not public API; no `docs/compatibility.md`, `docs/extending.md` or `CHANGELOG.md` API entry). It batches:
+    - product assignments in one query;
+    - category paths in one product search, plus one query for the main/SEO categories of all products;
+    - category assignments in one query.
+    Results equal `resolve()` per id and share its memo. Where the batched category lookup can't decide (e.g. a product only in a product stream's category), fall back to the core `CategoryBreadcrumbBuilder::getProductSeoCategory()` call for that product.
+  - `src/Type/AlsoBought/AlsoBoughtType.php` (T5, done): `fillFromRuleBased()` uses `resolveMany()` and `SetupLoader::loadMany()` once for all sources.
+  - `docs/performance.md` (T15's file): updated results.
+  - tests: `tests/Unit/Assignment/**`, `tests/Unit/Type/RuleBased/**`, `tests/Unit/Type/AlsoBought/**`, `tests/Integration/Assignment/**`, `tests/Integration/Type/RuleBased/**`.
+- **Depends on:** T15
+- **Requirements:** R28 (keeps R8, R9, R13, R14 behaviour)
+- **Done when:**
+  - **priceRange integration test** (`tests/Integration/Type/RuleBased/**`), compared with and without the narrowing (the same expected ids both ways):
+    - a context with many non-price rules and the price rule not first;
+    - a candidate that is inside the range only through its advanced price (customer-group rule), and the reverse: outside only through its advanced price;
+    - a locked-rules context (search un-narrowed, same result);
+    - the context's rule ids are unchanged after the search, also when it throws.
+  - **resolveMany() parity** (`tests/Integration/Assignment/**`): equal to `resolve()` for own, parent, category and no assignment. The category it picks equals `CategoryBreadcrumbBuilder::getProductSeoCategory()` for:
+    - a product with a main category for the sales channel;
+    - several categories and no main category;
+    - a hidden category;
+    - a category outside the sales channel's navigation tree;
+    - a stream-only product (the fallback to the core call);
+    - an inheriting variant (no own categories).
+  - **Measurement:** on the T15 data in APP_ENV=prod (`tests/perf/seed-catalogue.php seed`, `tests/perf/measure.php pages --n=10 --rounds=3`):
+    - `cart-ruleBased`, `offcanvas-ruleBased`, `confirm-ruleBased` and `cart-alsoBought-fallback` are at most +100 ms;
+    - no other case is more than 10 ms worse than in T15;
+    - `docs/performance.md` shows the new numbers.
+  - **If `cart-alsoBought-fallback` is still above +100 ms after `resolveMany()`:** record the profile in `docs/performance.md` and name the next step as a follow-up row in this table. Candidates: skip the category lookup for sources whose own or parent assignment already decides; cap the fallback sources (e.g. the first 3 cart products — changes R8 behaviour, needs a user decision first) while `alsoBought` itself keeps `MAX_SOURCES`.
+  - **Cleanup and checks:** the test data is removed afterwards (`tests/perf/seed-catalogue.php remove`); PHPStan level 8 clean.

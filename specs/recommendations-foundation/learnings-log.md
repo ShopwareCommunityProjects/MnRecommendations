@@ -81,3 +81,4 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-23 | T6 | reviewer [LEARNING] | Per-request histories stored as rows should be written row by row and then trimmed, not rewritten as a whole list (concurrent tabs lose views). |
 | 2026-11-23 | T6 | reviewer correction | The legacy CookieProviderInterface path IS covered on 6.7.16 with Storefront (core CookieProvider converts AppCookieProvider groups, then fires the event); untested is only the no-Storefront path (unit-level). Corrects the T6 contract line. |
 | 2026-11-23 | T6 | reviewer follow-up | Small T6 follow-up after approval: uppercase id, row-wise record, purge test in own class, reject unknown config keys. T14: history holds sibling V2 while on V1 → V2 not shown. |
+| 2026-11-23 | T4 | reviewer follow-up | ProductFilter adds one aggregate query per recommendation (→ T15); exclusions apply to visible products' families (→ T13 docs). |

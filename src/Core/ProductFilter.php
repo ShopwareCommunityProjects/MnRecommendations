@@ -19,6 +19,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\Filter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\MultiFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\RangeFilter;
+use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\SalesChannel\Entity\SalesChannelRepository;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
@@ -26,7 +27,8 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 /**
  * The hard rules every recommendation obeys, whatever the type (R6, R10, R11):
  * only active products visible in the sales channel; never the current
- * product, the source products, the excluded products or their variants;
+ * product, the source products, the excluded products or their variant
+ * family (for a variant: its parent and all its sibling variants);
  * the setup's "out of stock" and "already in cart" exclusions; and the
  * shop's "hide closeout products when out of stock" setting, like
  * Shopware's cross-selling.
@@ -64,13 +66,17 @@ class ProductFilter
     }
 
     /**
-     * The criteria loading the remaining candidates, in their order.
+     * The criteria loading the remaining candidates, in their order. Excluded
+     * variants are normalized to their parent, so the whole variant family of
+     * an excluded product is dropped (one extra query when products are excluded).
      *
      * @param list<string> $candidateIds
      * @param list<string> $excludedIds
      */
     public function createCriteria(array $candidateIds, array $excludedIds, SetupEntity $setup, SalesChannelContext $context): Criteria
     {
+        $excludedIds = $this->withParentIds($excludedIds, $context);
+
         $criteria = new Criteria($candidateIds);
         $criteria->setTitle('mn-recommendations::products');
         $criteria->addAssociation('options.group');
@@ -130,6 +136,33 @@ class ProductFilter
         foreach (array_diff($parentIds, $available) as $parentId) {
             $products->remove($parentId);
         }
+    }
+
+    /**
+     * The ids plus the parent ids of those that are variants. Only products
+     * the sales channel can show (the repository's default visibility) are
+     * looked up; the current, source and cart products always are.
+     *
+     * @param list<string> $ids
+     *
+     * @return list<string>
+     */
+    public function withParentIds(array $ids, SalesChannelContext $context): array
+    {
+        $lookup = array_values(array_filter($ids, static fn (string $id): bool => Uuid::isValid($id)));
+        if ($lookup === []) {
+            return $ids;
+        }
+
+        $criteria = new Criteria($lookup);
+        $criteria->setTitle('mn-recommendations::excluded-parents');
+        $criteria->addFilter(new NotFilter(NotFilter::CONNECTION_AND, [new EqualsFilter('product.parentId', null)]));
+        $criteria->addAggregation(new TermsAggregation('excludedParentIds', 'product.parentId'));
+
+        $aggregation = $this->productRepository->aggregate($criteria, $context)->get('excludedParentIds');
+        $parentIds = $aggregation instanceof TermsResult ? $aggregation->getKeys() : [];
+
+        return array_values(array_unique([...$ids, ...array_map(static fn (string $id): string => strtolower($id), $parentIds)]));
     }
 
     /**

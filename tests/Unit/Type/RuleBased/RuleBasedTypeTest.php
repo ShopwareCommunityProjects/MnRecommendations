@@ -1,0 +1,209 @@
+<?php declare(strict_types=1);
+
+namespace Mn\Recommendations\Tests\Unit\Type\RuleBased;
+
+use Mn\Recommendations\Core\RecommendationRequest;
+use Mn\Recommendations\Entity\Setup\SetupEntity;
+use Mn\Recommendations\Type\RuleBased\RuleBasedType;
+use Mn\Recommendations\Type\RuleBased\RuleSet;
+use Mn\Recommendations\Type\RuleBased\SourceProduct;
+use Mn\Recommendations\Type\RuleBased\SourceProductLoader;
+use PHPUnit\Framework\TestCase;
+use Shopware\Core\Content\Product\SalesChannel\ProductAvailableFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\MultiFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotEqualsFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
+use Shopware\Core\System\SalesChannel\Entity\SalesChannelRepository;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Shopware\Core\Test\Generator;
+
+/**
+ * The rule-based type: one search per source, interleaved round-robin and
+ * deduplicated (resolved Q8); invalid configs recommend nothing.
+ */
+class RuleBasedTypeTest extends TestCase
+{
+    private const SOURCE_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    private const SOURCE_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+    private const SOURCE_C = 'cccccccccccccccccccccccccccccccc';
+    private const CONFIG = ['v' => 1, 'rules' => [['type' => 'sameManufacturer']]];
+
+    private SalesChannelContext $context;
+
+    /** @var list<Criteria> */
+    private array $searches = [];
+
+    protected function setUp(): void
+    {
+        $this->context = Generator::generateSalesChannelContext();
+    }
+
+    public function testDescribesItself(): void
+    {
+        $type = $this->type([], []);
+        static::assertSame('ruleBased', $type->getName());
+        static::assertFalse($type->isShopperSpecific());
+        static::assertTrue($type->requiresSourceProduct());
+        static::assertTrue($type->isAvailable($this->context));
+    }
+
+    public function testOneSourceReturnsItsSearchInOrder(): void
+    {
+        $type = $this->type(['m-a' => ['p1', 'p2', 'p3']], [self::SOURCE_A => 'm-a']);
+
+        $candidates = $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context);
+
+        static::assertSame(['p1', 'p2', 'p3'], $candidates->getIds());
+        static::assertCount(1, $this->searches);
+        $criteria = $this->searches[0];
+        static::assertSame(24, $criteria->getLimit());
+        static::assertEquals([
+            new ProductAvailableFilter($this->context->getSalesChannelId()),
+            new MultiFilter(MultiFilter::CONNECTION_AND, [new EqualsFilter('product.manufacturerId', 'm-a')]),
+            new NotFilter(NotFilter::CONNECTION_OR, [
+                new EqualsAnyFilter('product.id', [self::SOURCE_A]),
+                new EqualsAnyFilter('product.parentId', [self::SOURCE_A]),
+            ]),
+            new NotEqualsFilter('product.displayGroup', null),
+        ], $criteria->getFilters());
+        static::assertEquals([
+            new FieldSorting('product.sales', FieldSorting::DESCENDING),
+            new FieldSorting('product.productNumber', FieldSorting::ASCENDING),
+        ], $criteria->getSorting(), 'top sellers first');
+        static::assertCount(1, $criteria->getGroupFields(), 'one product per variant display group');
+    }
+
+    public function testAVariantSourceExcludesItsParentAndSiblingVariants(): void
+    {
+        $parent = 'dddddddddddddddddddddddddddddddd';
+        $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a'], strtoupper($parent));
+
+        $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context);
+
+        static::assertEquals(new NotFilter(NotFilter::CONNECTION_OR, [
+            new EqualsAnyFilter('product.id', [self::SOURCE_A, $parent]),
+            new EqualsAnyFilter('product.parentId', [self::SOURCE_A, $parent]),
+        ]), $this->searches[0]->getFilters()[2]);
+    }
+
+    public function testSeveralSourcesInterleaveRoundRobinWithoutDuplicates(): void
+    {
+        $type = $this->type(
+            ['m-a' => ['a1', 'shared', 'a3', 'a4'], 'm-b' => ['b1', 'b2'], 'm-c' => ['shared', 'c2', 'c3']],
+            [self::SOURCE_A => 'm-a', self::SOURCE_B => 'm-b', self::SOURCE_C => 'm-c'],
+        );
+        $request = (new RecommendationRequest('setup', 'cart'))->withSourceProductIds([self::SOURCE_A, self::SOURCE_B, self::SOURCE_C]);
+
+        $candidates = $type->getCandidates($request, $this->setupEntity(), 24, $this->context);
+
+        // round 1: a1 b1 shared; round 2: (shared taken) b2 c2; round 3: a3 c3; round 4: a4
+        static::assertSame(['a1', 'b1', 'shared', 'b2', 'c2', 'a3', 'c3', 'a4'], $candidates->getIds());
+        static::assertCount(3, $this->searches, 'one search per source, in cart order');
+
+        $limited = $type->getCandidates($request, $this->setupEntity(), 4, $this->context);
+        static::assertSame(['a1', 'b1', 'shared', 'b2'], $limited->getIds());
+    }
+
+    public function testSourcesThatCantMatchAreSkipped(): void
+    {
+        // SOURCE_B has no manufacturer, SOURCE_C can't be loaded
+        $type = $this->type(['m-a' => ['a1', 'a2']], [self::SOURCE_A => 'm-a', self::SOURCE_B => null]);
+        $request = (new RecommendationRequest('setup', 'cart'))->withSourceProductIds([self::SOURCE_B, self::SOURCE_C, self::SOURCE_A]);
+
+        static::assertSame(['a1', 'a2'], $type->getCandidates($request, $this->setupEntity(), 24, $this->context)->getIds());
+        static::assertCount(1, $this->searches);
+    }
+
+    public function testInvalidOrMissingConfigRecommendsNothingWithoutSearching(): void
+    {
+        $type = $this->type(['m-a' => ['a1']], [self::SOURCE_A => 'm-a']);
+        $request = RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A);
+
+        foreach ([null, [], ['v' => 1, 'rules' => []], ['v' => 1, 'rules' => [['type' => 'unknown']]]] as $config) {
+            static::assertTrue($type->getCandidates($request, $this->setupEntity($config), 24, $this->context)->isEmpty());
+        }
+        static::assertTrue($type->getCandidates(new RecommendationRequest('setup', 'cms'), $this->setupEntity(), 24, $this->context)->isEmpty(), 'no source');
+        static::assertSame([], $this->searches);
+    }
+
+    public function testOnlyTheFirstSourcesAreSearched(): void
+    {
+        $sources = [];
+        $manufacturers = [];
+        for ($i = 0; $i < RuleBasedType::MAX_SOURCES + 5; ++$i) {
+            $id = str_pad((string) $i, 32, '0', \STR_PAD_LEFT);
+            $sources[] = $id;
+            $manufacturers[$id] = 'm-' . $i;
+        }
+        $type = $this->type([], $manufacturers);
+
+        $type->getCandidates((new RecommendationRequest('setup', 'cart'))->withSourceProductIds($sources), $this->setupEntity(), 24, $this->context);
+
+        static::assertCount(RuleBasedType::MAX_SOURCES, $this->searches);
+    }
+
+    public function testInterleave(): void
+    {
+        static::assertSame([], RuleBasedType::interleave([], 5));
+        static::assertSame([], RuleBasedType::interleave([[], []], 5));
+        static::assertSame(['a', 'x', 'b', 'c'], RuleBasedType::interleave([['a', 'b', 'c'], ['x', 'a']], 10));
+        static::assertSame(['a', 'x'], RuleBasedType::interleave([['a', 'b', 'c'], ['x', 'y']], 2));
+    }
+
+    /**
+     * @param array<string, list<string>> $resultsByManufacturer candidate ids per manufacturer filter value
+     * @param array<string, string|null> $manufacturerBySource loadable sources and their manufacturer
+     * @param string|null $parentId the parent of every source (variant sources)
+     */
+    private function type(array $resultsByManufacturer, array $manufacturerBySource, ?string $parentId = null): RuleBasedType
+    {
+        $loader = $this->createStub(SourceProductLoader::class);
+        $loader->method('load')->willReturnCallback(static function (array $ids, RuleSet $rules) use ($manufacturerBySource, $parentId): array {
+            $sources = [];
+            foreach ($ids as $id) {
+                if (\array_key_exists($id, $manufacturerBySource)) {
+                    $sources[$id] = new SourceProduct($id, 100.0, manufacturerId: $manufacturerBySource[$id], parentId: $parentId);
+                }
+            }
+
+            return $sources;
+        });
+
+        $repository = $this->createStub(SalesChannelRepository::class);
+        $repository->method('searchIds')->willReturnCallback(function (Criteria $criteria, SalesChannelContext $context) use ($resultsByManufacturer): IdSearchResult {
+            $this->searches[] = $criteria;
+            $rules = $criteria->getFilters()[1];
+            \assert($rules instanceof MultiFilter);
+            $manufacturer = $rules->getQueries()[0];
+            \assert($manufacturer instanceof EqualsFilter);
+            $ids = \array_slice($resultsByManufacturer[(string) $manufacturer->getValue()] ?? [], 0, (int) $criteria->getLimit());
+
+            $data = [];
+            foreach ($ids as $id) {
+                $data[$id] = ['primaryKey' => $id, 'data' => []];
+            }
+
+            return new IdSearchResult(\count($ids), $data, $criteria, $context->getContext());
+        });
+
+        return new RuleBasedType($loader, $repository);
+    }
+
+    /**
+     * @param array<string, mixed>|null $config
+     */
+    private function setupEntity(?array $config = self::CONFIG): SetupEntity
+    {
+        $setup = new SetupEntity();
+        $setup->setId('setup');
+        $setup->setType('ruleBased');
+        $setup->setConfig($config);
+
+        return $setup;
+    }
+}

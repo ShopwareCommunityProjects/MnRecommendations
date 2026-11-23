@@ -132,6 +132,25 @@ class RecommendationServiceTest extends TestCase
         static::assertSame([$valid], $this->ids($this->service()->recommend($request, $this->context)));
     }
 
+    public function testNeverReturnsTheVariantFamilyOfAVariantCurrentOrSourceProduct(): void
+    {
+        $parent = $this->addProduct(childCount: 2);
+        $current = $this->addProduct(parentId: $parent);
+        $sibling = $this->addProduct(parentId: $parent);
+        $cartParent = $this->addProduct(childCount: 2);
+        $cartVariant = $this->addProduct(parentId: $cartParent);
+        $cartSibling = $this->addProduct(parentId: $cartParent);
+        [$valid] = $this->visibleProducts(1);
+        $this->withSetup('s1', 'fake');
+        $this->types[] = new FakeType('fake', [$parent, $sibling, $cartParent, $cartSibling, $valid]);
+
+        $request = (new RecommendationRequest($this->sid('s1'), 'test'))
+            ->withCurrentProductId($current)
+            ->withSourceProductIds([$current, $cartVariant]);
+
+        static::assertSame([$valid], $this->ids($this->service()->recommend($request, $this->context)), 'parent and sibling variants are dropped');
+    }
+
     public function testNeverReturnsInactiveOrInvisibleProducts(): void
     {
         $inactive = $this->addProduct(active: false);

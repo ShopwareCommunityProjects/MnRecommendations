@@ -82,7 +82,7 @@ class FoundationTest extends IntegrationTestCase
             'id' => $setupId,
             'name' => 'Similar shirts',
             'type' => 'ruleBased',
-            'config' => ['v' => 1, 'rules' => []],
+            'config' => ['v' => 1, 'rules' => [['type' => 'sameManufacturer']]],
             'excludeInCart' => true,
             'translations' => [
                 Defaults::LANGUAGE_SYSTEM => ['heading' => 'You may also like'],
@@ -94,7 +94,7 @@ class FoundationTest extends IntegrationTestCase
         $english = $this->attributes(static::json(static::adminApi('GET', '/api/mn-recommendation-setup/' . $setupId)));
         static::assertSame('Similar shirts', $english['name']);
         static::assertSame('ruleBased', $english['type']);
-        static::assertSame(['v' => 1, 'rules' => []], $english['config']);
+        static::assertSame(['v' => 1, 'rules' => [['type' => 'sameManufacturer']]], $english['config']);
         static::assertSame(8, $english['maxProducts'], 'default maximum');
         static::assertFalse($english['excludeOutOfStock']);
         static::assertTrue($english['excludeInCart']);

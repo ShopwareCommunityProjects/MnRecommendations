@@ -1,0 +1,18 @@
+{% sw_extends '@Storefront/storefront/page/checkout/cart/index.html.twig' %}
+
+{# Placement `cart` (R17): below the cart's content. Adds to the block, never replaces it (other plugins extend it too). #}
+{% block page_checkout_cart %}
+    {{ parent() }}
+
+    {% block page_checkout_cart_mn_recommendations %}
+        {% set mnPlacementRecommendations = page.extensions.mnRecommendations|default(null) %}
+        {% if mnPlacementRecommendations and not mnPlacementRecommendations.result.isEmpty() %}
+            <div class="mn-recommendations-placement mn-recommendations-placement-cart mt-5">
+                {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/recommendations.html.twig' with {
+                    result: mnPlacementRecommendations.result,
+                    elMinWidth: '250px'
+                } %}
+            </div>
+        {% endif %}
+    {% endblock %}
+{% endblock %}

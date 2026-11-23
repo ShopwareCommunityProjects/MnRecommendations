@@ -1,0 +1,19 @@
+{% sw_extends '@Storefront/storefront/component/checkout/offcanvas-cart.html.twig' %}
+
+{# Placement `offcanvasCart` (R17): below the checkout buttons, so they stay in view. Adds to the block, never replaces it. #}
+{% block component_offcanvas_cart_actions %}
+    {{ parent() }}
+
+    {% block component_offcanvas_cart_mn_recommendations %}
+        {% set mnPlacementRecommendations = page.extensions.mnRecommendations|default(null) %}
+        {% if mnPlacementRecommendations and not mnPlacementRecommendations.result.isEmpty() %}
+            <div class="mn-recommendations-placement mn-recommendations-placement-offcanvas-cart mt-4">
+                {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/recommendations.html.twig' with {
+                    result: mnPlacementRecommendations.result,
+                    boxLayout: 'minimal',
+                    elMinWidth: '150px'
+                } %}
+            </div>
+        {% endif %}
+    {% endblock %}
+{% endblock %}

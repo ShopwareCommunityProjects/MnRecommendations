@@ -80,7 +80,7 @@ Renders recommendations in the shop: the Shopping Experiences element/block `mn-
 Git history is short (23 commits, all 2026-11-23, one per task), so counts are small [verified: `git log`]. Touched by 2 commits each in scope: `src/Cms/RecommendationsCmsElementResolver.php`, `src/Controller/Storefront/WidgetController.php`, `src/Controller/Storefront/RecentlyViewedController.php`, `src/Resources/views/storefront/base.html.twig`, `src/Resources/views/storefront/block/cms-block-mn-recommendations.html.twig`, both JS plugins. Most recent activity: T13 (docs/example), T9 (cart placements), T7 (auto block), T8 (rendering) [verified]. By design, `base.html.twig` is owned only by T7 and the cart templates only by T9 (tasks.md). Cross-module conflict point: `base_esi_footer`, `base_body_script`, cart blocks (shared with MnMultiDelivery) [verified].
 
 ## Risks
-- Auto block depends on Shopware's `base_esi_footer`; a theme replacing it without `{{ parent() }}` silently hides the block. Same for `base_body_script` (recording stops) [verified: compatibility.md]. Relevant to the live shop's custom themes (custom theme A, custom theme B) [inferred from memory notes, themes not inspected].
+- Auto block depends on Shopware's `base_esi_footer`; a theme replacing it without `{{ parent() }}` silently hides the block. Same for `base_body_script` (recording stops) [verified: compatibility.md].  Custom themes must be checked for this [inferred].
 - Auto block cost: every eligible cacheable page carries the placement tag and one extra widget request per consenting shopper; a placement write flushes all eligible pages in all channels [verified: learnings-log T7].
 - SCSS relies on `:has()`; browsers without it show empty space. Selectors must stay single-class: a selector list or attribute selector inside `:not(:has())` breaks scssphp when a theme uses `@extend`, and then no theme compiles [verified: `scss/base.scss` header].
 - Docs drift: `architecture.md` "Automatic recently-viewed block" still says the tag is added "only when shown" while code adds it on every eligible page (learnings-log T7 reviewer says it is outdated) [verified].
@@ -95,5 +95,5 @@ Git history is short (23 commits, all 2026-11-23, one per task), so counts are s
 ## Open questions
 - Exact contents of `page/checkout/confirm/index.html.twig`, `CheckoutPlacement`, `OffcanvasCartPlacement` were only checked by name/size.
 - How the administration module consumes the element contract (not in scope).
-- Whether the live shop themes override `base_esi_footer` (would hide the auto block).
+- Whether the target shop's custom themes override `base_esi_footer` (would hide the auto block).
 - No HTTP-cache behaviour was observed live; in dev `cache.app` is an array adapter, so only in-process tests prove it [verified: learnings-log T8].

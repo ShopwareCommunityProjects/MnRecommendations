@@ -1,0 +1,42 @@
+# Recommendations (Shopware 6.7 plugin)
+
+Reusable product recommendation setups (types `recentlyViewed`, `alsoBought`, `ruleBased`), assigned per category and product, shown through a Shopping Experiences element, the placements `cart`, `offcanvasCart`, `checkout` and `autoRecentlyViewed`, and placements of other extensions. Start with `README.md`, then `docs/extending.md` (how it works, extension points) and `docs/compatibility.md` (what is public). Decisions and learnings: `knowledge/INDEX.md`. Features: `specs/INDEX.md`.
+
+## Commands
+Verified on 2026-11-23 in a dockware Shopware 6.7.16 shop (PHP 8.2, Node 24, `APP_ENV=dev`), plugin in `custom/plugins/MnRecommendations`. The tests need Shopware's classes: `tests/bootstrap.php` uses `SHOPWARE_DIR`, then the shop the plugin sits in, then the plugin's own `vendor/`.
+
+| What | Command (from the plugin directory unless noted) | Result on 2026-11-23 |
+|---|---|---|
+| Unit tests | `SHOPWARE_DIR=<shop root> <shop root>/vendor/bin/phpunit --testsuite unit` (or `composer test` after `composer install`, as CI does) | all pass |
+| PHPStan (level 8; `src`, `tests`, `examples/MnRecommendationsExample/src`) | `SHOPWARE_DIR=<shop root> <phpstan> analyse --memory-limit=2G` (`composer phpstan` with the plugin's vendor; in the dev shop PHPStan is installed separately, not in the shop's `vendor/bin`) | no errors |
+| Integration tests | plugin active; `bin/console cache:clear` (shop root); `php tests/ci/seed.php <shop root> > <env file>`; `set -a; . <env file>; set +a`; `<shop root>/vendor/bin/phpunit --testsuite integration` (add `--filter <Test>` for one suite). Without the exported seed variables the tests skip silently. | all pass (checked with `--filter RegistryEndpointTest`) |
+| JS unit tests | `node --test tests/js/*.test.mjs` (glob form: a directory argument fails on Node 22 and newer) | all pass |
+| Admin override check | `php tests/ci/check-admin-overrides.php <shop root>/vendor/shopware/administration/Resources/app/administration/src` | 0 problems |
+| Administration build | shop root: `SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 bin/build-administration.sh` | builds every active plugin's administration |
+| Storefront build | shop root: `bin/build-storefront.sh` (storefront JS, then `theme:compile`) | OK after the SCSS fix below |
+| Install | shop root: `bin/console plugin:refresh && bin/console plugin:install --activate MnRecommendations && bin/console theme:compile && bin/console cache:clear` | installs and activates |
+| Example plugin | copy `examples/MnRecommendationsExample` to `custom/plugins/`, `plugin:refresh`, `plugin:install --activate MnRecommendationsExample`, `cache:clear`, then the administration build | type and placement appear in the administration |
+| Release zip | `shopware-cli extension package . --output-directory build` (excludes in `.shopware-extension.yml`) | not run locally (no shopware-cli); CI's release job runs it |
+
+**Building assets:** only ever `SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1` for the administration. A full administration build runs out of memory in a 4 GB container after emptying the core administration output, which breaks the administration for everyone (restore from the locked `shopware/administration` package and `assets:install`). `CI=1 bin/build-administration.sh` skips plugins installed through the database and "succeeds" without building this plugin. Built assets (`src/Resources/public/administration`, `src/Resources/app/storefront/dist`) are never committed (`.gitignore`); the release zip contains them.
+
+## Conventions
+- `declare(strict_types=1);` everywhere; constructor injection with `private readonly`; services in `src/Resources/config/services/<area>.php` (PHP config), imported by `services.php`; routes as controller attributes.
+- **Public API vs internal:** public classes carry the docblock `Public API: stable within a major version`, everything else `@internal`. Anything listed in `docs/compatibility.md` (classes, tags, entities and fields, type and placement names, config schemas, Twig blocks, page extensions, snippet namespaces, cache tags, the command) only changes in a major version. Update `docs/compatibility.md`, `docs/extending.md` and the README with every public change; `tests/Unit/Example/ExamplePluginTest.php` fails when the example uses a class that isn't public or isn't listed.
+- New extension points belong in `examples/MnRecommendationsExample` and its test.
+- **Naming conventions the administration relies on:** type label `mn-recommendations.types.<type>.label`, type config component `mn-recommendations-type-config-<type>`, placement label `mn-recommendations.placements.<placement>.label`, config error texts `global.error-codes.<error key>`. Config write violations go on sub-paths (`/config/<n>`, `/type`), never on the root of a JSON field (the 6.7 administration crashes on those).
+- Type configs carry `"v"`; a released config version is never reinterpreted (R24). Config validation runs only for `AdminApiSource` writes (Admin and Sync API).
+- **Ids:** lowercase before `Uuid::isValid()` (it rejects uppercase hex). Missed in four tasks.
+- **Test helper names:** PHP method names are case-insensitive, so never name a helper `setup()` (collides with PHPUnit's `setUp()`) or `service()` (collides with `IntegrationTestCase::service()`); both are fatal errors.
+- **Integration tests in a shared dev shop:**
+  - run `bin/console cache:clear` before a run; after adding or removing service files also delete the non-debug test kernel's compiled container files, which `cache:clear` doesn't rebuild;
+  - run suites one after another, never two runs at the same time: placement settings are UNIQUE per placement and sales channel, and suites set them aside and delete them;
+  - tests own their data: no shared placement rows in seeds, never raw SQL rows "for a quick check"; a dedicated customer per suite; `parent::tearDown()` in `finally`;
+  - "renders nothing" assertions check the marker of the placement under test (`data-mn-recommendation-placement="cart"`), not the plugin's name;
+  - in-process storefront requests need a `MockArraySessionStorage` session and `services_resetter->reset()` between requests.
+- Area seed files (`tests/ci/seed/<area>.php`) run in `seed.php`'s scope: prefix their variables, and guard injected variables with `isset()` + `assert()` for PHPStan.
+- **Storefront SCSS** (`src/Resources/app/storefront/src/scss/base.scss`): keep `:has()` arguments to single class selectors. Shopware's scssphp fails on a selector list or an attribute selector inside `:not(:has(...))` when the theme uses `@extend`, and then no theme compiles.
+- Templates add to core blocks with `{{ parent() }}`, never replace them (other plugins extend the same blocks).
+- Texts in English and German (storefront snippets `mnRecommendations.*`; administration `mn-recommendations*`); keep both in sync.
+- Every version gets a `CHANGELOG.md` entry (`## x.y.z`, bold feature names, new public API named explicitly); version in `composer.json`.
+- README and docs describe a generic shop; never mention a specific merchant's shop.

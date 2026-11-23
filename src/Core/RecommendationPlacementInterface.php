@@ -23,7 +23,10 @@ interface RecommendationPlacementInterface
     public function getLabelSnippet(): string;
 
     /**
-     * True if the merchandiser configures the placement per sales channel.
+     * The setting is per sales channel either way (no setting: the placement shows nothing).
+     * True: the placements tab shows an active switch next to the setup select.
+     * False: no switch; choosing a setup makes the placement active in that sales
+     * channel, removing the setup switches it off.
      */
     public function supportsSalesChannelSwitch(): bool;
 

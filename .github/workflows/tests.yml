@@ -73,6 +73,15 @@ jobs:
                   # older releases may have known vulnerabilities; fine for a throwaway test shop
                   allow-insecure-versions: true
 
+            # Compiles the example's services.php and tags in a real container next to the plugin,
+            # so the integration tests also run with a third-party type and placement registered.
+            - name: Example plugin (public API only)
+              run: |
+                  cp -r custom/plugins/MnRecommendations/examples/MnRecommendationsExample custom/plugins/
+                  bin/console plugin:refresh
+                  bin/console plugin:install --activate MnRecommendationsExample
+                  bin/console cache:clear
+
             - name: Administration internals the plugin overrides still exist
               run: php custom/plugins/MnRecommendations/tests/ci/check-admin-overrides.php src/Administration/Resources/app/administration/src
 

@@ -1,0 +1,33 @@
+{
+    "mn-recommendations": {
+        "types": {
+            "exampleNewArrivals": {
+                "label": "New arrivals in the same category (example)",
+                "config": {
+                    "labelDays": "New for (days)",
+                    "helpTextDays": "Products added to the shop within this many days count as new."
+                }
+            }
+        },
+        "placements": {
+            "exampleCheckoutFinish": {
+                "label": "Order confirmation page (example)"
+            }
+        }
+    },
+    "global": {
+        "error-codes": {
+            "mn-recommendations": {
+                "types": {
+                    "exampleNewArrivals": {
+                        "errors": {
+                            "unsupportedVersion": "This configuration version of the type \"New arrivals\" is not supported.",
+                            "invalidDays": "Enter a number of days from 1 to 365.",
+                            "unknownKey": "The configuration of the type \"New arrivals\" contains an unknown setting."
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

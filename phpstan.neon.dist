@@ -3,6 +3,7 @@ parameters:
     paths:
         - src
         - tests
+        - examples/MnRecommendationsExample/src
     excludePaths:
         - src/Resources
     bootstrapFiles:

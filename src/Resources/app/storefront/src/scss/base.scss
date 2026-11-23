@@ -1,0 +1,27 @@
+// Recommendations storefront styles. Compiled into the theme (bin/console theme:compile).
+//
+// Shows nothing for a recommendation without products (R20): the Shopping Experiences
+// block and the automatic recently-viewed block are hidden while they hold neither
+// recommendations (.mn-recommendations) nor a pending widget placeholder
+// (.mn-recommendations-placeholder). This also applies after a placeholder removed itself
+// because there was nothing to show. Browsers without :has() ignore the rules and show
+// the (empty) space instead of hiding content.
+//
+// Keep the :has() arguments to single class selectors: Shopware's SCSS compiler (scssphp)
+// fails on a selector list or an attribute selector inside :not(:has(...)) as soon as the
+// theme uses @extend ("Array to string conversion"), and then no theme compiles.
+
+// Shopping Experiences block mn-recommendations: its margins sit on Shopware's block
+// container, so an element showing nothing would still leave that space.
+.cms-block-mn-recommendations:not(:has(.mn-recommendations)):not(:has(.mn-recommendations-placeholder)) {
+    display: none;
+}
+
+// The automatic recently-viewed block above the footer (R29).
+.mn-recommendations-auto-recently-viewed:not(:has(.mn-recommendations)):not(:has(.mn-recommendations-placeholder)) {
+    display: none;
+}
+
+.mn-recommendations-auto-recently-viewed:has(.mn-recommendations) {
+    margin-bottom: 2rem;
+}

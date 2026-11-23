@@ -1,0 +1,134 @@
+# Compatibility policy
+
+Recommendations follows [semantic versioning](https://semver.org) for its **public API**.
+
+Recommendations is a reference plugin and a foundation: it shows how a Shopware plugin can be built to be extended, and other extensions add their own recommendation types and placements on top of it. This policy states how it is meant to evolve and is followed on a best-effort basis; it is not a support or warranty commitment.
+
+Before 1.0.0 (the `0.x` releases) the public API below is what 1.0.0 is planned to promise. Breaking changes in `0.x` minor versions are possible, but are named in the changelog.
+
+## What is public API
+
+Everything marked `Public API: stable within a major version` in its docblock, plus the contracts below. How to use them: [extending.md](extending.md).
+
+### PHP
+
+Namespace `Mn\Recommendations`.
+
+| Class | What is promised |
+|---|---|
+| `Tags` | the constants `TYPE` (`mn.recommendations.type`) and `PLACEMENT` (`mn.recommendations.placement`) |
+| `Core\RecommendationTypeInterface` | the interface; a recommendation type implements it |
+| `Core\RecommendationPlacementInterface` | the interface; a placement implements it |
+| `Core\RecommendationRequest` | the class, its constructor, `forProduct()`, every getter and `with*()` method |
+| `Core\Candidates` | the class, its constructor, `empty()`, `getIds()`, `getScores()`, `getScore()`, `count()`, `isEmpty()`, `getCacheTags()`, `withCacheTags()` |
+| `Core\RecommendationResult` | the class, its constructor, `empty()`, every getter, `withProducts()`, `isEmpty()` |
+| `Core\RecommendationService` | the public methods `recommend(RecommendationRequest, SalesChannelContext)` and `recommendForPlacement(string $placement, array $sourceProductIds, SalesChannelContext, ?Cart = null, ?Request = null)`, and the service id (the class name). The constructor is internal. |
+| `Core\Event\RecommendationCriteriaEvent` | the event and its getters |
+| `Core\Event\RecommendationsLoadedEvent` | the event, its getters and `setResult()` |
+| `Assignment\AssignmentResolver` | the public method `resolve(string $productId, SalesChannelContext)` and the service id. The constructor is internal. |
+| `Assignment\EffectiveAssignment` | the return value of `resolve()`: the constants `SOURCE_OWN`, `SOURCE_PARENT`, `SOURCE_CATEGORY`, `SOURCE_NONE`, the properties `source`, `setupIds`, `categoryId`, `categoryName`, `isNone()`, and the JSON shape `{source, setupIds, category: {id, name} or null}` |
+| Entity definitions, entities, collections | `Entity\Setup\SetupDefinition`, `SetupEntity`, `SetupCollection`; `Entity\SetupTranslation\SetupTranslationDefinition`, `SetupTranslationEntity`, `SetupTranslationCollection`; `Entity\ProductAssignment\ProductAssignmentDefinition`, `ProductAssignmentEntity`, `ProductAssignmentCollection`; `Entity\CategoryAssignment\CategoryAssignmentDefinition`, `CategoryAssignmentEntity`, `CategoryAssignmentCollection`; `Entity\PlacementSetting\PlacementSettingDefinition`, `PlacementSettingEntity`, `PlacementSettingCollection` |
+| Entity extensions | `Extension\ProductExtension`, `Extension\CategoryExtension`: the association name `mnRecommendationAssignments` |
+
+### Service tags
+
+- `mn.recommendations.type` (`Tags::TYPE`): a `RecommendationTypeInterface` implementation.
+- `mn.recommendations.placement` (`Tags::PLACEMENT`): a `RecommendationPlacementInterface` implementation.
+
+### Data
+
+- **Entities** and their fields (Admin API, DAL):
+  - `mn_recommendation_setup`: `id`, `name`, `type`, `config`, `maxProducts`, `excludeOutOfStock`, `excludeInCart`, `active`, `heading` (translated), associations `translations`, `productAssignments`, `categoryAssignments`, `placementSettings`;
+  - `mn_recommendation_setup_translation`: `heading`;
+  - `mn_recommendation_product_assignment`: `id`, `productId`, `productVersionId`, `setupId`, `position`, associations `product`, `setup`;
+  - `mn_recommendation_category_assignment`: `id`, `categoryId`, `categoryVersionId`, `setupId`, `position`, associations `category`, `setup`;
+  - `mn_recommendation_placement_setting`: `id`, `placement`, `salesChannelId`, `setupId`, `active`, associations `salesChannel`, `setup`;
+  - the reverse associations `product.mnRecommendationAssignments` and `category.mnRecommendationAssignments` (in plain Admin API JSON under `extensions.mnRecommendationAssignments`).
+- **What deleting does** (database foreign keys and DAL flags):
+  - a setup: its product and category assignments are deleted, placement settings keep their row with `setupId` set to null (the placement shows nothing);
+  - a product or category: its assignments are deleted;
+  - a sales channel: its placement settings and its "customers also bought" pairs are deleted;
+  - a language: its setup headings are deleted;
+  - a customer: their recently-viewed list is deleted.
+- **Type names** `recentlyViewed`, `alsoBought`, `ruleBased`, and their config:
+  - `ruleBased` config version 1 ([schema](extending.md#rulebased-config-version-1));
+  - `recentlyViewed` and `alsoBought`: no settings; the config is empty, `null` or `{"v": 1}`.
+  A config version, once released, is never reinterpreted.
+- **Placement names** `cart`, `offcanvasCart`, `checkout`, `autoRecentlyViewed`.
+- **Shopping Experiences:** the element type `mn-recommendations` and its slot config keys `setupId`, `source` (`fixed` or `assigned`), `boxLayout` (`standard`, `image`, `minimal`), `displayMode` (`standard`, `cover`, `contain`), `elMinWidth`; the block `mn-recommendations` (category Commerce) with its slot `recommendations`.
+- **Cache tags** set on HTTP-cached pages and invalidated by the plugin: `mn-recommendation-setup-<setup id>`, `mn-recommendation-placement-<placement name>`, `mn-recommendation-assignments`, `mn-recommendation-co-purchase`. Other extensions may invalidate them.
+- **Console command** `mn:recommendations:index-co-purchase` (option `--sales-channel-id`/`-s`, repeatable).
+- **Validation:** Admin API and Sync API writes of a setup with an unregistered type or an invalid config are rejected with one violation per error. An unregistered type is reported on `/type` with the code `mn-recommendations.setup.errors.unknownType`; a config that isn't a JSON object on `/config/0` with `mn-recommendations.setup.errors.invalidConfig`; each error key returned by the type's `validateConfig()` on `/config/<n>` (`n` is the key's index in the returned list), with the error key as the code. Writes from other sources (system context: migrations, seeds, other extensions' code) are not validated.
+
+### Administration
+
+- **Naming conventions** (no PHP method needed):
+  - a type's label: the snippet `mn-recommendations.types.<type name>.label`;
+  - a type's config form: the component `mn-recommendations-type-config-<type name>` with the props `config` (object or null), `setup` (the setup entity), `disabled` (boolean), `errors` (translated messages) and the event `update:config` (the new config object);
+  - a placement's label: the snippet returned by `getLabelSnippet()`, by convention `mn-recommendations.placements.<placement name>.label`;
+  - the text of a config error: the snippet `global.error-codes.<error key>`.
+- **Privileges:** the module's roles `mn_recommendation_setup.viewer`, `.editor`, `.creator`, `.deleter`, and the entity privileges they grant.
+- **Snippet keys** under `mn-recommendations`, `mn-recommendations-cms` and `mn-recommendations-assignment`, and the error texts under `global.error-codes.mn-recommendations` (administration).
+
+### Storefront
+
+- **Templates:**
+  - `@MnRecommendations/storefront/component/mn-recommendations/recommendations.html.twig`, its variables `result` (a `RecommendationResult`), `boxLayout`, `displayMode`, `elMinWidth`, and its blocks `component_mn_recommendations`, `component_mn_recommendations_heading`, `component_mn_recommendations_slider`, `component_mn_recommendations_items`, `component_mn_recommendations_item`, `component_mn_recommendations_controls`;
+  - `@MnRecommendations/storefront/component/mn-recommendations/placeholder.html.twig`, its variables `placement`, `setupId`, `productId`, `parentProductId`, `requiresCookie`, `boxLayout`, `displayMode`, `elMinWidth`, and its block `component_mn_recommendations_placeholder`;
+  - the placement blocks `page_checkout_cart_mn_recommendations` (`page/checkout/cart/index.html.twig`), `component_offcanvas_cart_mn_recommendations` (`component/checkout/offcanvas-cart.html.twig`), `page_checkout_confirm_mn_recommendations` (`page/checkout/confirm/index.html.twig`);
+  - the automatic recently-viewed block `mn_recommendations_auto_recently_viewed` and the recording block `mn_recommendations_recently_viewed_script` (`base.html.twig`);
+  - the element blocks `element_mn_recommendations` and `element_mn_recommendations_item` (`element/cms-element-mn-recommendations.html.twig`).
+- **Page data:** the page extension `mnRecommendations` on the cart, off-canvas cart and confirm pages, with `result` (a `RecommendationResult`): `page.extensions.mnRecommendations.result`. It is only present when there is something to show.
+- **JS plugins** `MnRecommendationWidget` and `MnRecentlyViewed`.
+- **Data attributes** `data-mn-recommendation-setup`, `data-mn-recommendation-placement`, `data-mn-recommendation-type`, `data-mn-recommendation-product` (on each product), `data-mn-recommendation-widget` and `data-mn-requires-cookie` (placeholders).
+- **Consent cookie** `mn-recently-viewed` (value `1`) in the cookie group *Comfort features*.
+- **Snippet keys** under `mnRecommendations` (storefront).
+- **CSS classes** `mn-recommendations`, `mn-recommendations-placement`, `mn-recommendations-placeholder` and `mn-recommendations-auto-recently-viewed` as hooks for styling. The markup inside them is not public.
+
+## What is not
+
+- Classes marked `@internal`: controllers, subscribers, registries (`TypeRegistry`, `PlacementRegistry`), `SetupLoader`, `PlacementSettings`, `ProductFilter`, the cache invalidator, the config validator, the CMS element resolver and its data classes, the co-purchase indexer, scheduled tasks, the recently-viewed stores and cookies, and `Placement\Cart\PlacementRecommendations` (use the page extension name and `result` instead).
+- Built-in implementations: `RecentlyViewedType`, `AlsoBoughtType`, `RuleBasedType` with its rules, `CartPlacement`, `OffcanvasCartPlacement`, `CheckoutPlacement`, `AutoRecentlyViewedPlacement`. Their **names** are public (see above); use them through the type and placement names, `RecommendationService` and the service tags. Their exact results can improve in minor versions.
+- Routes and HTTP endpoints: the storefront routes `frontend.mn-recommendations.widget` and `frontend.mn-recommendations.recently-viewed.*`, and the Admin API endpoints under `/api/_action/mn-recommendations/`. Use the placeholder template instead of calling the widget route.
+- The DBAL tables `mn_recommendation_recently_viewed` and `mn_recommendation_co_purchase`, the guest history cookie `mn-recently-viewed-list` and its format.
+- The request attribute `mn_recommendations.recently_viewed_element` and the template variable `mnAutoRecentlyViewed`.
+- The Shopping Experiences block template `block/cms-block-mn-recommendations.html.twig` and its blocks `block_mn_recommendations`, `block_mn_recommendations_inner`; override the element blocks instead.
+- Markup and CSS inside the blocks. Override blocks; don't depend on the HTML they render today.
+- Administration components other than the naming conventions above (the setups module, the placements tab, the assignment cards, the element's config).
+
+## Versions
+
+- **Patch (1.0.x):** bug fixes only.
+- **Minor (1.x):** new features, new types, placements and extension points, new config versions. Nothing public is removed or changed incompatibly, and setups merchandisers created keep showing what they showed (a type never reinterprets a stored config).
+- **Major (2.0):** may remove or change public API. Anything removed is first marked `@deprecated` for at least one minor version, with the replacement named in the docblock and the changelog.
+
+New methods are not added to the public interfaces in minor versions; a new capability gets a new, optional interface instead.
+
+Each minor version supports the Shopware versions named in `composer.json` (currently `~6.7.14`: Shopware 6.7.14 and newer 6.7 releases). Raising the minimum Shopware version is announced in the changelog.
+
+## How compatibility is checked
+
+Every push and pull request runs `.github/workflows/tests.yml`:
+
+- **PHPStan (level 8) and the unit tests** against the lowest and the highest installable Shopware 6.7, on PHP 8.2 to 8.4. PHPStan also analyses the example plugin.
+- **The example plugin's test** (`tests/Unit/Example/ExamplePluginTest.php`) checks that every class of this plugin the example uses is marked public and listed in this file.
+- **JS unit tests** of the storefront plugins.
+- **Integration tests in an installed shop** for Shopware 6.7.14.0 (the minimum), 6.7.16.0 (the latest release) and `trunk` (the next minor; allowed to fail, as an early warning), with the example plugin installed next to this one.
+- **The administration internals the plugin overrides** (`tests/ci/admin-overrides.json`) are checked against each of these versions.
+
+Known dependencies on Shopware internals:
+
+| Where | Depends on | If it changes |
+|---|---|---|
+| Automatic recently-viewed block | `base.html.twig` block `base_esi_footer`; a theme that replaces the block without `{{ parent() }}` hides it | the block is missing above the footer |
+| Recording recently viewed | `base.html.twig` block `base_body_script` | product views aren't recorded |
+| Automatic block, page decision | `Shopware\Storefront\Event\StorefrontRenderEvent`; the route names `frontend.checkout.confirm.page`, `frontend.checkout.finish.page` and the prefix `frontend.account.` (pages without the block); the path prefixes `/widgets/` and `/_esi/` (partial responses) | the block could show on the confirm, finish or account pages, or inside partial responses; covered by integration tests |
+| Cart placements | the blocks `page_checkout_cart` (`page/checkout/cart/index.html.twig`), `component_offcanvas_cart_actions` (`component/checkout/offcanvas-cart.html.twig`), `page_checkout_confirm` (`page/checkout/confirm/index.html.twig`); the events `CheckoutCartPageLoadedEvent`, `OffcanvasCartPageLoadedEvent`, `CheckoutConfirmPageLoadedEvent` | the placement is missing on that page; covered by integration tests |
+| Product presentation | `component/product/card/box.html.twig`, the product slider markup and its JS plugin (`data-product-slider`) | recommendations look different from the shop's product sliders |
+| Consent | `Shopware\Core\Content\Cookie\Event\CookieGroupCollectEvent` and the group `cookie.groupComfortFeatures` | the consent option is missing, so recently viewed records nothing |
+| Rule-based "same category" | `CategoryBreadcrumbBuilder::getProductSeoCategory()` (main category, else SEO category) and `product.categoriesRo` | another category is used as "the" category |
+| Hard filters | `ProductAvailableFilter`, `ProductCloseoutFilterFactory`, the setting `core.listing.hideCloseoutProductsWhenOutOfStock` | covered by unit and integration tests |
+| Customers also bought | the tables `order`, `order_line_item`, `product`, the order state `cancelled`; MySQL/MariaDB `binlog_format` `ROW` or `MIXED` (the indexer reads under `READ COMMITTED`) | the daily rebuild fails; covered by integration tests |
+| Administration | `sw-product-detail` (`productCriteria`), `sw-product-detail-cross-selling` (`product`, `isChild`, `isLoading`, block `sw_product_detail_cross_selling_items_wrapper`), `sw-category-detail` (`categoryCriteria`), `sw-category-detail-products` (`category`, block `sw_category_detail_product_assignment`) | an assignment card is missing; caught by the override check |
+| Empty blocks collapse | Shopware's block wrapper class `cms-block-<type>` and its margins; browser support for `:has()` | an empty Shopping Experiences block or automatic footer block leaves blank space |
+| Administration errors | violation codes are shown from `global.error-codes.<code>`; violations on the root of a JSON field crash the 6.7 administration's error handling, so config errors use sub-paths (`/config/<n>`) | config errors aren't shown next to the form |

@@ -1,0 +1,20 @@
+# shopware-cli configuration of the extension (schema: build.zip.*)
+# Used by `shopware-cli extension package` in the release job of .github/workflows/tests.yml.
+build:
+    zip:
+        assets:
+            # builds the administration and storefront assets into the zip; they are never committed
+            enabled: true
+        pack:
+            excludes:
+                # development and planning files: not needed in a shop
+                paths:
+                    - .github
+                    - specs
+                    - knowledge
+                    - docs/system
+                    - tests
+                    - examples
+                    - CLAUDE.md
+                    - phpstan.neon.dist
+                    - phpunit.xml.dist

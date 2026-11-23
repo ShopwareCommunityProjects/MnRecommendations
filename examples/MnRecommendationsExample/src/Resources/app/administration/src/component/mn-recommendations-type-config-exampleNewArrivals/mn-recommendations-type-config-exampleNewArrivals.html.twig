@@ -1,0 +1,17 @@
+{% block mn_recommendations_type_config_example_new_arrivals %}
+<div class="mn-recommendations-type-config-example-new-arrivals">
+    {% block mn_recommendations_type_config_example_new_arrivals_days %}
+    <mt-number-field
+        name="mn-recommendations-example-days"
+        number-type="int"
+        :model-value="days"
+        :min="1"
+        :max="maxDays"
+        :label="$t('mn-recommendations.types.exampleNewArrivals.config.labelDays')"
+        :help-text="$t('mn-recommendations.types.exampleNewArrivals.config.helpTextDays')"
+        :disabled="disabled || undefined"
+        @update:model-value="onChangeDays"
+    />
+    {% endblock %}
+</div>
+{% endblock %}

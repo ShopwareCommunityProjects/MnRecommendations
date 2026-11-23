@@ -27,7 +27,7 @@ The PHPUnit and PHPStan commands and the `tests/bootstrap.php` resolution work l
 | T10 | Admin: setups module and placements tab | T1, T2 | R12, R19, R22, R26, R29 (admin) | done |
 | T11 | Admin: product and category assignment cards | T1, T3 | R13, R15, R26 | done |
 | T12 | Admin: Shopping Experiences element and block | T1 | R16, R26 | done |
-| T13 | Example plugin, public contract docs, README | T2, T7, T8, T9, T10 | R16 (docs: no per-product opt-out), R22, R23, R25 | todo |
+| T13 | Example plugin, public contract docs, README | T2, T7, T8, T9, T10 | R16 (docs: no per-product opt-out), R22, R23, R25 | done |
 | T14 | Cross-cutting acceptance, multi-channel and iteration-2 regression tests | T4, T5, T6, T7, T9 | R6, R11, R21, R24, R27, R29 | todo |
 | T15 | Performance harness and measurement | T5, T6, T7, T8, T9 | R28, R29 | todo |
 
@@ -352,7 +352,7 @@ No two tasks in the same wave own the same file.
   - `README.md` (features, requirements, installation from the release zip, configuration, extending, development; no mention of the live shop). The configuration section explains: where recommendations appear (CMS element, cart, checkout, automatic recently-viewed block, R16, R29); that assigned setups show only through the element in `assigned` mode; and that a product shows no recommendations when it gets a layout without the element (resolved Q9, no per-product opt-out). It also documents the optional MnSalesChannelScope rule for placement settings (resolved Q7)., `CHANGELOG.md` (takes over the T1 stub)
   - `phpstan.neon.dist` and `tests/bootstrap.php` (add the example path and namespace; taken over from T1)
   - `.github/workflows/tests.yml` (install the example plugin in the integration job; taken over from T1)
-- **Added during build (orchestrator, from review follow-ups in learnings-log.md):** `CLAUDE.md` (no owner so far), `.shopware-extension.yml` (release zip excludes: specs/, knowledge/, docs/system, tests/, examples/ as appropriate), a storefront SCSS file (e.g. `src/Resources/app/storefront/src/scss/base.scss`) taking over the inline `:has` styles from `src/Resources/views/storefront/block/cms-block-mn-recommendations.html.twig` (T8) and `src/Resources/views/storefront/base.html.twig` (T7) — both templates granted for that change only.
+- **Added during build (orchestrator, from review follow-ups in learnings-log.md):** `CLAUDE.md` (no owner so far), `.shopware-extension.yml` (release zip excludes: specs/, knowledge/, docs/system, tests/, examples/ as appropriate), a storefront SCSS file (e.g. `src/Resources/app/storefront/src/scss/base.scss`) taking over the inline `:has` styles from `src/Resources/views/storefront/block/cms-block-mn-recommendations.html.twig` (T8) and `src/Resources/views/storefront/base.html.twig` (T7) — both templates granted for that change only. Review round 1 also grants `src/Core/RecommendationPlacementInterface.php` (docblock of `supportsSalesChannelSwitch()` only).
 - **Depends on:** T2, T7, T8, T9, T10
 - **Requirements:** R16 (documentation of where recommendations appear, no per-product opt-out), R22, R23, R25
 - **Done when:**

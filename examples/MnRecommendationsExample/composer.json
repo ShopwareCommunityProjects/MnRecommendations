@@ -1,0 +1,24 @@
+{
+    "name": "mn/recommendations-example",
+    "description": "Example project plugin for Recommendations: a recommendation type (new arrivals in the same category) and a placement (checkout finish page), built on the public contract only",
+    "type": "shopware-platform-plugin",
+    "version": "0.1.0",
+    "license": "MIT",
+    "require": {
+        "shopware/core": "~6.7.14",
+        "shopware/storefront": "~6.7.14",
+        "mn/recommendations": "^0.1 || ^1.0"
+    },
+    "extra": {
+        "shopware-plugin-class": "Mn\\RecommendationsExample\\MnRecommendationsExample",
+        "label": {
+            "de-DE": "Produktempfehlungen – Beispiel",
+            "en-GB": "Recommendations – Example"
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Mn\\RecommendationsExample\\": "src/"
+        }
+    }
+}

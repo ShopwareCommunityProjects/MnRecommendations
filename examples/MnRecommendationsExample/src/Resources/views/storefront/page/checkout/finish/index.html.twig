@@ -1,0 +1,26 @@
+{% sw_extends '@Storefront/storefront/page/checkout/finish/index.html.twig' %}
+
+{#
+    Placement exampleCheckoutFinish: below the ordered products. Adds to the block with
+    {{ parent() }}, never replaces it, so other plugins extending it keep working.
+    The main plugin's component renders the heading and the product slider, and nothing
+    for an empty result.
+#}
+{% block page_checkout_finish %}
+    {{ parent() }}
+
+    {% block page_checkout_finish_mn_recommendations_example %}
+        {% set mnExampleRecommendations = page.extensions.mnRecommendationsExample|default(null) %}
+        {% if mnExampleRecommendations and not mnExampleRecommendations.result.isEmpty() %}
+            <div class="mn-recommendations-example-finish mt-5">
+                {% if not mnExampleRecommendations.result.heading %}
+                    <h2 class="h4">{{ 'mnRecommendationsExample.finish.heading'|trans|sw_sanitize }}</h2>
+                {% endif %}
+                {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/recommendations.html.twig' with {
+                    result: mnExampleRecommendations.result,
+                    elMinWidth: '250px'
+                } %}
+            </div>
+        {% endif %}
+    {% endblock %}
+{% endblock %}

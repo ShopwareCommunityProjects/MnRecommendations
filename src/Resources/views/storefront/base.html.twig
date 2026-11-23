@@ -16,8 +16,7 @@
         {% if mnAutoRecentlyViewed|default(null) %}
             {% set mnAutoProduct = page.product|default(null) %}
             <div class="container mn-recommendations-auto-recently-viewed" data-mn-recommendations-auto="autoRecentlyViewed">
-                {# hidden while it holds neither recommendations nor a pending placeholder: no empty space (R20) #}
-                <style>.mn-recommendations-auto-recently-viewed:not(:has(.mn-recommendations, [data-mn-recommendation-widget])){display:none}.mn-recommendations-auto-recently-viewed:has(.mn-recommendations){margin-bottom:2rem}</style>
+                {# hidden by the plugin's styles (scss/base.scss) while it holds neither recommendations nor a pending placeholder: no empty space (R20) #}
                 {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/placeholder.html.twig' with {
                     placement: 'autoRecentlyViewed',
                     setupId: mnAutoRecentlyViewed,

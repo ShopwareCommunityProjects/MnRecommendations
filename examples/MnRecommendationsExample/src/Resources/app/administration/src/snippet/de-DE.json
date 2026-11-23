@@ -1,0 +1,33 @@
+{
+    "mn-recommendations": {
+        "types": {
+            "exampleNewArrivals": {
+                "label": "Neuheiten aus derselben Kategorie (Beispiel)",
+                "config": {
+                    "labelDays": "Neu für (Tage)",
+                    "helpTextDays": "Produkte, die innerhalb so vieler Tage in den Shop aufgenommen wurden, gelten als neu."
+                }
+            }
+        },
+        "placements": {
+            "exampleCheckoutFinish": {
+                "label": "Bestellabschlussseite (Beispiel)"
+            }
+        }
+    },
+    "global": {
+        "error-codes": {
+            "mn-recommendations": {
+                "types": {
+                    "exampleNewArrivals": {
+                        "errors": {
+                            "unsupportedVersion": "Diese Konfigurationsversion des Typs „Neuheiten“ wird nicht unterstützt.",
+                            "invalidDays": "Gib eine Anzahl von Tagen zwischen 1 und 365 ein.",
+                            "unknownKey": "Die Konfiguration des Typs „Neuheiten“ enthält eine unbekannte Einstellung."
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

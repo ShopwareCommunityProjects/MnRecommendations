@@ -1,0 +1,47 @@
+{% sw_extends '@Storefront/storefront/base.html.twig' %}
+
+{#
+    Recently viewed (R1, R2, R29):
+    - base_esi_footer: the automatic recently-viewed block directly above the footer, when
+      AutoRecentlyViewedSubscriber set mnAutoRecentlyViewed (the placement's setup id). It is a
+      placeholder filled by the widget route, the same for every shopper (HTTP cache); without
+      the consent cookie it sends no request, and without products it removes itself (R20).
+    - base_body_script: the storefront plugin MnRecentlyViewed, which records product views
+      after consent and clears the list when consent is revoked.
+    Every block keeps {{ parent() }}. A theme replacing base_esi_footer hides the automatic block.
+#}
+
+{% block base_esi_footer %}
+    {% block mn_recommendations_auto_recently_viewed %}
+        {% if mnAutoRecentlyViewed|default(null) %}
+            {% set mnAutoProduct = page.product|default(null) %}
+            <div class="container mn-recommendations-auto-recently-viewed" data-mn-recommendations-auto="autoRecentlyViewed">
+                {# hidden while it holds neither recommendations nor a pending placeholder: no empty space (R20) #}
+                <style>.mn-recommendations-auto-recently-viewed:not(:has(.mn-recommendations, [data-mn-recommendation-widget])){display:none}.mn-recommendations-auto-recently-viewed:has(.mn-recommendations){margin-bottom:2rem}</style>
+                {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/placeholder.html.twig' with {
+                    placement: 'autoRecentlyViewed',
+                    setupId: mnAutoRecentlyViewed,
+                    productId: mnAutoProduct ? mnAutoProduct.id : null,
+                    parentProductId: mnAutoProduct ? mnAutoProduct.parentId : null,
+                    requiresCookie: 'mn-recently-viewed'
+                } only %}
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    {{ parent() }}
+{% endblock %}
+
+{% block base_body_script %}
+    {{ parent() }}
+
+    {% block mn_recommendations_recently_viewed_script %}
+        {% set mnViewedProduct = page.product|default(null) %}
+        {% set mnRecentlyViewedOptions = {
+            productId: mnViewedProduct ? mnViewedProduct.id : null,
+            recordUrl: path('frontend.mn-recommendations.recently-viewed.record'),
+            clearUrl: path('frontend.mn-recommendations.recently-viewed.clear')
+        } %}
+        <div hidden data-mn-recently-viewed="true" data-mn-recently-viewed-options="{{ mnRecentlyViewedOptions|json_encode }}"></div>
+    {% endblock %}
+{% endblock %}

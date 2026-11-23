@@ -1,0 +1,158 @@
+{% block sw_cms_element_mn_recommendations_config %}
+<div class="sw-cms-el-config-mn-recommendations">
+    {% block sw_cms_element_mn_recommendations_config_tabs %}
+    <mt-tabs
+        position-identifier="sw-cms-element-config-mn-recommendations"
+        class="sw-cms-el-config-mn-recommendations__tabs"
+        :default-item="activeTab"
+        :items="tabs"
+        :small="true"
+        @new-item-active="activeTab = $event"
+    />
+    {% endblock %}
+
+    {% block sw_cms_element_mn_recommendations_config_content %}
+    <div
+        v-if="activeTab === 'content'"
+        class="sw-cms-el-config-mn-recommendations__tab-content"
+    >
+        {% block sw_cms_element_mn_recommendations_config_content_source %}
+        <sw-cms-inherit-wrapper
+            field="source"
+            :element="element"
+            :label="$t('mn-recommendations-cms.config.labelSource')"
+        >
+            <template #default="{ isInherited }">
+                <mt-select
+                    v-model="element.config.source.value"
+                    class="sw-cms-el-config-mn-recommendations__source"
+                    :options="sourceOptions"
+                    :help-text="$t('mn-recommendations-cms.config.helpTextSource')"
+                    :disabled="isInherited"
+                />
+            </template>
+        </sw-cms-inherit-wrapper>
+        {% endblock %}
+
+        {% block sw_cms_element_mn_recommendations_config_content_setup %}
+        <sw-cms-inherit-wrapper
+            v-if="isFixedSource"
+            field="setupId"
+            :element="element"
+            :label="$t('mn-recommendations-cms.config.labelSetup')"
+        >
+            <template #default="{ isInherited }">
+                <sw-entity-single-select
+                    :value="element.config.setupId.value"
+                    class="sw-cms-el-config-mn-recommendations__setup"
+                    entity="mn_recommendation_setup"
+                    label-property="name"
+                    :criteria="setupCriteria"
+                    :placeholder="$t('mn-recommendations-cms.config.placeholderSetup')"
+                    :disabled="isInherited"
+                    show-clearable-button
+                    @update:value="onSetupChange"
+                >
+                    <template #result-item="{ item, index }">
+                        <sw-select-result
+                            v-bind="{ item, index }"
+                            :selected="item.id === element.config.setupId.value"
+                        >
+                            <span class="sw-cms-el-config-mn-recommendations__setup-name">
+                                {{ item.name }}
+                            </span>
+                            <span class="sw-cms-el-config-mn-recommendations__setup-type">
+                                {{ typeLabel(item.type) }}
+                            </span>
+                        </sw-select-result>
+                    </template>
+                </sw-entity-single-select>
+            </template>
+        </sw-cms-inherit-wrapper>
+        {% endblock %}
+
+        {% block sw_cms_element_mn_recommendations_config_content_info %}
+        <mt-banner
+            v-if="!isFixedSource"
+            class="sw-cms-el-config-mn-recommendations__assigned-info"
+            variant="info"
+        >
+            {{ $t('mn-recommendations-cms.config.infoAssigned') }}
+        </mt-banner>
+        {% endblock %}
+
+        {% block sw_cms_element_mn_recommendations_config_content_warning %}
+        <mt-banner
+            v-if="showSourceProductWarning"
+            class="sw-cms-el-config-mn-recommendations__source-warning"
+            variant="attention"
+        >
+            {{ sourceProductWarning }}
+        </mt-banner>
+        {% endblock %}
+    </div>
+    {% endblock %}
+
+    {% block sw_cms_element_mn_recommendations_config_settings %}
+    <div
+        v-if="activeTab === 'settings'"
+        class="sw-cms-el-config-mn-recommendations__tab-settings"
+    >
+        {% block sw_cms_element_mn_recommendations_config_settings_display_mode %}
+        <sw-cms-inherit-wrapper
+            field="displayMode"
+            :element="element"
+            :label="$t('sw-cms.elements.general.config.label.displayMode')"
+        >
+            <template #default="{ isInherited }">
+                <mt-select
+                    v-model="element.config.displayMode.value"
+                    class="sw-cms-el-config-mn-recommendations__display-mode"
+                    :help-text="$t('sw-cms.elements.productSlider.config.helpText.displayMode')"
+                    :options="displayModeOptions"
+                    :disabled="isInherited"
+                />
+            </template>
+        </sw-cms-inherit-wrapper>
+        {% endblock %}
+
+        <div class="sw-cms-el-config-mn-recommendations__has-two-elements">
+            {% block sw_cms_element_mn_recommendations_config_settings_box_layout %}
+            <sw-cms-inherit-wrapper
+                field="boxLayout"
+                :element="element"
+                :label="$t('sw-cms.elements.productBox.config.label.layoutType')"
+            >
+                <template #default="{ isInherited }">
+                    <mt-select
+                        v-model="element.config.boxLayout.value"
+                        class="sw-cms-el-config-mn-recommendations__box-layout"
+                        :options="boxLayoutOptions"
+                        :disabled="isInherited"
+                    />
+                </template>
+            </sw-cms-inherit-wrapper>
+            {% endblock %}
+
+            {% block sw_cms_element_mn_recommendations_config_settings_min_width %}
+            <sw-cms-inherit-wrapper
+                field="elMinWidth"
+                :element="element"
+                :label="$t('sw-cms.elements.productSlider.config.label.minWidth')"
+            >
+                <template #default="{ isInherited }">
+                    <mt-text-field
+                        v-model="element.config.elMinWidth.value"
+                        class="sw-cms-el-config-mn-recommendations__min-width"
+                        :placeholder="$t('sw-cms.elements.productSlider.config.placeholder.minWidth')"
+                        :help-text="$t('sw-cms.elements.productSlider.config.helpText.minWidth')"
+                        :disabled="isInherited"
+                    />
+                </template>
+            </sw-cms-inherit-wrapper>
+            {% endblock %}
+        </div>
+    </div>
+    {% endblock %}
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+.sw-cms-el-preview-mn-recommendations {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 6px;
+    height: 100%;
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    &__line {
+        display: block;
+        width: 50%;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--color-border-primary-default);
+    }
+
+    &__slider {
+        align-items: center;
+        display: grid;
+        grid-template-columns: 10px 1fr 10px;
+        grid-gap: 5px;
+    }
+
+    img {
+        margin: 0;
+        display: block;
+        max-width: 100%;
+    }
+}

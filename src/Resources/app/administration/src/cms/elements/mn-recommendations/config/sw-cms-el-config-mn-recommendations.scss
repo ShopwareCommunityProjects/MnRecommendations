@@ -1,0 +1,21 @@
+.sw-cms-el-config-mn-recommendations {
+    &__tabs {
+        margin-bottom: 24px;
+    }
+
+    &__has-two-elements {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    &__source-warning,
+    &__assigned-info {
+        margin-bottom: 22px;
+    }
+
+    &__setup-type {
+        margin-left: 10px;
+        color: var(--color-text-secondary-default);
+    }
+}

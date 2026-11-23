@@ -1,0 +1,23 @@
+{
+    "mn-recommendations-cms": {
+        "block": {
+            "label": "Empfehlungen"
+        },
+        "element": {
+            "label": "Empfehlungen",
+            "titleNoSetup": "Empfehlungen: kein Setup gewählt",
+            "titleAssigned": "Dem aktuellen Produkt zugewiesene Empfehlungen"
+        },
+        "config": {
+            "labelSource": "Anzeigen",
+            "helpTextSource": "Ein festes Setup oder die Setups, die dem aktuellen Produkt zugewiesen sind (direkt oder über seine Kategorie).",
+            "sourceFixed": "Ein festes Setup",
+            "sourceAssigned": "Dem aktuellen Produkt zugewiesene Setups",
+            "labelSetup": "Setup",
+            "placeholderSetup": "Setup auswählen ...",
+            "infoAssigned": "Zeigt die Setups, die für das Produkt auf der Seite gelten: seine eigenen Zuweisungen oder die seiner Kategorie. Ein Produkt ohne Zuweisungen zeigt nichts.",
+            "warningTypeNeedsProduct": "Der Typ \"{type}\" braucht ein aktuelles Produkt. Auf Listing- und Landingpages zeigt dieses Element nichts; verwende es in einem Produktseiten-Layout.",
+            "warningAssignedWithoutProduct": "Zugewiesene Setups kommen vom aktuellen Produkt. Auf Listing- und Landingpages zeigt dieses Element nichts; verwende es in einem Produktseiten-Layout."
+        }
+    }
+}

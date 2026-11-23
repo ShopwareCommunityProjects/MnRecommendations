@@ -1,0 +1,41 @@
+{% block sw_cms_element_mn_recommendations %}
+<div class="sw-cms-el-mn-recommendations">
+    {% block sw_cms_element_mn_recommendations_title %}
+    <div class="sw-cms-el-mn-recommendations__title">
+        <mt-icon
+            name="regular-star"
+            size="16"
+        />
+        <span>{{ title }}</span>
+    </div>
+    {% endblock %}
+
+    {% block sw_cms_element_mn_recommendations_content %}
+    <div class="sw-cms-el-mn-recommendations__content">
+        <mt-icon
+            class="sw-cms-el-mn-recommendations__navigation"
+            name="regular-chevron-left"
+            size="24"
+        />
+
+        <div
+            ref="productHolder"
+            class="sw-cms-el-mn-recommendations__product-holder"
+            :style="productHolderStyle"
+        >
+            <sw-cms-el-product-box
+                v-for="index in boxLimit"
+                :key="index"
+                :element="demoProductElement"
+            />
+        </div>
+
+        <mt-icon
+            class="sw-cms-el-mn-recommendations__navigation"
+            name="regular-chevron-right"
+            size="24"
+        />
+    </div>
+    {% endblock %}
+</div>
+{% endblock %}

@@ -13,6 +13,7 @@ Written during the flow. Read by /retro and /evolve.
 |---|---|---|---|---|
 | T2 | 1 | no | yes (additive, accepted: Candidates cache tags, ?Request param, naming conventions, assignments tag, stricter out-of-stock) | no |
 | T3 | 1 | no | yes (minor, accepted: EffectiveAssignment public API, AdminSalesChannelLookup, storefront-channel fallback) | no |
+| T12 | 1 | no | yes (minor, accepted: type-info fallback, extra assigned-mode warning, own snippet namespace; storefront block template moved to T8) | no |
 | T1 | 2 | no | yes (minor, accepted: extra JS test, extra FK, setup reverse associations, conditional controller import, CI js job, `extension package` instead of `zip`) | no |
 
 ## Outcome

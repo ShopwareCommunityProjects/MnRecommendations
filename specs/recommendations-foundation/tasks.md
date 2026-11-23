@@ -26,7 +26,7 @@ The PHPUnit and PHPStan commands and the `tests/bootstrap.php` resolution work l
 | T9 | Cart, off-canvas and checkout placements | T2, T8 | R10, R17, R18, R19, R20, R23 | todo |
 | T10 | Admin: setups module and placements tab | T1, T2 | R12, R19, R22, R26, R29 (admin) | todo |
 | T11 | Admin: product and category assignment cards | T1, T3 | R13, R15, R26 | todo |
-| T12 | Admin: Shopping Experiences element and block | T1 | R16, R26 | todo |
+| T12 | Admin: Shopping Experiences element and block | T1 | R16, R26 | done |
 | T13 | Example plugin, public contract docs, README | T2, T7, T8, T9, T10 | R16 (docs: no per-product opt-out), R22, R23, R25 | todo |
 | T14 | Cross-cutting acceptance, multi-channel and iteration-2 regression tests | T4, T5, T6, T7, T9 | R6, R11, R21, R24, R27, R29 | todo |
 | T15 | Performance harness and measurement | T5, T6, T7, T8, T9 | R28, R29 | todo |
@@ -132,6 +132,7 @@ No two tasks in the same wave own the same file.
 - **Owns files:**
   - `src/Type/RuleBased/**`: `RuleBasedType`, `RuleSet`, `Rule/SameCategoryRule`, `SameManufacturerRule`, `SharedPropertyRule`, `PriceRangeRule`, `SameTagRule`, `RuleConfig`
   - `src/Resources/config/services/rule-based.php`
+  - `tests/Integration/Foundation/FoundationTest.php` (added during build, payload only: its `ruleBased` setup must use a config that `RuleBasedType::validateConfig()` accepts, since T2b validates Admin API writes)
   - `tests/Unit/Type/RuleBased/**`, `tests/Integration/Type/RuleBased/**`, `tests/ci/seed/rule-based.php`
 - **Depends on:** T2
 - **Requirements:** R9
@@ -243,6 +244,7 @@ No two tasks in the same wave own the same file.
   - `src/Cms/**` (`RecommendationsCmsElementResolver`)
   - `src/Controller/Storefront/WidgetController.php` (`GET /widgets/mn-recommendations`, XHR, `_httpCache=false`, 204 when empty)
   - `src/Resources/config/services/storefront.php`
+  - `src/Resources/views/storefront/block/cms-block-mn-recommendations.html.twig` (added during build: storefront template for T12's block, slot `recommendations`; without it the block renders nothing)
   - `src/Resources/views/storefront/component/mn-recommendations/**` (`recommendations.html.twig`, `placeholder.html.twig`, which T7 includes with `placement`, `setupId` and an optional `requiresCookie`), `src/Resources/views/storefront/element/cms-element-mn-recommendations.html.twig`
   - `src/Resources/app/storefront/src/mn-recommendation-widget/**` (replaces the T1 stub)
   - `src/Resources/snippet/mn-recommendations.en-GB.json`, `src/Resources/snippet/mn-recommendations.de-DE.json`

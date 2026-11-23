@@ -1,0 +1,39 @@
+.sw-cms-preview-mn-recommendations {
+    display: grid;
+    gap: 10px;
+    padding: 15px;
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 25px;
+    }
+
+    &__line {
+        display: block;
+        width: 40%;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--color-border-primary-default);
+    }
+
+    &__slider {
+        align-items: center;
+        display: grid;
+        grid-template-columns: 20px 1fr 20px;
+        grid-gap: 5px;
+    }
+
+    &__product-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-gap: 0 15px;
+    }
+
+    img {
+        margin: 0;
+        display: block;
+        max-width: 100%;
+    }
+}

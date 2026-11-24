@@ -8,8 +8,8 @@ Target version 0.4.0. Test shop: dockware `tier-app` (Shopware 6.7.16), plugin i
 |---|---|---|---|---|
 | T1 | Foundation: tables, privilege migration, conventions, setting and switch, shared fixtures | – | R4, R7, R12, R13, R20, R22, R24 | done |
 | T2 | Counting endpoint, bot filter, daily writer, purge task | T1 | R6, R7, R8, R13, R21, R23 | done |
-| T4 | Origin cookie (JS module) and the *Statistics* consent entry | T1 | R4, R8, R9, R10, R11, R24 | todo |
-| T5 | Order attribution on order placement | T1 | R4, R5, R9, R12, R23 | todo |
+| T4 | Origin cookie (JS module) and the *Statistics* consent entry | T1 | R4, R8, R9, R10, R11, R24 | done |
+| T5 | Order attribution on order placement | T1 | R4, R5, R9, R12, R23 | done |
 | T6 | Statistics reader and Admin API (tables, series, setup summary, order origins, ACL) | T1 | R5, R12, R13, R14, R15, R16, R18, R19, R20 | todo |
 | T3 | Storefront tracker: impressions, clicks, add to cart, beacons, mount block | T1, T2, T4 | R1, R2, R3, R7, R21, R22, R23 | todo |
 | T7 | Admin: statistics tab (filters, tables, CSV, route, privilege mapping) | T6 | R14, R15, R17, R20 | todo |
@@ -144,6 +144,7 @@ T10 is the early performance measurement LRN-0013 asks for: it runs as soon as t
     - (R1) half visible for 1 s gives one impression; 0.5 s gives none; away and back gives none; a hidden document interrupts the timer; a pane not intersecting gives none until shown; a root without products gives none; a root added later (widget, off-canvas) is picked up; the same key twice on one page gives one;
     - (R2) mouse click and middle click on the image, name, stretched and *Details* links count; modal links and buttons don't;
     - (R3) submit of an item form with quantity 3 gives one add to cart and one `OriginStore.record()`;
+    - (R4, R10, added at T4/T5 review, LRN-0012) wiring of T4's `origin-store.js` (`createBrowserOriginStore`): `startPage()` is called once on init (also on a bfcache restore); every counted click (R2) calls `record()` with product, setup, placement and page type; `CookieConfiguration_Update` with `mn-recommendation-statistics` calls `setConsent(true|false)`, and revoke deletes `mn-recommendation-origins`;
     - (R23) `sendBeacon` returning false and `fetch` rejecting never throw or log;
     - the beacon body equals the shape in `tests/fixtures/tracking/beacon.json`;
   - `TrackingMountTest` (R21, in one kernel, LRN-0005): a product page served from the HTTP cache contains the mount with `pageType: product`, a category page has `category`, and with the switch off there is no mount;
@@ -230,7 +231,7 @@ T10 is the early performance measurement LRN-0013 asks for: it runs as soon as t
      - the off-canvas and widget recommendations are counted;
      - (R6) a `HeadlessChrome` user agent gives no stored count, and opening a layout with the element in the Shopping Experiences designer sends no request to the track route;
      - (R8) the cookie list without consent holds only session cookies from the plugin;
-     - (R9/R10) consent, then revoke: the origin cookie is gone;
+     - (R9/R10) consent, then revoke in the cookie banner: the origin cookie is gone; a click writes `mn-recommendation-origins` (session cookie without consent, Max-Age 7 days with consent);
      - (R11) the *Statistics* entry is shown in EN and DE, off;
      - (R21) counts arrive from a normal page load;
      - (R23) with the track route aborted, clicks navigate and the console has no errors;

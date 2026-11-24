@@ -23,7 +23,7 @@ use Shopware\Core\Framework\Uuid\Uuid;
  */
 class BeaconParser
 {
-    private const PLACEMENT_PATTERN = '/^[A-Za-z0-9_.\-]{1,64}$/';
+    private const PLACEMENT_PATTERN = '/^[A-Za-z0-9_.\-]{1,64}$/D';
 
     /**
      * @return list<BeaconEvent>

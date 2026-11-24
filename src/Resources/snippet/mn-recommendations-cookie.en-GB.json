@@ -2,7 +2,9 @@
     "mnRecommendations": {
         "cookie": {
             "recentlyViewed": "Recently viewed products",
-            "recentlyViewedDescription": "Remembers the products you viewed in this shop for 30 days so they can be shown to you again. When you are logged in, the list is saved in your customer account."
+            "recentlyViewedDescription": "Remembers the products you viewed in this shop for 30 days so they can be shown to you again. When you are logged in, the list is saved in your customer account.",
+            "statistics": "Recommendation statistics",
+            "statisticsDescription": "Remembers for 7 days which recommended products you clicked or added to the cart, so the shop can measure which recommendations lead to purchases. It is stored only in your browser and used only when you place an order."
         }
     }
 }

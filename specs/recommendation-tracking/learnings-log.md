@@ -11,3 +11,10 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T1/T2 | reviewer [LEARNING] | PHP relative month arithmetic (`-13 months`) overflows at month ends; retention/period cutoffs need clamped month math in one shared helper. |
 | 2026-11-24 | T1/T2 | implementer [LEARNING] | PHP decodes percent-encoding in cookie values ($_COOKIE / $request->cookies); a percent-encoded cookie format must be read from the raw Cookie header (T5). |
 | 2026-11-24 | T1/T2 | orchestrator | Second review round (6 findings: R13 month overflow, test sizing, body size, deadlock retry). |
+| 2026-11-24 | T5 | implementer [LEARNING] | PCRE `$` matches before a trailing newline; validation of decoded input needs `\z` or the `D` modifier (BeaconParser fixed by the orchestrator). |
+| 2026-11-24 | T5 | implementer [LEARNING] | A variant family's parent is never purchasable; CartService::add drops it silently, so order tests need a variant or a standalone product. |
+| 2026-11-24 | T5 | implementer surprise | `request_stack` (not RequestStack::class) is the public id in the test kernel; CheckoutOrderPlacedEvent fires after the order write, outside its transaction. |
+| 2026-11-24 | T4 | implementer deviation | No visit-start field in the cookie: without consent, >30 min idle drops all, else entries >24 h dropped. |
+| 2026-11-24 | T5 | reviewer [LEARNING] | Server code reading browser state (cookies) on a domain event must check the request comes from the shopper's channel; admin proxy orders and Store API fire the same events with someone else's cookies. |
+| 2026-11-24 | T3/T4 | reviewer [LEARNING] | When one task delivers a pure module, the task wiring it in needs each call site in its Done when (T3 lacked startPage/record/setConsent; added). |
+| 2026-11-24 | T4/T5 | orchestrator | Second review round (admin-order attribution, clock skew, deleted setup ordering, snippet, test sizing). |

@@ -2,7 +2,9 @@
     "mnRecommendations": {
         "cookie": {
             "recentlyViewed": "Zuletzt angesehene Produkte",
-            "recentlyViewedDescription": "Merkt sich 30 Tage lang die Produkte, die Sie in diesem Shop angesehen haben, um sie Ihnen erneut anzuzeigen. Wenn Sie angemeldet sind, wird die Liste in Ihrem Kundenkonto gespeichert."
+            "recentlyViewedDescription": "Merkt sich 30 Tage lang die Produkte, die Sie in diesem Shop angesehen haben, um sie Ihnen erneut anzuzeigen. Wenn Sie angemeldet sind, wird die Liste in Ihrem Kundenkonto gespeichert.",
+            "statistics": "Empfehlungsstatistiken",
+            "statisticsDescription": "Merkt sich 7 Tage lang, welche empfohlenen Produkte Sie angeklickt oder in den Warenkorb gelegt haben, damit der Shop messen kann, welche Empfehlungen zu Käufen führen. Die Angaben werden nur in Ihrem Browser gespeichert und nur verwendet, wenn Sie eine Bestellung aufgeben."
         }
     }
 }

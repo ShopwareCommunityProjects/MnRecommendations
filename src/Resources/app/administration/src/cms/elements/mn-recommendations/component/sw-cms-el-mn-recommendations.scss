@@ -26,4 +26,111 @@
         grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
         gap: 0 32px;
     }
+
+    // Demo boxes with box settings (FEAT-0002): only the selected parts; compact is smaller.
+    &__box {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--color-border-secondary-default);
+        border-radius: 4px;
+        background: var(--color-elevation-surface-raised);
+        padding: 8px;
+        overflow: hidden;
+    }
+
+    &__box-media {
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 8px;
+    }
+
+    &__box-image {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+
+        &.is--cover,
+        &.is--contain {
+            width: 100%;
+            height: 100%;
+        }
+
+        &.is--cover {
+            object-fit: cover;
+        }
+
+        &.is--contain {
+            object-fit: contain;
+        }
+    }
+
+    &__box-info {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &__box-skeleton {
+        background: var(--color-background-tertiary-default);
+        border-radius: 10px;
+    }
+
+    &__box-name {
+        width: 60%;
+        height: 18px;
+    }
+
+    &__box-rating {
+        display: flex;
+        gap: 2px;
+        color: var(--color-icon-attention-default);
+    }
+
+    &__box-variant {
+        width: 80%;
+        height: 10px;
+    }
+
+    &__box-price {
+        width: 30%;
+        height: 18px;
+    }
+
+    &__box-action {
+        line-height: 40px;
+        font-size: var(--font-size-xs);
+        font-weight: bold;
+        text-align: center;
+        color: var(--color-static-white);
+        background: var(--color-interaction-primary-default);
+        border-radius: 4px;
+    }
+
+    &__box.is--compact {
+        padding: 6px;
+
+        .sw-cms-el-mn-recommendations__box-media {
+            height: 110px;
+            margin-bottom: 6px;
+        }
+
+        .sw-cms-el-mn-recommendations__box-info {
+            gap: 6px;
+        }
+
+        .sw-cms-el-mn-recommendations__box-name,
+        .sw-cms-el-mn-recommendations__box-price {
+            height: 12px;
+        }
+
+        .sw-cms-el-mn-recommendations__box-variant {
+            height: 8px;
+        }
+
+        .sw-cms-el-mn-recommendations__box-action {
+            line-height: 28px;
+        }
+    }
 }

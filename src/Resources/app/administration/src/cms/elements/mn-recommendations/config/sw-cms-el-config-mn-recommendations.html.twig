@@ -116,9 +116,31 @@
         </sw-cms-inherit-wrapper>
         {% endblock %}
 
-        <div class="sw-cms-el-config-mn-recommendations__has-two-elements">
+        {% block sw_cms_element_mn_recommendations_config_settings_box_settings %}
+        <sw-cms-inherit-wrapper
+            class="sw-cms-el-config-mn-recommendations__box-settings-wrapper"
+            field="boxSettings"
+            :element="element"
+            :label="$t('mn-recommendations-cms.config.labelBoxSettings')"
+        >
+            <template #default="{ isInherited }">
+                <mn-recommendations-box-settings
+                    class="sw-cms-el-config-mn-recommendations__box-settings"
+                    :model-value="element.config.boxSettings.value"
+                    :disabled="isInherited"
+                    @update:model-value="onBoxSettingsChange"
+                />
+            </template>
+        </sw-cms-inherit-wrapper>
+        {% endblock %}
+
+        <div
+            class="sw-cms-el-config-mn-recommendations__has-two-elements"
+            :class="{ 'is--single': hasBoxSettings }"
+        >
             {% block sw_cms_element_mn_recommendations_config_settings_box_layout %}
             <sw-cms-inherit-wrapper
+                v-if="!hasBoxSettings"
                 field="boxLayout"
                 :element="element"
                 :label="$t('sw-cms.elements.productBox.config.label.layoutType')"
@@ -145,7 +167,7 @@
                         v-model="element.config.elMinWidth.value"
                         class="sw-cms-el-config-mn-recommendations__min-width"
                         :placeholder="$t('sw-cms.elements.productSlider.config.placeholder.minWidth')"
-                        :help-text="$t('sw-cms.elements.productSlider.config.helpText.minWidth')"
+                        :help-text="minWidthHelpText"
                         :disabled="isInherited"
                     />
                 </template>

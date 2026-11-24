@@ -17,7 +17,9 @@
             "placeholderSetup": "Setup auswählen ...",
             "infoAssigned": "Zeigt die Setups, die für das Produkt auf der Seite gelten: seine eigenen Zuweisungen oder die seiner Kategorie. Ein Produkt ohne Zuweisungen zeigt nichts.",
             "warningTypeNeedsProduct": "Der Typ \"{type}\" braucht ein aktuelles Produkt. Auf Listing- und Landingpages zeigt dieses Element nichts; verwende es in einem Produktseiten-Layout.",
-            "warningAssignedWithoutProduct": "Zugewiesene Setups kommen vom aktuellen Produkt. Auf Listing- und Landingpages zeigt dieses Element nichts; verwende es in einem Produktseiten-Layout."
+            "warningAssignedWithoutProduct": "Zugewiesene Setups kommen vom aktuellen Produkt. Auf Listing- und Landingpages zeigt dieses Element nichts; verwende es in einem Produktseiten-Layout.",
+            "labelBoxSettings": "Produktbox",
+            "helpTextMinWidthCompact": "Kompakte Boxen haben eine eigene Breite; die Mindestbreite gilt nur für normale Boxen."
         }
     }
 }

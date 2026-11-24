@@ -1,6 +1,7 @@
 import template from './sw-cms-el-config-mn-recommendations.html.twig';
 import './sw-cms-el-config-mn-recommendations.scss';
 import { loadTypes, requiresSourceProduct } from '../type-info';
+import { normalize as normalizeBoxSettings } from '../../../../box-settings/box-settings';
 
 const { Mixin } = Shopware;
 const { Criteria } = Shopware.Data;
@@ -100,6 +101,26 @@ export default {
             ];
         },
 
+        /**
+         * Box settings the storefront applies (FEAT-0002). While they are set they supersede
+         * boxLayout, so that select is hidden (resolved Open question 7). A stored value the
+         * storefront can't read renders the legacy box, so boxLayout stays visible then.
+         */
+        hasBoxSettings() {
+            return normalizeBoxSettings(this.element.config.boxSettings?.value ?? null) !== null;
+        },
+
+        isCompact() {
+            return normalizeBoxSettings(this.element.config.boxSettings?.value ?? null)?.size === 'compact';
+        },
+
+        // Compact boxes have their own width (architecture.md §3), so the minimum width only applies to normal boxes.
+        minWidthHelpText() {
+            return this.isCompact
+                ? this.$t('mn-recommendations-cms.config.helpTextMinWidthCompact')
+                : this.$t('sw-cms.elements.productSlider.config.helpText.minWidth');
+        },
+
         isFixedSource() {
             return this.element.config.source.value !== 'assigned';
         },
@@ -180,6 +201,11 @@ export default {
 
         onSetupChange(setupId) {
             this.element.config.setupId.value = setupId ?? null;
+        },
+
+        // The editor emits only on changes, so an element saved before FEAT-0002 keeps `null`.
+        onBoxSettingsChange(boxSettings) {
+            this.element.config.boxSettings.value = boxSettings ?? null;
         },
     },
 };

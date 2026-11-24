@@ -1,5 +1,8 @@
 {% block sw_cms_element_mn_recommendations %}
-<div class="sw-cms-el-mn-recommendations">
+<div
+    class="sw-cms-el-mn-recommendations"
+    :class="{ 'is--compact': isCompact }"
+>
     {% block sw_cms_element_mn_recommendations_title %}
     <div class="sw-cms-el-mn-recommendations__title">
         <mt-icon
@@ -23,11 +26,72 @@
             class="sw-cms-el-mn-recommendations__product-holder"
             :style="productHolderStyle"
         >
-            <sw-cms-el-product-box
-                v-for="index in boxLimit"
-                :key="index"
-                :element="demoProductElement"
-            />
+            {% block sw_cms_element_mn_recommendations_boxes %}
+            <template v-if="boxSettings">
+                <div
+                    v-for="index in boxLimit"
+                    :key="index"
+                    class="sw-cms-el-mn-recommendations__box"
+                    :class="{ 'is--compact': isCompact }"
+                >
+                    <div
+                        v-if="hasPart('image')"
+                        class="sw-cms-el-mn-recommendations__box-media"
+                    >
+                        <img
+                            class="sw-cms-el-mn-recommendations__box-image"
+                            :class="displayModeClass"
+                            :src="demoImageUrl"
+                            alt=""
+                        >
+                    </div>
+
+                    <div class="sw-cms-el-mn-recommendations__box-info">
+                        <div
+                            v-if="hasPart('name')"
+                            class="sw-cms-el-mn-recommendations__box-skeleton sw-cms-el-mn-recommendations__box-name"
+                        ></div>
+
+                        <div
+                            v-if="hasPart('rating')"
+                            class="sw-cms-el-mn-recommendations__box-rating"
+                        >
+                            <mt-icon
+                                v-for="star in 5"
+                                :key="star"
+                                name="solid-star"
+                                size="12"
+                            />
+                        </div>
+
+                        <div
+                            v-if="hasPart('variantCharacteristics')"
+                            class="sw-cms-el-mn-recommendations__box-skeleton sw-cms-el-mn-recommendations__box-variant"
+                        ></div>
+
+                        <div
+                            v-if="hasPart('price')"
+                            class="sw-cms-el-mn-recommendations__box-skeleton sw-cms-el-mn-recommendations__box-price"
+                        ></div>
+
+                        <div
+                            v-if="hasPart('addToCart')"
+                            class="sw-cms-el-mn-recommendations__box-action"
+                        >
+                            {{ $t('sw-cms.elements.productBox.component.label.actionBuy') }}
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template v-else>
+                <sw-cms-el-product-box
+                    v-for="index in boxLimit"
+                    :key="index"
+                    :element="demoProductElement"
+                />
+            </template>
+            {% endblock %}
         </div>
 
         <mt-icon

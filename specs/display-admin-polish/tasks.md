@@ -19,7 +19,7 @@ Rules for all tasks:
 | T5 | Storefront: box settings for the Shopping Experiences element and the widget | T4 | R3, R5 | todo |
 | T6 | Perf and R7 smoke right after the storefront work | T4, T5 | R7, R6, R28 (FEAT-0001) | todo |
 | T7 | Admin: shared box-settings editor and snippet parity test | – | R1, R2, R13 | done |
-| T8 | Admin: box settings in the Shopping Experiences element | T7 | R1, R2, R3, R13 | todo |
+| T8 | Admin: box settings in the Shopping Experiences element | T7 | R1, R2, R3, R13 | done |
 | T9 | Admin: box settings per placement and sales channel; placements tab aligned with core | T1, T7 | R1, R2, R4, R9, R11, R12, R13 | todo |
 | T10 | Admin: setup detail page with tabs like the core promotion detail | – | R10, R11, R13 | done |
 | T11 | Admin: setups list aligned with the core list structure | T10 | R11, R12, R13 | todo |

@@ -17,7 +17,9 @@
             "placeholderSetup": "Select a setup...",
             "infoAssigned": "Shows the setups that apply to the product on the page: its own assignments or those of its category. A product without assignments shows nothing.",
             "warningTypeNeedsProduct": "The type \"{type}\" needs a current product. This element shows nothing on listing and landing pages; use it in a product page layout.",
-            "warningAssignedWithoutProduct": "Assigned setups come from the current product. This element shows nothing on listing and landing pages; use it in a product page layout."
+            "warningAssignedWithoutProduct": "Assigned setups come from the current product. This element shows nothing on listing and landing pages; use it in a product page layout.",
+            "labelBoxSettings": "Product box",
+            "helpTextMinWidthCompact": "Compact boxes have their own width, so the minimum width only applies to normal boxes."
         }
     }
 }

@@ -1,0 +1,80 @@
+{#
+    @internal Markup may change in any version; only recommendations.html.twig includes it.
+
+    A product box with the parts the merchandiser chose (box settings). It extends the shop's
+    own box-standard template (resolved to the top of the template chain, so a theme's or
+    another extension's override stays in effect) and only leaves out the blocks of parts that
+    are switched off. Shown parts render the shop's block unchanged ({{ parent() }}), so prices
+    follow the same rules as in every other product box (R8).
+
+    Variables:
+    - product      the product (required)
+    - mnBoxParts   list of the parts to show (BoxSettings::getParts(): image, name, price,
+                   rating, variantCharacteristics, addToCart)
+    - mnBoxCompact true for the compact size
+    - displayMode  image display mode (standard, cover, contain)
+
+    Not selectable parts: the description is never shown; badges and the wishlist button go
+    with the image in the normal size and are hidden in the compact size.
+    Without the name, an empty link to the product keeps the box clickable (R6).
+#}
+{% sw_extends '@Storefront/storefront/component/product/card/box-standard.html.twig' %}
+
+{% set layout = 'standard' %}
+{% set sizes = mnBoxCompact
+    ? { xs: '200px', sm: '200px', md: '200px', lg: '200px', xl: '200px', xxl: '200px' }
+    : { xs: '500px', sm: '315px', md: '390px', lg: '350px', xl: '280px', xxl: '280px' } %}
+
+{% block component_product_box_badges %}
+    {% if 'image' in mnBoxParts and not mnBoxCompact %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block component_product_box_image %}
+    {% if 'image' in mnBoxParts %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block component_product_box_wishlist_action %}
+    {% if not mnBoxCompact %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block component_product_box_rating %}
+    {% if 'rating' in mnBoxParts %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block component_product_box_name %}
+    {% if 'name' in mnBoxParts %}
+        {{ parent() }}
+    {% else %}
+        <a href="{{ seoUrl('frontend.detail.page', routeArguments) }}"
+           class="stretched-link mn-recommendations-box-name-link"
+           aria-label="{{ name }}"></a>
+    {% endif %}
+{% endblock %}
+
+{% block component_product_box_variant_characteristics %}
+    {% if 'variantCharacteristics' in mnBoxParts %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block component_product_box_description %}{% endblock %}
+
+{% block component_product_box_price %}
+    {% if 'price' in mnBoxParts %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block component_product_box_action %}
+    {% if 'addToCart' in mnBoxParts %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}

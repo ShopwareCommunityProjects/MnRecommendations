@@ -41,7 +41,12 @@
 }
 
 // The link itself is empty (without the name) or a text line: its keyboard focus ring is shown
-// on the area it covers, the whole card.
+// on the area it covers, the whole card, instead of on the link.
+.mn-recommendations .product-slider-item.mn-recommendations-box.mn-recommendations-box-link .card.product-box .stretched-link:focus-visible {
+    outline: 0;
+    box-shadow: none;
+}
+
 .mn-recommendations .product-slider-item.mn-recommendations-box.mn-recommendations-box-link .card.product-box .stretched-link:focus-visible::after {
     box-shadow: inset 0 0 0 2px var(--bs-focus-ring-color, currentColor);
 }

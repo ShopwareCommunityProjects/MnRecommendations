@@ -66,33 +66,34 @@
 
     {% block mn_recommendations_list_content %}
     <template #content>
-        <div class="mn-recommendations-list__content">
+        {# Structure as the core flow list (sw-flow-index): card view, tabs, then the listing card or the placements. #}
+        <sw-card-view>
 
             {% block mn_recommendations_list_tabs %}
-            <div class="mn-recommendations-list__tabs-wrapper">
-                <mt-tabs
-                    class="mn-recommendations-list__tabs"
-                    position-identifier="mn-recommendations-list-tabs"
-                    :default-item="$route.name"
-                    :items="tabItems"
-                    :small="true"
-                />
-            </div>
+            <mt-tabs
+                class="mn-recommendations-list__tabs"
+                position-identifier="mn-recommendations-list-tabs"
+                :default-item="$route.name"
+                :items="tabItems"
+                :small="true"
+            />
             {% endblock %}
 
-            <div
-                class="mn-recommendations-list__body"
-                :class="{ 'mn-recommendations-list__body--placements': isPlacementsView }"
-            >
-                {% block mn_recommendations_list_placements %}
-                <mn-recommendations-placements
-                    v-if="isPlacementsView"
-                    ref="placements"
-                    @loading="onPlacementsLoading"
-                />
-                {% endblock %}
+            {% block mn_recommendations_list_placements %}
+            <mn-recommendations-placements
+                v-if="isPlacementsView"
+                ref="placements"
+                @loading="onPlacementsLoading"
+            />
+            {% endblock %}
 
-                <template v-else>
+            {% block mn_recommendations_list_card %}
+            <mt-card
+                v-else
+                class="mn-recommendations-list__card"
+                position-identifier="mn-recommendations-list-card"
+            >
+                <template #grid>
                     {% block mn_recommendations_list_empty_state %}
                     <mt-empty-state
                         v-if="!isLoading && !total"
@@ -107,6 +108,12 @@
                             #button
                         >
                             <mt-button
+                                v-tooltip="{
+                                    message: $t('sw-privileges.tooltip.warning'),
+                                    disabled: acl.can('mn_recommendation_setup.creator'),
+                                    showOnDisabledElements: true
+                                }"
+                                class="mn-recommendations-list__empty-state-add-setup"
                                 variant="primary"
                                 :disabled="!acl.can('mn_recommendation_setup.creator') || undefined"
                                 @click="onAddSetup"
@@ -131,10 +138,12 @@
                         :sort-by="currentSortBy"
                         :sort-direction="sortDirection"
                         :disable-data-fetching="true"
-                        :allow-edit="acl.can('mn_recommendation_setup.editor') || undefined"
-                        :allow-inline-edit="acl.can('mn_recommendation_setup.editor') || undefined"
-                        :allow-delete="acl.can('mn_recommendation_setup.deleter') || undefined"
-                        :show-selections="acl.can('mn_recommendation_setup.deleter') || undefined"
+                        :full-page="false"
+                        :plain-appearance="true"
+                        :allow-edit="acl.can('mn_recommendation_setup.editor')"
+                        :allow-inline-edit="acl.can('mn_recommendation_setup.editor')"
+                        :allow-delete="acl.can('mn_recommendation_setup.deleter')"
+                        :show-selection="acl.can('mn_recommendation_setup.deleter')"
                         @update-records="updateTotal"
                         @page-change="onPageChange"
                         @column-sort="onSortColumn"
@@ -153,8 +162,10 @@
                     </sw-entity-listing>
                     {% endblock %}
                 </template>
-            </div>
-        </div>
+            </mt-card>
+            {% endblock %}
+
+        </sw-card-view>
     </template>
     {% endblock %}
 </sw-page>

@@ -22,7 +22,7 @@ Rules for all tasks:
 | T8 | Admin: box settings in the Shopping Experiences element | T7 | R1, R2, R3, R13 | done |
 | T9 | Admin: box settings per placement and sales channel; placements tab aligned with core | T1, T7 | R1, R2, R4, R9, R11, R12, R13 | done |
 | T10 | Admin: setup detail page with tabs like the core promotion detail | – | R10, R11, R13 | done |
-| T11 | Admin: setups list aligned with the core list structure | T10 | R11, R12, R13 | todo |
+| T11 | Admin: setups list aligned with the core list structure | T10 | R11, R12, R13 | done |
 | T12 | Public contract docs, example plugin proof, changelog and version | T1, T4, T5, T9 | R9 | todo |
 | T13 | Final acceptance: all ACs, themes, screenshots, system docs | T6, T8, T9, T11, T12 | R1–R13 | todo |
 | T14 | Fix: setup heading shown in every language without a default-language row (FEAT-0001 R26 bug, added during build) | T10 | R13, FEAT-0001 R26 | done |

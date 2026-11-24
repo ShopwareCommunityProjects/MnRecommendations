@@ -1,5 +1,4 @@
 import template from './mn-recommendations-list.html.twig';
-import './mn-recommendations-list.scss';
 import { loadTypes } from '../../service/registry.api';
 import { label } from '../../service/registry';
 
@@ -9,6 +8,10 @@ const { Criteria } = Shopware.Data;
 /**
  * Overview with the tabs "Setups" (the setups list) and "Placements"
  * (component mn-recommendations-placements). The tab follows the route.
+ *
+ * Layout follows core: smart bar as sw-promotion-v2-list (title with count, search, Add;
+ * the placements Save on the placements tab), content as sw-flow-index (sw-card-view,
+ * mt-tabs, then the listing in an mt-card or the placements component). No own SCSS.
  */
 Shopware.Component.register('mn-recommendations-list', {
     template,
@@ -113,7 +116,16 @@ Shopware.Component.register('mn-recommendations-list', {
         setupCriteria() {
             const criteria = new Criteria(this.page, this.limit);
 
-            criteria.setTerm(this.term);
+            // The setup definition has no search ranking, so a DAL term only matches the
+            // translated heading. The search bar searches names (and headings) instead.
+            if (this.isValidTerm(this.term)) {
+                const term = this.term.trim();
+
+                criteria.addFilter(Criteria.multi('OR', [
+                    Criteria.contains('name', term),
+                    Criteria.contains('heading', term),
+                ]));
+            }
             criteria.addSorting(Criteria.sort(this.sortBy, this.sortDirection, this.naturalSorting));
 
             return criteria;

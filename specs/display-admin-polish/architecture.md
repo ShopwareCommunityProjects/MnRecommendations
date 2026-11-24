@@ -276,3 +276,4 @@ All six proposals under "Open questions" accepted as proposed:
 9. (owner, 2026-11-24, after T3) Custom theme A (dark) exceeds 250 px for products with a reference price because of the theme's price typography and image margin. Fix in that theme (separate repository, task T15), not in this plugin; the plugin stays theme-neutral.
 10. (owner, 2026-11-24) Compact boxes hide the saving percentage next to the list price; the list price itself stays visible. Normal boxes keep it.
 11. (T9 review) Modals in the placements tab use `mt-modal-root`/`mt-modal` instead of `sw-modal` (sw-modal breaks on re-open with v-if); saving uses one `repository.sync()` (all-or-nothing).
+12. (T11 review) The setups list puts the listing in `mt-card`'s `#grid` slot: same look as `sw-flow-list` (which removes the default-slot padding with own SCSS) without any own SCSS.

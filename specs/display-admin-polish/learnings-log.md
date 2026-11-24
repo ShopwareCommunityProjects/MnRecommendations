@@ -51,3 +51,6 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T11 | implementer [LEARNING] | Before copying a core list's slot choice, read its SCSS (sw-flow-list overrides the card padding); mt-card #grid gives the same look without own SCSS. |
 | 2026-11-24 | T11 | reviewer follow-up | Optional: :allow-view for viewers in the row menu (one line) → T11 follow-up. Empty state shorter than core (needs own SCSS; acceptable). |
 | 2026-11-24 | T11 | reviewer [LEARNING] | When list permission props are bound to ACL rights, include allow-view for the viewer right, or viewers only see a disabled "Edit". |
+| 2026-11-24 | T3 | owner decision | Reference-price label may be hidden in compact only without the add-to-cart button (legal requirement when buyable from the box) — Resolved 13. |
+| 2026-11-24 | T3 | reviewer [LEARNING] | Size layout targets for the longest production locale and the full set of legally required price lines, measured over all recommended products, not the visible row. |
+| 2026-11-24 | T3 | notes for later tasks | Headroom 2 px vs 240 design target → T4 must re-measure (both languages, default + theme B) in its own done-when; theme A only after T15 with final SCSS. Example plugin not installed in tier-app (pre-FEAT-0002 state; install when a check needs it). |

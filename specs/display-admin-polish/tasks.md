@@ -14,7 +14,7 @@ Rules for all tasks:
 |---|---|---|---|---|
 | T1 | Backend foundation: box settings contract, storage, result, validation | – | R1, R2, R4, R5, R9 | done |
 | T2 | R5 baselines: golden HTML of today's boxes (before any template change) | – | R5 | done |
-| T3 | Measurement spike: slider geometry in the default and custom themes, compact constants, visual script | – | R7, R2 | todo |
+| T3 | Measurement spike: slider geometry in the default and custom themes, compact constants, visual script | – | R7, R2 | done |
 | T4 | Storefront: configurable and compact product boxes for placements | T1, T2, T3 | R1, R2, R4, R5, R6, R7, R8 | todo |
 | T5 | Storefront: box settings for the Shopping Experiences element and the widget | T4 | R3, R5 | todo |
 | T6 | Perf and R7 smoke right after the storefront work | T4, T5 | R7, R6, R28 (FEAT-0001) | todo |

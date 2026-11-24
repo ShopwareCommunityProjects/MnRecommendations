@@ -23,11 +23,13 @@ Written during the flow. Read by /retro and /evolve.
 | T2 | 2 | no | yes (own throwaway channel, environment fingerprint, CI leg enforcement granted) | no (workflow granted by orchestrator) |
 | T10 | 1 (+1 follow-up after approval) | no | yes (leave prompt via core pattern, extra view prop, internal block names changed) | no |
 | T7 | 1 (+1 follow-up after approval) | no | yes (minor: extra pure exports, validate semantics chosen = T1's) | no |
+| T13 (with T6) | 0 (no reviewer, owner 2026-11-24) | no | yes (query count via MySQL `Questions` instead of a DBAL logger; timing test opt-in; restore-fix test dropped after the owner's test-sizing note; example plugin's composer constraint widened only in the test shop's copy to install it) | no |
 
 ## Outcome
-- Acceptance criteria met first time:
-- Acceptance criteria needing rework:
-- Total escalations to user:
+- Acceptance criteria met first time: R1, R2, R3, R5, R8, R9 (backend and rendering), R10, R13.
+- Acceptance criteria needing rework: R6 (T4 round 2: the whole-card link covered the tax/shipping link in compact boxes without image), R11/R12 (T11 round 2: ACL props let viewers edit and delete; list search fixed), R7 (constants reworked in T3 round 2 for German texts and all price shapes; final stylesheet not measured, owner decision).
+- Not met / open at T13: R7 not measured with the final stylesheet (indication only); the example plugin's `composer.json` constraint excludes 0.2.0 (CI's example install step fails until fixed).
+- Total escalations to user: 6 owner decisions during the build (architecture "Resolved" 9, 10, 13, 15, 16, 17), plus the admin-user request of T4 that led to 16.
 - agent-stack plugin version: 1.0.0 (git 5d5c15c)
 
 ## Agent-behavior observations (for /evolve)

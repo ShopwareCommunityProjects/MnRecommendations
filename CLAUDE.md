@@ -3,14 +3,15 @@
 Reusable product recommendation setups (types `recentlyViewed`, `alsoBought`, `ruleBased`), assigned per category and product, shown through a Shopping Experiences element, the placements `cart`, `offcanvasCart`, `checkout` and `autoRecentlyViewed`, and placements of other extensions. Start with `README.md`, then `docs/extending.md` (how it works, extension points) and `docs/compatibility.md` (what is public). Decisions and learnings: `knowledge/INDEX.md`. Features: `specs/INDEX.md`.
 
 ## Commands
-Verified on 2026-11-23 in a dockware Shopware 6.7.16 shop (PHP 8.2, Node 24, `APP_ENV=dev`), plugin in `custom/plugins/MnRecommendations`. The tests need Shopware's classes: `tests/bootstrap.php` uses `SHOPWARE_DIR`, then the shop the plugin sits in, then the plugin's own `vendor/`.
+Verified on 2026-11-24 in a dockware Shopware 6.7.16 shop (PHP 8.2, Node 24, `APP_ENV=dev`), plugin in `custom/plugins/MnRecommendations`. The tests need Shopware's classes: `tests/bootstrap.php` uses `SHOPWARE_DIR`, then the shop the plugin sits in, then the plugin's own `vendor/`.
 
-| What | Command (from the plugin directory unless noted) | Result on 2026-11-23 |
+| What | Command (from the plugin directory unless noted) | Result on 2026-11-24 |
 |---|---|---|
 | Unit tests | `SHOPWARE_DIR=<shop root> <shop root>/vendor/bin/phpunit --testsuite unit` (or `composer test` after `composer install`, as CI does) | all pass |
 | PHPStan (level 8; `src`, `tests`, `examples/MnRecommendationsExample/src`) | `SHOPWARE_DIR=<shop root> <phpstan> analyse --memory-limit=2G` (`composer phpstan` with the plugin's vendor; in the dev shop PHPStan is installed separately, not in the shop's `vendor/bin`) | no errors |
-| Integration tests | plugin active; `bin/console cache:clear` (shop root); `php tests/ci/seed.php <shop root> > <env file>`; `set -a; . <env file>; set +a`; `<shop root>/vendor/bin/phpunit --testsuite integration` (add `--filter <Test>` for one suite). Without the exported seed variables the tests skip silently. | all pass (checked with `--filter RegistryEndpointTest`) |
-| JS unit tests | `node --test tests/js/*.test.mjs` (glob form: a directory argument fails on Node 22 and newer) | all pass |
+| Integration tests | plugin active; `bin/console cache:clear` (shop root); `php tests/ci/seed.php <shop root> > <env file>`; `set -a; . <env file>; set +a`; `<shop root>/vendor/bin/phpunit --testsuite integration` (add `--filter <Test>` for one suite). Without the exported seed variables the tests skip silently. Add `MN_RECOMMENDATIONS_BOX_BASELINE_REQUIRED=1` to fail instead of skip when the golden-HTML fixtures don't match the shop's environment; `MN_RECOMMENDATIONS_TIMING=1` (with `APP_ENV=prod`) adds the informational timing of `BoxSettingsQueryCountTest`. | all pass (162; default and random order) |
+| JS unit tests | `node --test tests/js/*.test.mjs` (glob form: a directory argument fails on Node 22 and newer) | all pass (57) |
+| Visual check (box geometry R7, click R6) | `node tests/visual/measure-boxes.mjs --help`; setup, custom themes on a throwaway channel and teardown in `tests/visual/README.md` (needs an Admin API user) | not run in FEAT-0002 T13 (no admin user for agents) |
 | Admin override check | `php tests/ci/check-admin-overrides.php <shop root>/vendor/shopware/administration/Resources/app/administration/src` | 0 problems |
 | Administration build | shop root: `SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 bin/build-administration.sh` | builds every active plugin's administration |
 | Storefront build | shop root: `bin/build-storefront.sh` (storefront JS, then `theme:compile`) | OK after the SCSS fix below |
@@ -29,7 +30,7 @@ Verified on 2026-11-23 in a dockware Shopware 6.7.16 shop (PHP 8.2, Node 24, `AP
 - **Ids:** lowercase before `Uuid::isValid()` (it rejects uppercase hex). Missed in four tasks.
 - **Test helper names:** PHP method names are case-insensitive, so never name a helper `setup()` (collides with PHPUnit's `setUp()`) or `service()` (collides with `IntegrationTestCase::service()`); both are fatal errors.
 - **Integration tests in a shared dev shop:**
-  - run `bin/console cache:clear` before a run; after adding or removing service files also delete the non-debug test kernel's compiled container files, which `cache:clear` doesn't rebuild;
+  - run `bin/console cache:clear` before a run; `cache:clear` rebuilds neither the test kernel's compiled container nor its compiled Twig: after adding, removing or rewiring services delete `var/cache/prod_*/Shopware_Core_KernelProdContainer.php*`, and after template changes delete `var/cache/{dev,prod}_*/twig` (otherwise tests silently render old templates);
   - run suites one after another, never two runs at the same time: placement settings are UNIQUE per placement and sales channel, and suites set them aside and delete them;
   - tests own their data: no shared placement rows in seeds, never raw SQL rows "for a quick check"; a dedicated customer per suite; `parent::tearDown()` in `finally`;
   - "renders nothing" assertions check the marker of the placement under test (`data-mn-recommendation-placement="cart"`), not the plugin's name;

@@ -397,9 +397,26 @@ abstract class CrossCuttingTestCase extends StorefrontTestCase
                 'salesChannelId' => Uuid::fromBytesToHex((string) $row['sales_channel_id']),
                 'setupId' => $setupExists ? Uuid::fromBytesToHex((string) $setupId) : null,
                 'active' => (bool) $row['active'],
+                // every column of the row (FEAT-0002: the box settings), restored as stored
+                'boxSettings' => self::storedBoxSettings($row['box_settings'] ?? null),
             ]], static::adminContext());
         }
         $this->keptPlacementRows = null;
         $this->keptPlacementKeys = [];
+    }
+
+    /**
+     * The box_settings column of a kept row as the DAL field takes it (null when not customised).
+     *
+     * @return array<mixed>|null
+     */
+    private static function storedBoxSettings(mixed $json): ?array
+    {
+        if (!\is_string($json) || $json === '') {
+            return null;
+        }
+        $value = json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
+
+        return \is_array($value) ? $value : null;
     }
 }

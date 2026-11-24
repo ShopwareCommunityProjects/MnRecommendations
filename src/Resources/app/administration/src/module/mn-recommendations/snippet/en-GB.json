@@ -105,7 +105,6 @@
         "placementsTab": {
             "intro": "Choose per sales channel which setup each placement shows and whether it is active. Placements are off until you switch them on.",
             "textAllowedTypes": "Setups of type: {types}",
-            "labelSetup": "Setup",
             "placeholderSetup": "Select a setup...",
             "labelActive": "Active",
             "setupInactive": "{name} (inactive)",

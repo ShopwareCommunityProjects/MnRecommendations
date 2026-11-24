@@ -2,7 +2,7 @@
 
 R28: a page with one recommendation placement may take at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. R29 adds the automatic recently-viewed block, which appears on most pages.
 
-Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b.
+Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end.
 
 ## Result
 
@@ -218,6 +218,47 @@ Without consent the placeholder (`data-mn-requires-cookie="mn-recently-viewed"`)
 - **The data shape is synthetic.** Clusters of 20 products bought together and a Zipf-like popularity give realistic pair counts (about 6 partners per product). They also force the `alsoBought` fallback on every product page, the slower path. Real shops have products with more partners, where the fallback doesn't run.
 - **Single shopper, sequential requests.** No concurrency; contention under load isn't measured.
 - **The co-purchase build** (about 3.5 s for 42,500 orders) grows with the number of orders in 90 days and their basket size. It takes no row locks, so it doesn't block checkouts while it runs.
+
+## FEAT-0002: product box settings
+
+Checked on 2026-11-24 (Shopware 6.7.16, same test shop, normal integration test data, not the 10,000/50,000 catalogue).
+
+**No full `tests/perf` run.** Box settings add no query and load no extra data: the placement's settings come from the placement-settings query every page already runs (one query per request, memoized), the element's settings from its slot config, and parts that are switched off are simply not rendered. So the FEAT-0001 numbers above still apply. This was proven with a query count instead.
+
+**Query count** (`tests/Integration/CrossCutting/BoxSettingsQueryCountTest.php`, part of the integration suite). Each place is requested with its setting not customised (box settings `null`, the state after an update from 0.1.0) and with compact image, name and price, twice each, after a warm-up request; MySQL's session counter `Questions` counts every statement of the request. Product pages use a new product per request, so they never come from the HTTP cache.
+
+| Place | Queries, not customised | Queries, compact | `APP_ENV` |
+|---|---:|---:|---|
+| Product page with the element (rendered into the page) | 85 | 85 | dev |
+| Cart (`cart`) | 88 | 88 | dev |
+| Off-canvas cart (`offcanvasCart`) | 57 | 57 | dev |
+| Confirm page (`checkout`) | 92 | 92 | dev |
+| Widget of the automatic block (`autoRecentlyViewed`) | 44 | 44 | dev |
+| the same five in prod | 34 / 41 / 34 / 67 / 20 | 34 / 41 / 34 / 67 / 20 | prod |
+
+**Timing** (informational; `MN_RECOMMENDATIONS_TIMING=1 APP_ENV=prod`, after `cache:clear`, no profiler; median of 20 requests per state, 4 recommended products, in-process requests). Three runs; the deltas are within the noise of the test shop (LRN-0009: 10 ms tolerance), with one cart outlier in the first run:
+
+| Place | Not customised (ms) | Compact (ms) | Delta, runs 1 / 2 / 3 (ms) |
+|---|---:|---:|---|
+| Product page with the element | 28.4 | 28.1 | −4.6 / −0.3 / −0.9 |
+| Widget of the automatic block | 16.5 | 16.0 | −0.8 / −0.5 / −0.0 |
+| Cart | 117.1 | 121.4 | +12.5 / +4.3 / +2.6 |
+| Off-canvas cart | 99.2 | 99.1 | +0.5 / −0.1 / +1.3 |
+| Confirm page | 187.8 | 188.9 | −3.0 / +1.1 / +0.1 |
+
+Times: run 2.
+
+**R7 (compact geometry) was not measured with the final stylesheet** (owner decision: no visual measurement run). As an indication, the browser prototype of the compact constants measured before the storefront work (110 px minimum width, 12 px gutter; FEAT-0002 T3, German and English, every price shape of its test catalogue) gave:
+
+| Theme | 1280 px: per row (automatic block, boxed element / full-width element / cart and confirm) | Highest box | 390 px: per row |
+|---|---|---:|---:|
+| Default theme | 9 / 10 / 6 | 238 px | 2 |
+| Custom theme B | 9 / 10 / 6 | 236 px | 2 |
+| Custom theme A (dark) | 9 / 10 / 6 (first prototype) | 276 px with a reference price (its own price typography) | 2 |
+
+A theme whose own typography makes compact boxes taller is adjusted in that theme, not in this plugin. Both custom themes compile with the final stylesheet (`theme:compile` on a throwaway sales channel, 2026-11-24).
+
+**When a full run is due again:** as soon as a change loads extra data per product box (another association, media, reviews, prices), adds a query per placement or per product, or changes the candidate searches, run `tests/perf` again and compare each case with the table above (same run, LRN-0009).
 
 ## Reproduce
 

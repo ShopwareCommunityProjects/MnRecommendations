@@ -1,6 +1,6 @@
 # Capabilities (as built)
 What the product does today, from a user's perspective. This is the baseline new PRDs build on.
-_Written 2026-11-23 at the end of FEAT-0001 (recommendations-foundation). "Tested" = automated tests exist and passed on 2026-11-23 in the dockware test shop (Shopware 6.7.16): 293 unit, 108 integration (default and random order), 28 JS tests, PHPStan level 8 [verified]._
+_Written 2026-11-23 at the end of FEAT-0001 (recommendations-foundation), updated 2026-11-24 at the end of FEAT-0002 (display-admin-polish). "Tested" = automated tests exist and passed on 2026-11-24 in the dockware test shop (Shopware 6.7.16): 387 unit, 162 integration (default and random order), 57 JS tests, PHPStan level 8 [verified]._
 
 | Capability | Users | Modules | Status | Why (if known) |
 |---|---|---|---|---|
@@ -16,12 +16,17 @@ _Written 2026-11-23 at the end of FEAT-0001 (recommendations-foundation). "Teste
 | HTTP-cache safe: shopper-specific output loaded through an uncached widget; cache tags invalidated on setup, assignment and placement changes | Shopper | storefront, core | built, tested (in-kernel; the dev shop's HTTP cache never hits over HTTP) | |
 | Performance: ≤ +100 ms per placement in prod mode on 10,000 products / 50,000 orders (worst case +79 ms, cart with 10 products) | Shopper | core, types | built, measured in a 2-CPU test container | R28 |
 | Admin: setups module, placements tab, rule form, config errors shown, English/German, ACL privileges (also mapped into core CMS/product/category roles) | Merchandiser, admin | administration | built, checked in the admin UI (Playwright) | |
+| **Product box settings** (FEAT-0002): per Shopping Experiences element and per placement and sales channel, choose the parts (image, name, price, rating, variant characteristics, add to cart; name or image required) and normal or **compact** size; without a setting the box is the shop's full box as in 0.1.0; a box without add-to-cart is one link to the product; prices as in the full box; the description is never shown, compact hides badges, wishlist and saving percentages | Merchandiser, shopper | core, storefront, administration | built, tested (rendering per part, R5 golden HTML, prices, query count; browser click check); compact geometry (≥ 6 per row at 1280 px, ≤ 250 px high) measured only on the browser prototype | Recommendations above the footer took too much space (PRD FEAT-0002) |
+| Placements of other extensions get the same box settings in the placements tab, through `RecommendationResult::getBoxSettings()` | Extension developer, merchandiser | core, administration | built, tested with the example plugin | R9 |
+| Admin aligned with core: setup detail with smart bar, language switch and tabs *General* / *Configuration* (also when creating; old URLs redirect), setups list and placements tab in the core list layout, no own spacing on these pages; setups list search by name and heading; viewers get *View* only | Merchandiser | administration | built, checked in the admin UI (screenshots next to the promotion and flow pages) | Module looked unlike the rest of the administration (PRD FEAT-0002) |
+| A setup heading saved only in a non-default language is shown in that language (existing setups repaired on update) | Merchandiser, shopper | core | built, tested | Bug found in FEAT-0002 |
 | Extension API: own recommendation types and placements via tags, events, Twig blocks, placeholder template, cache tags; documented contract and versioning promise; example plugin | Extension developer | core, docs | built, tested; example verified in the test shop by its implementer | Public foundation like MnMultiDelivery (user) |
 
-## Not built yet (iteration 2, documented in the PRD)
-Manual reusable lists, personalized recommendations, upsell, tracking (impressions, clicks, revenue), AI/Copilot.
+## Not built yet (backlog FEAT-0003 to FEAT-0006, `specs/INDEX.md`)
+Curated lists and upsell, tracking (impressions, clicks, revenue), personalized recommendations, AI/Copilot. Also not built: box settings per setup (PRD FEAT-0002 non-goal), a preview of the box settings in the placements tab, "compact" for other plugins' product sliders.
 
 ## Open questions about intent
 - Feedback-board links as evidence are still missing (PRD open question; owner).
 - Should "customers also bought" ever include other sales channels (opt-in)? (owner)
-- Iteration 2: which tracking figures first; same or separate consent for personalized recommendations? (owner)
+- Backlog: which tracking figures first; same or separate consent for personalized recommendations? (owner)
+- Should a third-party placement be able to hide the box settings (optional interface)? Not needed so far (architecture FEAT-0002, open question 9).

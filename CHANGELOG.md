@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+- **Configurable product boxes** per Shopping Experiences element and per placement and sales channel: choose the parts (image, name, price, rating, variant characteristics, add to cart) and a **compact** size (about six products per row at 1280 px). Without settings, everything renders exactly as in 0.1.0.
+- **Administration aligned with Shopware's modules**: the setup page has the tabs *General* and *Configuration* like the promotion page, the setups list and the placements tab use the core layout. Old links to setups redirect.
+- **New public API** (see `docs/compatibility.md`): `Core\BoxSettings`; `RecommendationResult::getBoxSettings()`, `withBoxSettings()` and the optional box settings argument of the constructor and `empty()`; the placement setting field `boxSettings`; the element slot config key `boxSettings`; the product box settings JSON version 1; the template variable `boxSettings` of `recommendations.html.twig` and `placeholder.html.twig`; the CSS class `mn-recommendations-compact`; the element's Store API data `layout.boxSettings`.
+- **Fixed:** a setup heading saved only in a language other than the system default language was shown in no language. Existing setups are repaired on update.
+- **Fixed:** the setups list search now finds setups by name.
+- **Fixed:** users without edit or delete rights no longer get inline edit, delete or bulk selection in the setups list; viewers get *View*.
+- **Changed:** the label of the type settings card reads *Type settings* (shown only before a type is chosen).
+
+**Upgrade:** run `bin/console plugin:update MnRecommendations` (adds a column and repairs setup headings), then `bin/console theme:compile` and `bin/console cache:clear`. If the new code serves requests before the update has run, placements keep working and show the full product box.
+
 ## 0.1.0
 
 Unreleased: first version.

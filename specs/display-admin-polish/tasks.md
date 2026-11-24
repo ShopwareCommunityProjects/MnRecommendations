@@ -16,14 +16,14 @@ Rules for all tasks:
 | T2 | R5 baselines: golden HTML of today's boxes (before any template change) | – | R5 | done |
 | T3 | Measurement spike: slider geometry in the default and custom themes, compact constants, visual script | – | R7, R2 | done |
 | T4 | Storefront: configurable and compact product boxes for placements | T1, T2, T3 | R1, R2, R4, R5, R6, R7, R8 | done |
-| T5 | Storefront: box settings for the Shopping Experiences element and the widget | T4 | R3, R5 | todo |
+| T5 | Storefront: box settings for the Shopping Experiences element and the widget | T4 | R3, R5 | done |
 | T6 | R7/R6 check and query-count smoke (slimmed; merged into T13 by owner 2026-11-24) | T4, T5 | R7, R6, R28 (FEAT-0001) | todo |
 | T7 | Admin: shared box-settings editor and snippet parity test | – | R1, R2, R13 | done |
 | T8 | Admin: box settings in the Shopping Experiences element | T7 | R1, R2, R3, R13 | done |
 | T9 | Admin: box settings per placement and sales channel; placements tab aligned with core | T1, T7 | R1, R2, R4, R9, R11, R12, R13 | done |
 | T10 | Admin: setup detail page with tabs like the core promotion detail | – | R10, R11, R13 | done |
 | T11 | Admin: setups list aligned with the core list structure | T10 | R11, R12, R13 | done |
-| T12 | Public contract docs, example plugin proof, changelog and version | T1, T4, T5, T9 | R9 | todo |
+| T12 | Public contract docs, example plugin proof, changelog and version | T1, T4, T5, T9 | R9 | done (R9 integration proof moved to T13) |
 | T13 | Final acceptance: all ACs, themes, screenshots, system docs | T6, T8, T9, T11, T12 | R1–R13 | todo |
 | T14 | Fix: setup heading shown in every language without a default-language row (FEAT-0001 R26 bug, added during build) | T10 | R13, FEAT-0001 R26 | done |
 
@@ -360,6 +360,7 @@ Waves:
 - **Why:** found in T10 (2026-11-23): a setup created without a heading in the system default language returns `heading: null` / `translated.heading: null` in every language, although the German translation row exists. The admin's changeset drops null/'' on create, so the default row is never written. Likely also hides headings in the storefront (FEAT-0001 R26).
 - **Goal:** a heading saved in any language is read back in that language in the admin and the storefront, for new and existing setups.
 - **Owns files:** `src/Entity/Setup/**` and/or a write subscriber in `src/Core/**` (no changes to T1's BoxSettings files), a migration only if existing data needs repair, `src/Resources/config/services/setup-translation.php` (added at review), `tests/Unit/Entity/**`, `tests/Integration/Core/SetupHeadingTranslationTest.php`.
+- **Added during build:** the R9 proof from T12: `tests/Integration/Placement/ExamplePlacementBoxSettingsTest.php` (example plugin installed: `exampleCheckoutFinish` with compact image+name+price renders compact boxes on the finish page; skip with a clear message when the example isn't installed). T6 is merged in (query-count test, R6 click check, custom theme compile).
 - **Added during build:** remove the unused key `mn-recommendations.placementsTab.labelSetup` from `module/mn-recommendations/snippet/{en-GB,de-DE}.json` (T9 review).
 - **Depends on:** T10 (reported), none technically.
 - **Requirements:** FEAT-0002 R13 (texts), FEAT-0001 R26.

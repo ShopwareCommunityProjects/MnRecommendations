@@ -2,7 +2,7 @@
     "name": "mn/recommendations",
     "description": "Recommendations - reusable product recommendation setups (recently viewed, customers also bought, rule-based) for product pages, listings, cart and checkout",
     "type": "shopware-platform-plugin",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "license": "MIT",
     "authors": [
         {

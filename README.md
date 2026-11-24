@@ -18,6 +18,7 @@ It is also a foundation: other extensions add their own recommendation types and
   - the Shopping Experiences element *Recommendations* in product, listing and landing page layouts: a fixed setup, or the setups assigned to the product on the page;
   - the cart page, the off-canvas cart and the checkout confirm page, based on the products in the cart, switched per sales channel;
   - *Recently viewed above the footer*, automatically on every page except the confirm and finish pages and the customer account, switched per sales channel.
+- **Configurable product boxes**: per element, and per placement and sales channel, choose which parts a box shows (image, name, price, rating, variant characteristics, add to cart) and a **compact** size that fits about six products in a row, for example for *Recently viewed* above the footer. Without a choice, the shop's full product box is used, exactly as before.
 - **Shop rules always hold**: never the current product, inactive products or products not visible in the sales channel; the shop's prices for the customer group and currency, texts in the sales channel's language, and Shopware's product boxes with the usual add to cart.
 - **Fast and cache-friendly**: recommendations that are the same for every shopper are part of the cached page; shopper-specific ones are loaded after the page, and not at all without consent. *Customers also bought* is precomputed daily.
 - **English and German** administration and storefront texts.
@@ -85,6 +86,14 @@ Recommendations appear only in these places:
 
 When a recommendation has no products, nothing is shown: no heading, no empty box.
 
+### Product boxes
+
+In the element's settings and in the placements tab (*Product box*), switch on custom box settings to choose
+- the **parts**: image, name, price, rating, variant characteristics, add to cart (at least the name or the image);
+- the **size**: *normal* or *compact*.
+
+Notes: the product description is not shown with custom settings; compact boxes hide badges, the wishlist button and saving percentages, but always show every price and the legally required price information; a box without *add to cart* links to the product as a whole. Your theme's product box styles also apply, so check compact boxes in your theme.
+
 ### Assigning setups to categories and products
 
 - **Category** (*Catalogues > Categories*, tab *Products*, card *Recommendations*): the setups apply to every product in the category and its subcategories, unless a subcategory or product has its own.
@@ -96,7 +105,7 @@ Assigned setups are only shown where a layout contains the element in the mode *
 
 ### Placements
 
-*Marketing > Recommendations > Placements*: for each placement and sales channel, choose the setup and switch it on.
+*Marketing > Recommendations > Placements*: for each placement and sales channel, choose the setup and switch it on. *Product box* sets the box parts and the compact size for that placement and sales channel.
 
 | Placement | Shows |
 |---|---|

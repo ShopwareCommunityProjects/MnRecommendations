@@ -76,7 +76,7 @@ The setup's type select lists every registered type (also when your plugin has n
 }
 ```
 
-If the type has settings, register the administration component **`mn-recommendations-type-config-<type name>`**. The setup page renders it in the *Configuration* card with these props and stores what it emits:
+If the type has settings, register the administration component **`mn-recommendations-type-config-<type name>`**. The setup page renders it on the *Configuration* tab with these props and stores what it emits:
 
 | Prop or event | Meaning |
 |---|---|
@@ -151,7 +151,7 @@ public function onFinishPage(CheckoutFinishPageLoadedEvent $event): void
 {% endblock %}
 ```
 
-The component renders the setup's heading and a product slider with Shopware's product boxes, and nothing for an empty result.
+The component renders the setup's heading and a product slider with Shopware's product boxes, and nothing for an empty result. When the merchandiser saved product box settings for your placement, `result.boxSettings` carries them and the component applies them (see [Product box settings](#product-box-settings)); you don't need to do anything.
 
 On a page that is **HTTP-cached** (product, category, landing pages), render the placeholder instead, so shopper-specific setups are loaded per shopper:
 
@@ -166,6 +166,16 @@ On a page that is **HTTP-cached** (product, category, landing pages), render the
 The placeholder asks the storefront for the placement's recommendations after the page has loaded and removes itself when there is nothing to show. For a placement, the setup configured for it is used; a `setupId` in the placeholder is ignored. Pass `requiresCookie: 'mn-recently-viewed'` when your placement only allows `recentlyViewed`, so no request is sent without consent.
 
 Add the label snippet `mn-recommendations.placements.<placement name>.label` to your administration snippets, as for types.
+
+## Product box settings
+
+Merchandisers can choose per Shopping Experiences element, and per placement and sales channel in the placements tab (*Product box*), which parts a product box shows and whether it is **compact**. Every placement offers this, including yours; `RecommendationPlacementInterface` doesn't change.
+
+- **Value** (`Mn\Recommendations\Core\BoxSettings`, version 1): `{"v": 1, "size": "normal" | "compact", "parts": [...]}`, parts `image`, `name`, `price`, `rating`, `variantCharacteristics`, `addToCart`, at least `name` or `image`. `null` means the shop's full product box, exactly as without this feature.
+- **Where it comes from:** `recommendForPlacement()` attaches the placement's saved settings to the result (`RecommendationResult::getBoxSettings()`). A saved value always wins; without one, the result keeps what a `RecommendationsLoadedEvent` listener set with `setResult($result->withBoxSettings(...))`, so an extension can give its placement a default.
+- **Rendering:** the component template uses its `boxSettings` variable, else `result.boxSettings`. Saved settings take precedence over `boxLayout` and `elMinWidth`. The description is never shown with saved settings; badges and the wishlist button belong to the image in normal size and are hidden in compact; compact hides saving percentages, all prices and legally required price lines stay. A box without the add-to-cart part links to the product as a whole.
+- **Own markup:** a placement that renders its own boxes reads `result.boxSettings` (`isCompact()`, `has('price')`, …) or ignores it.
+- **Styling:** compact sliders carry the class `mn-recommendations-compact`. Theme rules for product boxes also apply to recommendation boxes; check compact boxes in your theme.
 
 ## Using setups in your own code
 
@@ -193,15 +203,15 @@ Both are `ShopwareSalesChannelEvent`s.
 
 | Template | Blocks |
 |---|---|
-| `component/mn-recommendations/recommendations.html.twig` (variables `result`, `boxLayout` = `standard`/`image`/`minimal`, `displayMode` = `standard`/`cover`/`contain`, `elMinWidth`) | `component_mn_recommendations`, `component_mn_recommendations_heading`, `component_mn_recommendations_slider`, `component_mn_recommendations_items`, `component_mn_recommendations_item`, `component_mn_recommendations_controls` |
-| `component/mn-recommendations/placeholder.html.twig` (variables `placement`, `setupId`, `productId`, `parentProductId`, `requiresCookie`, `boxLayout`, `displayMode`, `elMinWidth`) | `component_mn_recommendations_placeholder` |
+| `component/mn-recommendations/recommendations.html.twig` (variables `result`, `boxLayout` = `standard`/`image`/`minimal`, `displayMode` = `standard`/`cover`/`contain`, `elMinWidth`, `boxSettings`) | `component_mn_recommendations`, `component_mn_recommendations_heading`, `component_mn_recommendations_slider`, `component_mn_recommendations_items`, `component_mn_recommendations_item`, `component_mn_recommendations_controls` |
+| `component/mn-recommendations/placeholder.html.twig` (variables `placement`, `setupId`, `productId`, `parentProductId`, `requiresCookie`, `boxLayout`, `displayMode`, `elMinWidth`, `boxSettings` — used by the element only; placements use their saved settings) | `component_mn_recommendations_placeholder` |
 | `page/checkout/cart/index.html.twig` | `page_checkout_cart_mn_recommendations` (inside `page_checkout_cart`) |
 | `component/checkout/offcanvas-cart.html.twig` | `component_offcanvas_cart_mn_recommendations` (inside `component_offcanvas_cart_actions`) |
 | `page/checkout/confirm/index.html.twig` | `page_checkout_confirm_mn_recommendations` (inside `page_checkout_confirm`) |
 | `base.html.twig` | `mn_recommendations_auto_recently_viewed` (inside `base_esi_footer`), `mn_recommendations_recently_viewed_script` (inside `base_body_script`) |
 | `element/cms-element-mn-recommendations.html.twig` | `element_mn_recommendations`, `element_mn_recommendations_item` |
 
-The cart, off-canvas cart and confirm pages carry the page extension `mnRecommendations` when their placement has something to show: `page.extensions.mnRecommendations.result` is the `RecommendationResult`. Each defaults to its own presentation: the cart and confirm pages a slider with `elMinWidth: '250px'`, the off-canvas cart the `minimal` box layout with `elMinWidth: '150px'`. Override the placement block to change it.
+The cart, off-canvas cart and confirm pages carry the page extension `mnRecommendations` when their placement has something to show: `page.extensions.mnRecommendations.result` is the `RecommendationResult`. Each defaults to its own presentation: the cart and confirm pages a slider with `elMinWidth: '250px'`, the off-canvas cart the `minimal` box layout with `elMinWidth: '150px'`. Saved product box settings replace these defaults. Override the placement block to change it.
 
 Every product box wrapper carries `data-mn-recommendation-setup`, `data-mn-recommendation-placement`, `data-mn-recommendation-type` and `data-mn-recommendation-product`, for tracking without template changes.
 

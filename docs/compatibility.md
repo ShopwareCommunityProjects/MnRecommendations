@@ -21,8 +21,9 @@ Namespace `Mn\Recommendations`.
 | `Core\RecommendationPlacementInterface` | the interface; a placement implements it |
 | `Core\RecommendationRequest` | the class, its constructor, `forProduct()`, every getter and `with*()` method |
 | `Core\Candidates` | the class, its constructor, `empty()`, `getIds()`, `getScores()`, `getScore()`, `count()`, `isEmpty()`, `getCacheTags()`, `withCacheTags()` |
-| `Core\RecommendationResult` | the class, its constructor, `empty()`, every getter, `withProducts()`, `isEmpty()` |
-| `Core\RecommendationService` | the public methods `recommend(RecommendationRequest, SalesChannelContext)` and `recommendForPlacement(string $placement, array $sourceProductIds, SalesChannelContext, ?Cart = null, ?Request = null)`, and the service id (the class name). The constructor is internal. |
+| `Core\RecommendationResult` | the class, its constructor (including the optional fourth argument `?BoxSettings`), `empty()` (including its optional box settings argument), every getter including `getBoxSettings()`, `withProducts()`, `withBoxSettings()`, `isEmpty()` |
+| `Core\BoxSettings` | the class (product box settings version 1): the constants `VERSION`, `SIZE_NORMAL`, `SIZE_COMPACT`, `SIZES`, `PART_*`, `PARTS`, `ERROR_NAME_OR_IMAGE_REQUIRED`, `ERROR_INVALID`; `fromArray()`, `validate()`, `toArray()`, `getSize()`, `isCompact()`, `getParts()`, `has()` |
+| `Core\RecommendationService` | the rule that `recommendForPlacement()` attaches the placement's saved box settings to the result; a saved value always wins, and without one the result keeps what a `RecommendationsLoadedEvent` listener set. The public methods `recommend(RecommendationRequest, SalesChannelContext)` and `recommendForPlacement(string $placement, array $sourceProductIds, SalesChannelContext, ?Cart = null, ?Request = null)`, and the service id (the class name). The constructor is internal. |
 | `Core\Event\RecommendationCriteriaEvent` | the event and its getters |
 | `Core\Event\RecommendationsLoadedEvent` | the event, its getters and `setResult()` |
 | `Assignment\AssignmentResolver` | the public method `resolve(string $productId, SalesChannelContext)` and the service id. The constructor is internal. |
@@ -42,7 +43,7 @@ Namespace `Mn\Recommendations`.
   - `mn_recommendation_setup_translation`: `heading`;
   - `mn_recommendation_product_assignment`: `id`, `productId`, `productVersionId`, `setupId`, `position`, associations `product`, `setup`;
   - `mn_recommendation_category_assignment`: `id`, `categoryId`, `categoryVersionId`, `setupId`, `position`, associations `category`, `setup`;
-  - `mn_recommendation_placement_setting`: `id`, `placement`, `salesChannelId`, `setupId`, `active`, associations `salesChannel`, `setup`;
+  - `mn_recommendation_placement_setting`: `id`, `placement`, `salesChannelId`, `setupId`, `active`, `boxSettings` (product box settings, see below, or null), associations `salesChannel`, `setup`;
   - the reverse associations `product.mnRecommendationAssignments` and `category.mnRecommendationAssignments` (in plain Admin API JSON under `extensions.mnRecommendationAssignments`).
 - **What deleting does** (database foreign keys and DAL flags):
   - a setup: its product and category assignments are deleted, placement settings keep their row with `setupId` set to null (the placement shows nothing);
@@ -55,7 +56,8 @@ Namespace `Mn\Recommendations`.
   - `recentlyViewed` and `alsoBought`: no settings; the config is empty, `null` or `{"v": 1}`.
   A config version, once released, is never reinterpreted.
 - **Placement names** `cart`, `offcanvasCart`, `checkout`, `autoRecentlyViewed`.
-- **Shopping Experiences:** the element type `mn-recommendations` and its slot config keys `setupId`, `source` (`fixed` or `assigned`), `boxLayout` (`standard`, `image`, `minimal`), `displayMode` (`standard`, `cover`, `contain`), `elMinWidth`; the block `mn-recommendations` (category Commerce) with its slot `recommendations`.
+- **Product box settings version 1** (placement field `boxSettings`, element slot key `boxSettings`): `{"v": 1, "size": "normal" | "compact", "parts": [...]}` with the parts `image`, `name`, `price`, `rating`, `variantCharacteristics`, `addToCart`; at least `name` or `image`. `null` (or no value) means the shop's full product box, unchanged. Admin API and Sync API writes of an invalid value are rejected on `/boxSettings/<n>` with the codes `mn-recommendations.boxSettings.errors.nameOrImageRequired` and `mn-recommendations.boxSettings.errors.invalid`. A released version is never reinterpreted.
+- **Shopping Experiences:** the element type `mn-recommendations` and its slot config keys `setupId`, `source` (`fixed` or `assigned`), `boxLayout` (`standard`, `image`, `minimal`), `displayMode` (`standard`, `cover`, `contain`), `elMinWidth`, `boxSettings` (product box settings; when set, they take precedence over `boxLayout` and `elMinWidth`); the block `mn-recommendations` (category Commerce) with its slot `recommendations`.
 - **Cache tags** set on HTTP-cached pages and invalidated by the plugin: `mn-recommendation-setup-<setup id>`, `mn-recommendation-placement-<placement name>`, `mn-recommendation-assignments`, `mn-recommendation-co-purchase`. Other extensions may invalidate them.
 - **Console command** `mn:recommendations:index-co-purchase` (option `--sales-channel-id`/`-s`, repeatable).
 - **Validation:** Admin API and Sync API writes of a setup with an unregistered type or an invalid config are rejected with one violation per error. An unregistered type is reported on `/type` with the code `mn-recommendations.setup.errors.unknownType`; a config that isn't a JSON object on `/config/0` with `mn-recommendations.setup.errors.invalidConfig`; each error key returned by the type's `validateConfig()` on `/config/<n>` (`n` is the key's index in the returned list), with the error key as the code. Writes from other sources (system context: migrations, seeds, other extensions' code) are not validated.
@@ -73,17 +75,18 @@ Namespace `Mn\Recommendations`.
 ### Storefront
 
 - **Templates:**
-  - `@MnRecommendations/storefront/component/mn-recommendations/recommendations.html.twig`, its variables `result` (a `RecommendationResult`), `boxLayout`, `displayMode`, `elMinWidth`, and its blocks `component_mn_recommendations`, `component_mn_recommendations_heading`, `component_mn_recommendations_slider`, `component_mn_recommendations_items`, `component_mn_recommendations_item`, `component_mn_recommendations_controls`;
-  - `@MnRecommendations/storefront/component/mn-recommendations/placeholder.html.twig`, its variables `placement`, `setupId`, `productId`, `parentProductId`, `requiresCookie`, `boxLayout`, `displayMode`, `elMinWidth`, and its block `component_mn_recommendations_placeholder`;
+  - `@MnRecommendations/storefront/component/mn-recommendations/recommendations.html.twig`, its variables `result` (a `RecommendationResult`), `boxLayout`, `displayMode`, `elMinWidth`, `boxSettings` (a `BoxSettings` or null; falls back to `result.boxSettings`), and its blocks `component_mn_recommendations`, `component_mn_recommendations_heading`, `component_mn_recommendations_slider`, `component_mn_recommendations_items`, `component_mn_recommendations_item`, `component_mn_recommendations_controls`;
+  - `@MnRecommendations/storefront/component/mn-recommendations/placeholder.html.twig`, its variables `placement`, `setupId`, `productId`, `parentProductId`, `requiresCookie`, `boxLayout`, `displayMode`, `elMinWidth`, `boxSettings` (a `Mn\Recommendations\Core\BoxSettings` object or null — not the stored array; only used by the Shopping Experiences element, placements use their saved settings), and its block `component_mn_recommendations_placeholder`;
   - the placement blocks `page_checkout_cart_mn_recommendations` (`page/checkout/cart/index.html.twig`), `component_offcanvas_cart_mn_recommendations` (`component/checkout/offcanvas-cart.html.twig`), `page_checkout_confirm_mn_recommendations` (`page/checkout/confirm/index.html.twig`);
   - the automatic recently-viewed block `mn_recommendations_auto_recently_viewed` and the recording block `mn_recommendations_recently_viewed_script` (`base.html.twig`);
   - the element blocks `element_mn_recommendations` and `element_mn_recommendations_item` (`element/cms-element-mn-recommendations.html.twig`).
 - **Page data:** the page extension `mnRecommendations` on the cart, off-canvas cart and confirm pages, with `result` (a `RecommendationResult`): `page.extensions.mnRecommendations.result`. It is only present when there is something to show.
+- **Store API data** of the Shopping Experiences element: `layout.boxSettings` (the box settings as JSON, or null) next to the existing layout options.
 - **JS plugins** `MnRecommendationWidget` and `MnRecentlyViewed`.
 - **Data attributes** `data-mn-recommendation-setup`, `data-mn-recommendation-placement`, `data-mn-recommendation-type`, `data-mn-recommendation-product` (on each product), `data-mn-recommendation-widget` and `data-mn-requires-cookie` (placeholders).
 - **Consent cookie** `mn-recently-viewed` (value `1`) in the cookie group *Comfort features*.
 - **Snippet keys** under `mnRecommendations` (storefront).
-- **CSS classes** `mn-recommendations`, `mn-recommendations-placement`, `mn-recommendations-placeholder` and `mn-recommendations-auto-recently-viewed` as hooks for styling. The markup inside them is not public.
+- **CSS classes** `mn-recommendations`, `mn-recommendations-placement`, `mn-recommendations-placeholder`, `mn-recommendations-auto-recently-viewed` and `mn-recommendations-compact` (compact product boxes) as hooks for styling. The classes `mn-recommendations-box` and `mn-recommendations-box-link` on the slider items are internal. The markup inside them is not public.
 
 ## What is not
 
@@ -94,7 +97,8 @@ Namespace `Mn\Recommendations`.
 - The request attribute `mn_recommendations.recently_viewed_element` and the template variable `mnAutoRecentlyViewed`.
 - The Shopping Experiences block template `block/cms-block-mn-recommendations.html.twig` and its blocks `block_mn_recommendations`, `block_mn_recommendations_inner`; override the element blocks instead.
 - Markup and CSS inside the blocks. Override blocks; don't depend on the HTML they render today.
-- Administration components other than the naming conventions above (the setups module, the placements tab, the assignment cards, the element's config).
+- Administration components other than the naming conventions above (the setups module, the placements tab, the assignment cards, the element's config, the box settings editor).
+- The internal product box template `component/mn-recommendations/product-box.html.twig`, the widget's query parameters `boxSize`/`boxParts`, `LayoutOptions` and `PlacementSettings::boxSettings()`.
 
 ## Versions
 
@@ -124,6 +128,7 @@ Known dependencies on Shopware internals:
 | Recording recently viewed | `base.html.twig` block `base_body_script` | product views aren't recorded |
 | Automatic block, page decision | `Shopware\Storefront\Event\StorefrontRenderEvent`; the route names `frontend.checkout.confirm.page`, `frontend.checkout.finish.page` and the prefix `frontend.account.` (pages without the block); the path prefixes `/widgets/` and `/_esi/` (partial responses) | the block could show on the confirm, finish or account pages, or inside partial responses; covered by integration tests |
 | Cart placements | the blocks `page_checkout_cart` (`page/checkout/cart/index.html.twig`), `component_offcanvas_cart_actions` (`component/checkout/offcanvas-cart.html.twig`), `page_checkout_confirm` (`page/checkout/confirm/index.html.twig`); the events `CheckoutCartPageLoadedEvent`, `OffcanvasCartPageLoadedEvent`, `CheckoutConfirmPageLoadedEvent` | the placement is missing on that page; covered by integration tests |
+| Product box settings | `component/product/card/box-standard.html.twig` blocks `component_product_box_badges`, `_image`, `_rating`, `_name`, `_variant_characteristics`, `_description`, `_price`, `_action`; the core price markup (`.product-price-tax-link`, `.list-price-percentage`, `.regulation-price`) | a part can't be switched off, or compact boxes look different |
 | Product presentation | `component/product/card/box.html.twig`, the product slider markup and its JS plugin (`data-product-slider`) | recommendations look different from the shop's product sliders |
 | Consent | `Shopware\Core\Content\Cookie\Event\CookieGroupCollectEvent` and the group `cookie.groupComfortFeatures` | the consent option is missing, so recently viewed records nothing |
 | Rule-based "same category" | `CategoryBreadcrumbBuilder::getProductSeoCategory()` (main category, else SEO category) and `product.categoriesRo` | another category is used as "the" category |

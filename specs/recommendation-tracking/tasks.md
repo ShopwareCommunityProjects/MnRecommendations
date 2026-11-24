@@ -15,7 +15,7 @@ Target version 0.4.0. Test shop: dockware `tier-app` (Shopware 6.7.16), plugin i
 | T7 | Admin: statistics tab (filters, tables, CSV, route, privilege mapping) | T6 | R14, R15, R17, R20 | done |
 | T8 | Admin: statistics chart component | T6 | R16 | done |
 | T9 | Admin: setup 30-day summary and order line origin | T6, T7 | R18, R19, R20 | done |
-| T10 | Performance: R22 cases and statistics read timing | T3, T5, T6 | R22, R7 (volume) | todo |
+| T10 | Performance: R22 cases and statistics read timing | T3, T5, T6 | R22, R7 (volume) | done |
 | T11 | Acceptance: browser and admin checks, full suites, baselines | T2–T10 | all ACs | todo |
 | T12 | Public contract docs, README, CHANGELOG, version 0.4.0 | T2–T9 | R7, R11, R20 (docs) | todo |
 

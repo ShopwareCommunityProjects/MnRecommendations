@@ -7,6 +7,7 @@
  *   php tests/perf/measure.php <shop root> pages [--n=10] [--rounds=3] [--base-url=http://localhost]
  *                                         [--only=<case>,<case>] [--profile] [--json=<file>]
  *   php tests/perf/measure.php <shop root> indexer [--runs=3]
+ *   php tests/perf/measure.php <shop root> statistics [--runs=5] [--json=<file>]
  *
  * pages: for every case, the same request without and with one recommendation placement.
  *   Per round and case: switch the state (placement settings, the product's layout) through the
@@ -30,6 +31,23 @@
  *   --control: instead of the command, runs the same indexer inside an already open transaction
  *   (REPEATABLE READ; the isolation switch then doesn't apply, see docs/extending.md) and rolls it
  *   back. It must show the waits and locks, proving that the probe detects them.
+ *
+ * pages, FEAT-0004 (R22): pdp-tracking, order-tracking and track-beacon switch the setting
+ *   "Count recommendation statistics" (MnRecommendations.config.trackingEnabled) for the perf
+ *   sales channel between rounds instead of a placement; its sales-channel value is set aside
+ *   first (also into the state file) and restored at the end. order-tracking places a real order
+ *   per request (customer with 10 products, cart refilled before each request, a 10-entry origin
+ *   cookie and consent) and checks the attributed origin rows of each order (10 with, 0 without);
+ *   `seed-catalogue.php remove` deletes those orders. track-beacon is informational (no limit).
+ *
+ * statistics (FEAT-0004, needs `seed-catalogue.php seed-statistics`): times the Admin API's
+ *   reader (StatisticsReader::read() plus currency() and json_encode() of the response) for
+ *   every filter: period 7, 30, 90 days and the full 13 months, all sales channels and one, all
+ *   setups and one, series split none/setup/placement; --runs measured calls per filter after one
+ *   cold call; peak memory per call (memory_reset_peak_usage()). Also the setup summary and an
+ *   order's origins, and EXPLAIN / EXPLAIN ANALYZE of the reader's SQL for "all sales channels,
+ *   no setup filter, 13 months" (captured through a DBAL logging middleware, so the explained
+ *   statements are exactly the reader's).
  */
 
 use Doctrine\DBAL\Connection;
@@ -45,8 +63,8 @@ error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 
 $root = $argv[1] ?? '';
 $mode = $argv[2] ?? '';
-if ($root === '' || !is_file($root . '/vendor/autoload.php') || !in_array($mode, ['pages', 'indexer', 'control-build'], true)) {
-    fwrite(STDERR, "Usage: php tests/perf/measure.php <shop root> pages|indexer [options]\n");
+if ($root === '' || !is_file($root . '/vendor/autoload.php') || !in_array($mode, ['pages', 'indexer', 'statistics', 'control-build'], true)) {
+    fwrite(STDERR, "Usage: php tests/perf/measure.php <shop root> pages|indexer|statistics [options]\n");
     exit(2);
 }
 $options = [];
@@ -215,6 +233,144 @@ if ($mode === 'indexer') {
     exit(0);
 }
 
+// ============================================================================================ statistics
+if ($mode === 'statistics') {
+    $statistics = $state['statistics'] ?? null;
+    if (!is_array($statistics) || !isset($statistics['setupIds'], $statistics['salesChannelIds'])) {
+        fwrite(STDERR, "No statistics data: run tests/perf/seed-catalogue.php <shop root> seed-statistics first.\n");
+        exit(1);
+    }
+    $runs = max(1, (int) ($options['runs'] ?? 5));
+    $reader = $container->get(Mn\Recommendations\Tracking\StatisticsReader::class);
+    assert($reader instanceof Mn\Recommendations\Tracking\StatisticsReader);
+    $statSetupIds = $strList($statistics['setupIds']);
+    $oneSetup = $statSetupIds[0];
+
+    $today = Mn\Recommendations\Tracking\StatisticsReader::today();
+    $todayDay = $today->format('Y-m-d');
+    $earliest = Mn\Recommendations\Tracking\TrackingConventions::retentionCutoff($today);
+    $periods = [
+        '7 days' => $today->modify('-6 days')->format('Y-m-d'),
+        '30 days' => $today->modify('-29 days')->format('Y-m-d'),
+        '90 days' => $today->modify('-89 days')->format('Y-m-d'),
+        '13 months' => $earliest,
+    ];
+    $volume = [
+        'dailyStatRows' => (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_daily_stat'),
+        'dailyStatRowsInPeriod13Months' => (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_daily_stat WHERE day >= :from', ['from' => $earliest]),
+        'originRows' => (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_order_line_origin'),
+        'attributedOrders' => (int) $connection->fetchOne('SELECT COUNT(DISTINCT order_id) FROM mn_recommendation_order_line_origin'),
+        'orders' => (int) $connection->fetchOne("SELECT COUNT(*) FROM `order` WHERE order_number LIKE 'MNPERF-O-%'"),
+        'salesChannelsWithRows' => (int) $connection->fetchOne('SELECT COUNT(DISTINCT sales_channel_id) FROM mn_recommendation_daily_stat'),
+        'setupsWithRows' => (int) $connection->fetchOne('SELECT COUNT(DISTINCT setup_id) FROM mn_recommendation_daily_stat'),
+    ];
+    $log('Volume: ' . json_encode($volume));
+
+    /**
+     * One call as the Admin API makes it: read(), currency(), the JSON response body.
+     *
+     * @return array{ms: float, peakMb: float, bytes: int}
+     */
+    $timed = static function (callable $call): array {
+        gc_collect_cycles();
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $started = hrtime(true);
+        $body = json_encode($call(), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+        $ms = (hrtime(true) - $started) / 1e6;
+
+        return ['ms' => $ms, 'peakMb' => (memory_get_peak_usage() - $before) / 1048576, 'bytes' => strlen($body)];
+    };
+    $measure = static function (callable $call) use ($timed, $runs, $median): array {
+        $cold = $timed($call);
+        $times = [];
+        $peak = $cold['peakMb'];
+        for ($i = 0; $i < $runs; ++$i) {
+            $result = $timed($call);
+            $times[] = $result['ms'];
+            $peak = max($peak, $result['peakMb']);
+        }
+
+        return ['firstMs' => round($cold['ms'], 1), 'medianMs' => round($median($times), 1), 'maxMs' => round(max([0.0, ...$times]), 1), 'peakMb' => round($peak, 1), 'responseKb' => round($cold['bytes'] / 1024, 1)];
+    };
+
+    $results = [];
+    foreach ($periods as $periodName => $from) {
+        foreach (['all channels' => null, 'one channel' => $salesChannelId] as $channelName => $channel) {
+            foreach (['all setups' => null, 'one setup' => $oneSetup] as $setupName => $setup) {
+                foreach (['none', 'setup', 'placement'] as $split) {
+                    $name = sprintf('%s, %s, %s, split %s', $periodName, $channelName, $setupName, $split);
+                    $result = $measure(static fn (): array => [
+                        ...$reader->read($channel, $setup, $from, $todayDay, 'impressions', $split),
+                        'currency' => $reader->currency(),
+                    ]);
+                    $results[] = ['period' => $periodName, 'channel' => $channelName, 'setup' => $setupName, 'split' => $split, ...$result];
+                    $log(sprintf('%-58s first %7.1f ms, median %7.1f ms, max %7.1f ms, peak %6.1f MB, %7.1f KB',
+                        $name, $result['firstMs'], $result['medianMs'], $result['maxMs'], $result['peakMb'], $result['responseKb']));
+                }
+            }
+        }
+    }
+    $summary = $measure(static fn (): array => $reader->setupSummary($oneSetup));
+    $log(sprintf('setup summary (30 days, all channels): median %.1f ms, peak %.1f MB', $summary['medianMs'], $summary['peakMb']));
+    $originOrder = $connection->fetchOne('SELECT LOWER(HEX(order_id)) FROM mn_recommendation_order_line_origin LIMIT 1');
+    $orderOrigins = is_string($originOrder) ? $measure(static fn (): array => $reader->orderOrigins($originOrder)) : null;
+    if ($orderOrigins !== null) {
+        $log(sprintf('order origins: median %.1f ms', $orderOrigins['medianMs']));
+    }
+
+    // the reader's own SQL for "all sales channels, no setup filter, 13 months, split setup", captured and explained
+    $sqlLogger = new class extends Psr\Log\AbstractLogger {
+        /** @var list<array<string, mixed>> */
+        public array $records = [];
+
+        public function log($level, string|Stringable $message, array $context = []): void
+        {
+            if (isset($context['sql'])) {
+                $this->records[] = $context;
+            }
+        }
+    };
+    $configuration = new Doctrine\DBAL\Configuration();
+    $configuration->setMiddlewares([new Doctrine\DBAL\Logging\Middleware($sqlLogger)]);
+    $loggedConnection = Doctrine\DBAL\DriverManager::getConnection($connection->getParams(), $configuration);
+    (new Mn\Recommendations\Tracking\StatisticsReader($loggedConnection))->read(null, null, $earliest, $todayDay, 'impressions', 'setup');
+    $explained = [];
+    foreach ($sqlLogger->records as $record) {
+        $sql = (string) $record['sql'];
+        $what = str_contains($sql, 'mn_recommendation_order_line_origin') && str_contains($sql, 'state_machine_state') ? 'origins'
+            : (str_contains($sql, 'mn_recommendation_daily_stat') ? 'daily totals' : null);
+        if ($what === null) {
+            continue;
+        }
+        $params = array_values(is_array($record['params'] ?? null) ? $record['params'] : []);
+        $types = array_values(is_array($record['types'] ?? null) ? $record['types'] : []);
+        $explained[] = [
+            'what' => $what,
+            'sql' => preg_replace('/\s+/', ' ', $sql),
+            'explain' => $connection->fetchAllAssociative('EXPLAIN ' . $sql, $params, $types),
+            'tree' => (string) $connection->fetchOne('EXPLAIN FORMAT=TREE ' . $sql, $params, $types),
+            'analyze' => (string) $connection->fetchOne('EXPLAIN ANALYZE ' . $sql, $params, $types),
+        ];
+    }
+    foreach ($explained as $entry) {
+        echo PHP_EOL . '--- EXPLAIN (' . $entry['what'] . '): ' . $entry['sql'] . PHP_EOL;
+        foreach ($entry['explain'] as $row) {
+            echo sprintf("  %-8s type=%-7s key=%-22s rows=%-9s filtered=%-6s extra=%s\n", $row['table'], $row['type'] ?? '', $row['key'] ?? 'NULL', $row['rows'] ?? '', $row['filtered'] ?? '', $row['Extra'] ?? '');
+        }
+        echo $entry['analyze'] . PHP_EOL;
+    }
+
+    $out = ['environment' => $environment, 'date' => date('c'), 'runs' => $runs, 'volume' => $volume, 'results' => $results,
+        'setupSummary' => $summary, 'orderOrigins' => $orderOrigins, 'explain' => $explained];
+    if (isset($options['json'])) {
+        file_put_contents($options['json'], json_encode($out, JSON_PRETTY_PRINT));
+    }
+    $slowest = max(array_column($results, 'medianMs'));
+    $log(sprintf('Slowest filter (median): %.1f ms', $slowest));
+    exit(0);
+}
+
 // ============================================================================================ pages
 $n = max(1, (int) ($options['n'] ?? 10));
 $rounds = max(1, (int) ($options['rounds'] ?? 3));
@@ -252,11 +408,12 @@ register_shutdown_function(static function () use ($cookieDir): void {
     }
 });
 /**
- * @param array<string, string>|null $post
+ * @param array<string, string>|string|null $post form fields, or a raw body
+ * @param list<string> $headers additional request headers
  *
  * @return array{status: int, ttfb: float, body: string, headers: string}
  */
-$request = static function (string $session, string $path, ?string $cookies = null, ?array $post = null) use ($baseUrl, $cookieDir): array {
+$request = static function (string $session, string $path, ?string $cookies = null, array|string|null $post = null, array $headers = []) use ($baseUrl, $cookieDir): array {
     $curl = curl_init($baseUrl . $path);
     if ($curl === false) {
         throw new RuntimeException('curl_init failed');
@@ -269,14 +426,14 @@ $request = static function (string $session, string $path, ?string $cookies = nu
         CURLOPT_COOKIEFILE => $jar,
         CURLOPT_COOKIEJAR => $jar,
         CURLOPT_TIMEOUT => 120,
-        CURLOPT_HTTPHEADER => str_starts_with($path, '/widgets/') || str_contains($path, 'offcanvas') ? ['X-Requested-With: XMLHttpRequest'] : [],
+        CURLOPT_HTTPHEADER => [...(str_starts_with($path, '/widgets/') || str_contains($path, 'offcanvas') ? ['X-Requested-With: XMLHttpRequest'] : []), ...$headers],
     ]);
     if ($cookies !== null && $cookies !== '') {
         curl_setopt($curl, CURLOPT_COOKIE, $cookies);
     }
     if ($post !== null) {
         curl_setopt($curl, CURLOPT_POST, true);
-        curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($post));
+        curl_setopt($curl, CURLOPT_POSTFIELDS, is_string($post) ? $post : http_build_query($post));
     }
     $response = curl_exec($curl);
     if (!is_string($response)) {
@@ -368,11 +525,29 @@ if (!isset($state['placementSnapshot'])) {
     $snapshot = $state['placementSnapshot'];
     assert(is_array($snapshot));
 }
-$current = ['placements' => null, 'layout' => null];
+// FEAT-0004: the sales channel's value of "Count recommendation statistics", set aside like the placements
+$systemConfig = $container->get(Shopware\Core\System\SystemConfig\SystemConfigService::class);
+assert($systemConfig instanceof Shopware\Core\System\SystemConfig\SystemConfigService);
+$trackingKey = Mn\Recommendations\Tracking\TrackingConventions::CONFIG_KEY;
+if (!isset($state['trackingSnapshot'])) {
+    $raw = $connection->fetchOne(
+        'SELECT configuration_value FROM system_config WHERE configuration_key = :key AND sales_channel_id = UNHEX(:sc)',
+        ['key' => $trackingKey, 'sc' => $salesChannelId],
+    );
+    $decoded = is_string($raw) ? json_decode($raw, true) : null;
+    $state['trackingSnapshot'] = ['exists' => is_string($raw), 'value' => is_array($decoded) ? ($decoded['_value'] ?? null) : null];
+    $saveState($state);
+}
+$current = ['placements' => null, 'layout' => null, 'tracking' => null];
 /**
  * @param array<string, string> $placements placement => setup id (others off)
+ * @param bool|null $tracking the sales channel's tracking setting (null: leave as it is)
  */
-$apply = static function (array $placements, string $layout) use (&$current, $placementNames, $placementRepository, $productRepository, $connection, $salesChannelId, $layoutIds, $productId, $parentProductId, $context): void {
+$apply = static function (array $placements, string $layout, ?bool $tracking = null) use (&$current, $placementNames, $placementRepository, $productRepository, $connection, $salesChannelId, $layoutIds, $productId, $parentProductId, $context, $systemConfig, $trackingKey): void {
+    if ($tracking !== null && $current['tracking'] !== $tracking) {
+        $systemConfig->set($trackingKey, $tracking, $salesChannelId);
+        $current['tracking'] = $tracking;
+    }
     if ($current['placements'] !== $placements) {
         if ($current['placements'] === null) {
             $connection->executeStatement('DELETE FROM mn_recommendation_placement_setting WHERE sales_channel_id = UNHEX(:sc)', ['sc' => $salesChannelId]);
@@ -395,7 +570,14 @@ $apply = static function (array $placements, string $layout) use (&$current, $pl
         $current['layout'] = $layout;
     }
 };
-$restore = static function () use ($connection, $salesChannelId, $placementRepository, $productRepository, $productId, $parentProductId, $layoutIds, &$state, $saveState, $context, $log): void {
+$restore = static function () use ($connection, $salesChannelId, $placementRepository, $productRepository, $productId, $parentProductId, $layoutIds, &$state, $saveState, $context, $log, $systemConfig, $trackingKey): void {
+    $tracking = $state['trackingSnapshot'] ?? null;
+    if (is_array($tracking)) {
+        // a missing value is deleted again (set(null)), so the value for all sales channels applies as before
+        $systemConfig->set($trackingKey, $tracking['exists'] ? $tracking['value'] : null, $salesChannelId);
+        unset($state['trackingSnapshot']);
+        $log(sprintf('Restored the sales channel\'s tracking setting (%s).', $tracking['exists'] ? json_encode($tracking['value']) : 'not set'));
+    }
     $snapshot = $state['placementSnapshot'] ?? [];
     assert(is_array($snapshot));
     $connection->executeStatement('DELETE FROM mn_recommendation_placement_setting WHERE sales_channel_id = UNHEX(:sc)', ['sc' => $salesChannelId]);
@@ -463,9 +645,82 @@ $cases = [
         'cookies' => $viewerCookies, 'withoutCookies' => 'mn-recently-viewed-list=' . implode('_', $historyEntries),
         'without' => [['autoRecentlyViewed' => $recentlyViewed], 'base', 204], 'with' => [['autoRecentlyViewed' => $recentlyViewed], 'base'], 'marker' => $productMarker],
 ];
-if ($only !== null) {
-    $cases = array_intersect_key($cases, $only);
+
+// FEAT-0004 (R22): the same requests with "Count recommendation statistics" off and on ('tracking' => true)
+$originTable = Mn\Recommendations\Tracking\TrackingConventions::TABLE_ORDER_LINE_ORIGIN;
+// the cart's 10 products, clicked in the cart placement of the ruleBased setup, newest first; with consent (7-day window)
+$originCookies = static function () use ($cartProductIds, $ruleBased): string {
+    $now = time();
+    $entries = [];
+    foreach ($cartProductIds as $i => $id) {
+        $entries[] = $id . '.' . $ruleBased . '.cart.-.' . base_convert((string) ($now - 60 * ($i + 1)), 10, 36);
+    }
+
+    return 'mn-recommendation-statistics=1; mn-recommendation-origins=1~' . base_convert((string) $now, 10, 36) . '~' . implode('_', $entries);
+};
+$beaconEvents = [];
+foreach ([[$ruleBased, 'mn-recommendations', 'product'], [$alsoBought, 'mn-recommendations', 'product'], [$ruleBased, 'cart', ''], [$alsoBought, 'offcanvasCart', '']] as [$setup, $placement, $pageType]) {
+    $beaconEvents[] = ['t' => 'i', 's' => $setup, 'p' => $placement, 'g' => $pageType];
 }
+foreach (['c', 'c', 'a', 'i', 'i', 'c'] as $i => $type) {
+    $beaconEvents[] = ['t' => $type, 's' => $i % 2 === 0 ? $ruleBased : $alsoBought, 'p' => 'mn-recommendations', 'g' => 'product'];
+}
+$beaconBody = json_encode(['v' => 1, 'e' => $beaconEvents], JSON_THROW_ON_ERROR);
+$browserAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+$dailyClicks = static fn (): int => (int) $connection->fetchOne(
+    'SELECT COALESCE(SUM(clicks), 0) FROM mn_recommendation_daily_stat WHERE setup_id IN (UNHEX(:a), UNHEX(:b))',
+    ['a' => $ruleBased, 'b' => $alsoBought],
+);
+$dumpResponse = static function (string $name, string $variant, array $response): string {
+    $file = sys_get_temp_dir() . '/mn-perf-failed-' . $name . '-' . $variant . '.html';
+    file_put_contents($file, $response['headers'] . $response['body']);
+
+    return $file;
+};
+$cases += [
+    'pdp-tracking' => ['what' => 'product page with the element (fixed ruleBased), tracking off/on (mount, consent entry)', 'session' => 'guest', 'path' => $pdp,
+        'tracking' => true, 'limit' => 10,
+        'without' => [[], 'ruleBased'], 'with' => [[], 'ruleBased'], 'marker' => 'data-mn-recommendation-tracking="true"'],
+    'order-tracking' => ['what' => 'order placement, customer with 10 products, 10-entry origin cookie and consent, tracking off/on (attribution)', 'session' => 'customer', 'path' => '/checkout/order',
+        'tracking' => true, 'limit' => 10,
+        'without' => [[], 'base'], 'with' => [[], 'base'],
+        'send' => static function (string $variant) use ($fillCustomerCart, $cartProductIds, $request, $originCookies, $connection, $originTable, $dumpResponse): array {
+            $fillCustomerCart($cartProductIds);
+            $response = $request('customer', '/checkout/order', $originCookies(), ['tos' => 'on']);
+            if ($response['status'] !== 302 || preg_match('~^Location:\s*\S*/checkout/finish\?orderId=([0-9a-fA-F]{32})~mi', $response['headers'], $match) !== 1) {
+                throw new RuntimeException(sprintf('order-tracking/%s: status %d, no redirect to the finish page (response in %s)', $variant, $response['status'], $dumpResponse('order-tracking', $variant, $response)));
+            }
+            $origins = (int) $connection->fetchOne('SELECT COUNT(*) FROM `' . $originTable . '` WHERE order_id = UNHEX(:id)', ['id' => $match[1]]);
+            $lines = (int) $connection->fetchOne("SELECT COUNT(*) FROM order_line_item WHERE order_id = UNHEX(:id) AND type = 'product'", ['id' => $match[1]]);
+            $expected = $variant === 'with' ? count($cartProductIds) : 0;
+            if ($lines !== count($cartProductIds) || $origins !== $expected) {
+                throw new RuntimeException(sprintf('order-tracking/%s: %d product lines, %d origin rows, expected %d and %d', $variant, $lines, $origins, count($cartProductIds), $expected));
+            }
+
+            return $response;
+        }],
+    'track-beacon' => ['what' => 'informational: one beacon (10 events, 2 setups, 3 placements) to the counting endpoint, tracking off/on', 'session' => 'guest', 'path' => '/mn-recommendations/track',
+        'tracking' => true, 'limit' => null,
+        'without' => [[], 'base'], 'with' => [[], 'base'],
+        'send' => static function (string $variant) use ($request, $beaconBody, $browserAgent, $dailyClicks, $dumpResponse): array {
+            $before = $dailyClicks();
+            $response = $request('guest', '/mn-recommendations/track', null, $beaconBody, ['Content-Type: text/plain;charset=UTF-8', 'User-Agent: ' . $browserAgent]);
+            $added = $dailyClicks() - $before;
+            if ($response['status'] !== 204 || $added !== ($variant === 'with' ? 3 : 0)) {
+                throw new RuntimeException(sprintf('track-beacon/%s: status %d, %d clicks added (response in %s)', $variant, $response['status'], $added, $dumpResponse('track-beacon', $variant, $response)));
+            }
+
+            return $response;
+        }],
+];
+/**
+ * @var array<string, array{
+ *     what: string, session: string, path: string, marker?: string, cookies?: string, withoutCookies?: string, cart?: list<string>,
+ *     without: array{0: array<string, string>, 1: string, 2?: int}, with: array{0: array<string, string>, 1: string, 2?: int},
+ *     tracking?: bool, limit?: int|null, send?: Closure(string): array{status: int, ttfb: float, body: string, headers: string}
+ * }> $cases
+ */
+$cases = $only !== null ? array_intersect_key($cases, $only) : $cases;
 // product and category pages redirect to their SEO URL: measure that URL, not the redirect
 foreach ($cases as $name => $case) {
     if (!str_starts_with($case['path'], '/detail/') && !str_starts_with($case['path'], '/navigation/')) {
@@ -560,18 +815,29 @@ try {
             foreach ($variants as $variant) {
                 [$placements, $layout] = $case[$variant];
                 $expectedStatus = $case[$variant][2] ?? 200;
-                $apply($placements, $layout);
+                $apply($placements, $layout, isset($case['tracking']) ? $variant === 'with' : null);
                 $cookies = $variant === 'without' && isset($case['withoutCookies']) ? $case['withoutCookies'] : ($case['cookies'] ?? null);
                 for ($i = -2; $i < $n + ($profile && $round === 0 ? 1 : 0); ++$i) {
+                    if (isset($case['send'])) {
+                        // own request and checks (order placement, beacon)
+                        $response = $case['send']($variant);
+                        if ($i >= $n) {
+                            $profiles[$variant] = $readProfile($response['headers']);
+                        } elseif ($i >= 0) {
+                            $times[$variant][] = $response['ttfb'];
+                        }
+                        continue;
+                    }
                     $response = $request($case['session'], $case['path'], $cookies);
                     if ($response['status'] !== $expectedStatus) {
                         throw new RuntimeException(sprintf('%s/%s: status %d, expected %d', $name, $variant, $response['status'], $expectedStatus));
                     }
-                    $hasMarker = str_contains($response['body'], $case['marker']);
+                    $marker = $case['marker'] ?? throw new RuntimeException($name . ': a case without its own request needs a marker');
+                    $hasMarker = str_contains($response['body'], $marker);
                     if ($hasMarker !== ($variant === 'with')) {
                         $dump = sys_get_temp_dir() . '/mn-perf-failed-' . $name . '-' . $variant . '.html';
                         file_put_contents($dump, $response['headers'] . $response['body']);
-                        throw new RuntimeException(sprintf('%s/%s: marker %s %s (response in %s)', $name, $variant, $case['marker'], $hasMarker ? 'present' : 'missing', $dump));
+                        throw new RuntimeException(sprintf('%s/%s: marker %s %s (response in %s)', $name, $variant, $marker, $hasMarker ? 'present' : 'missing', $dump));
                     }
                     if ($variant === 'with') {
                         $rendered = substr_count($response['body'], $productMarker);
@@ -584,15 +850,22 @@ try {
                 }
             }
         }
+        if (isset($case['send'])) {
+            // the case changed the customer's cart (an order empties it)
+            $customerCart = null;
+        }
         $without = $median($times['without']);
         $with = $median($times['with']);
+        // R28: 100 ms per placement; FEAT-0004 R22: 10 ms; null: informational
+        $limit = array_key_exists('limit', $case) ? $case['limit'] : 100;
         $results[$name] = [
             'what' => $case['what'],
             'n' => count($times['with']),
             'medianWithoutMs' => round($without, 1),
             'medianWithMs' => round($with, 1),
             'deltaMs' => round($with - $without, 1),
-            'pass' => $with - $without <= 100,
+            'limitMs' => $limit,
+            'pass' => $limit === null ? null : $with - $without <= $limit,
             'productsRendered' => $rendered,
             'profile' => $profiles,
         ];
@@ -611,9 +884,10 @@ $summary = [
     'orders' => (int) $connection->fetchOne("SELECT COUNT(*) FROM `order` WHERE order_number LIKE 'MNPERF-O-%'"),
     'results' => $results,
 ];
-echo PHP_EOL . sprintf("%-28s %10s %10s %10s %6s\n", 'case', 'without', 'with', 'delta', 'R28');
+echo PHP_EOL . sprintf("%-28s %10s %10s %10s %6s %6s\n", 'case', 'without', 'with', 'delta', 'limit', 'result');
 foreach ($results as $name => $result) {
-    echo sprintf("%-28s %8.1fms %8.1fms %8.1fms %6s\n", $name, $result['medianWithoutMs'], $result['medianWithMs'], $result['deltaMs'], $result['pass'] ? 'pass' : 'FAIL');
+    echo sprintf("%-28s %8.1fms %8.1fms %8.1fms %6s %6s\n", $name, $result['medianWithoutMs'], $result['medianWithMs'], $result['deltaMs'],
+        $result['limitMs'] === null ? '-' : $result['limitMs'], $result['pass'] === null ? 'info' : ($result['pass'] ? 'pass' : 'FAIL'));
 }
 if (isset($options['json'])) {
     file_put_contents($options['json'], json_encode($summary, JSON_PRETTY_PRINT));

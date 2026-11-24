@@ -20,6 +20,7 @@ Written during the flow. Read by /retro and /evolve.
 | T7 (with T8, T9, one run) | 0 (no reviewer by sizing rule; orchestrator checked screenshots EN/DE) | no | statistics as a view of the list page; card checks the privilege itself; order origin in block sw_order_line_items_grid_column_payload_options | none |
 | T8 | 0 (same run) | no | isLoading prop | none |
 | T9 | 0 (same run) | no | see T7 | none |
+| T10 | 0 (measurement task, no reviewer) | pending owner decision (statistics read > 1 s from 90 days, all channels) | 5th sales channel created by the seed; in-process timing | none |
 
 ## Outcome
 - Acceptance criteria met first time:

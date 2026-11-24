@@ -34,3 +34,6 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T9 | implementer [LEARNING] | Extending a core Twig block that is one branch of a v-if/v-else-if/v-else chain must not add siblings after {% parent %}; wrap or use an inner block. |
 | 2026-11-24 | T7–T9 | implementer [LEARNING] | Admin order detail creates a draft order version on every open; cleanup must remove draft order/version rows. Locale switching in Playwright: wait after login, navigate by hash only. |
 | 2026-11-24 | T7 | orchestrator (screenshots) | Placements table still scrolls horizontally at 1440 px for long element labels ("Conversion" cut); a deleted setup with only daily rows shows "Unknown setup" (no name snapshot). Cosmetic, left for owner feedback. |
+| 2026-11-24 | T10 | implementer [LEARNING] | Check opcache cache_full before perf runs; restart the FPM master with kill -USR2 (service reload does nothing in dockware); full OPcache explained a 30 % drift. |
+| 2026-11-24 | T10 | implementer [LEARNING] | Aggregate-on-read statistics over ~2 M dense daily rows exceed 1 s from 90 days (3 temp-table GROUP BYs per request); the volume check belongs in planning (LRN-0013/0029). |
+| 2026-11-24 | T10 | implementer [LEARNING] | Capture a reader's real SQL for EXPLAIN through a DBAL logging middleware instead of copying it into the harness. |

@@ -1,8 +1,8 @@
-# Performance (R28, R29)
+# Performance (R28, R29; FEAT-0004 R22)
 
 R28: a page with one recommendation placement may take at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. R29 adds the automatic recently-viewed block, which appears on most pages.
 
-Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end.
+Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end. FEAT-0004 (recommendation statistics) was measured on 2026-11-24: see [FEAT-0004](#feat-0004-recommendation-statistics-r22-and-the-statistics-read).
 
 ## Result
 
@@ -259,6 +259,74 @@ Times: run 2.
 A theme whose own typography makes compact boxes taller is adjusted in that theme, not in this plugin. Both custom themes compile with the final stylesheet (`theme:compile` on a throwaway sales channel, 2026-11-24).
 
 **When a full run is due again:** as soon as a change loads extra data per product box (another association, media, reviews, prices), adds a query per placement or per product, or changes the candidate searches, run `tests/perf` again and compare each case with the table above (same run, LRN-0009).
+
+## FEAT-0004: recommendation statistics (R22) and the statistics read
+
+R22: with *Count recommendation statistics* on, a page request takes at most 10 ms longer (median server time), under the R28 conditions above. Measured on 2026-11-24 (FEAT-0004 T10) in the same test shop, `APP_ENV=prod`, `SHOPWARE_HTTP_CACHE_ENABLED=0`, the perf seed (13,000 product rows, 50,000 orders), N = 30 per state in 3 alternating rounds of 10. The only difference between the states is the setting `MnRecommendations.config.trackingEnabled` of the perf sales channel (off → on); how the cases work: [`tests/perf/README.md`](../tests/perf/README.md#feat-0004-the-r22-cases-and-the-statistics-read).
+
+### R22: met
+
+| Case | What | Without | With | Delta | Runs 1 / 2 / 3 | R22 (≤ 10 ms) |
+|---|---|---:|---:|---:|---|---|
+| `pdp-tracking` | product page with the element (fixed `ruleBased`, 8 products): tracking mount and consent entry | 76.8 | 76.5 | −0.2 | −0.4 / −0.6 / −0.2 | pass |
+| `order-tracking` | order placement, logged-in customer with 10 products, consent and a 10-entry origin cookie: 10 origin rows written per order | 324.4 | 327.9 | +3.5 | +5.8 / −5.8 / +3.5 | pass |
+| `track-beacon` | informational: one beacon with 10 events (2 setups, 3 placements) | 15.6 ¹ | 17.0 | +1.3 | +1.9 / +2.1 / +1.3 | – |
+
+Times: run 3 (representative, see "Baselines"). Every response was checked: the mount present "with" and absent "without"; every order redirected to the finish page with 10 product lines and 10 origin rows "with", 0 "without"; every beacon answered 204 and added its 3 clicks "with", none "without".
+
+¹ With the setting off the route answers 204 without reading the body: the baseline is the fixed cost of a storefront request. The beacon is sent by the browser in the background (`sendBeacon`), after the page and never on the path of a click, so its 17 ms are no page time.
+
+- The page pays nothing measurable: the mount is one hidden element, and the consent entry is one more entry in the cookie group.
+- The order pays the attribution: one query to normalise the products to their families, one for the setups, one multi-row insert. Its delta is inside the noise of an order placement (run 2 was 5.8 ms faster *with*).
+
+### Baselines
+
+| Request (without) | Run 1 | Run 2 | Run 3 | T15b (2026-11-23) | T15 |
+|---|---:|---:|---:|---:|---:|
+| product page with the element (`pdp-ruleBased-fixed` "with" / `pdp-tracking` "without") | 125.0 / 127.6 | 125.1 / 128.8 | 76.2 / 76.8 | 96.2 | 84.7 |
+| product page, base layout (`pdp-ruleBased-fixed`) | 107.1 | 105.9 | 59.5 | 79.0 | 62.7 |
+| cart, 10 products (`cart-alsoBought`) | 196.2 | 196.9 | 144.9 | 161.3 | 146.2 |
+| confirm page, 10 products (`confirm-alsoBought`) | 268.5 | 263.2 | 209.5 | 225.0 | 215.6 |
+| widget request without consent (`widget-auto`, 204) | 47.5 | 47.5 | 16.5 | 20.1 | 18.6 |
+
+All 18 FEAT-0001 cases ran in each run, before the FEAT-0004 cases; their deltas match the table above (run 3: +17 to +22 ms on product pages, +10 to +11 ms for `alsoBought` on cart, off-canvas and confirm, +76 to +83 ms for the `ruleBased` and fallback cart paths; all pass R28).
+
+**Runs 1 and 2 were 30–37 % slower, with every request about 26 ms or more slower, including the 204 widget request. The cause: PHP-FPM's OPcache was full** (`opcache.memory_consumption` 128 MB, `cache_full: true`, 36 out-of-memory restarts since the container started). After `cache:clear` the new prod cache's files (compiled container, Twig templates) didn't fit and were compiled again on every request. `service php8.2-fpm reload` did *not* reset it in this container (the workers kept running); a graceful restart of the master (`kill -USR2 <php-fpm master pid>`) did. Run 3 ran with an empty OPcache (93 MB used afterwards, 3,638 scripts) and its baselines are within the drift band of T15 and faster than T15b. The unexplained drift of T15b ("every request was slower than in T15") was probably the same. The R22 deltas were within limits in all three runs: the full OPcache slowed both states alike.
+
+**Before measuring, check that the OPcache isn't full** (`opcache_get_status(false)['cache_full']` from a PHP-FPM request), and restart the PHP-FPM master after switching `APP_ENV`.
+
+### Statistics read: not met for large unfiltered periods (follow-up)
+
+`measure.php statistics` on the volume of the PRD (100 setups × 10 placements × 5 sales channels × 395 days = 1,975,004 daily total rows, dense: every combination has a row every day) and order line origins for 10 % of the 50,000 orders (11,160 rows, 5,116 orders). Times of `StatisticsReader::read()` + `currency()` + JSON encoding, in-process (the Admin API adds HTTP and authentication); median of 5 calls after a first call (the first calls were at most 86 ms slower than the median, in the 2.6 s case: the InnoDB buffer pool of 128 MB was warm enough).
+
+| Period | Sales channels | Setups | Split none | Split setup | Split placement | Peak memory |
+|---|---|---|---:|---:|---:|---:|
+| 7 days | all | all | 73 | 87 | 85 | 1.1 MB |
+| 7 days | one | all | 45 | 49 | 48 | 1.1 MB |
+| 7 days | all / one | one | 2 / 1 | 2 / 1 | 2 / 1 | 0.1 MB |
+| 30 days | all | all | 218 | 342 | 349 | 3.5 MB |
+| 30 days | one | all | 107 | 124 | 120 | 3.5 MB |
+| 30 days | all / one | one | 30 / 2 | 31 / 3 | 31 / 3 | 0.4 MB |
+| 90 days | all | all | 597 | **1,174** | **1,232** | 10.1 MB |
+| 90 days | one | all | 276 | 326 | 313 | 10.1 MB |
+| 90 days | all / one | one | 39 / 6 | 41 / 6 | 42 / 8 | 1.0 MB |
+| 13 months | all | all | **2,591** | **5,517** | **5,865** | 33.8 MB |
+| 13 months | one | all | **1,420** | **1,951** | **1,989** | 33.8 MB |
+| 13 months | all / one | one | 94 / 19 | 97 / 20 | 98 / 25 | 3.5 MB |
+
+Times in ms; peak memory is the highest of the row. Setup summary (R18, 30 days, all sales channels): 31 ms. An order's origins (R19): 0.1 ms.
+
+- **Target (≤ 1 s for every filter up to 90 days): not met** for 90 days, all sales channels, all setups with the chart split by setup (1.17 s) or by placement (1.23 s). Every filter with one sales channel or one setup, and every 7- and 30-day filter, is well below.
+- **13 months, all sales channels, split by setup (the T6 review case): 5.5 s, peak memory 33.8 MB.** Memory is no problem; the time is.
+- **Where the time goes: the daily totals, not the orders.** `read()` runs three aggregations over `mn_recommendation_daily_stat` (per setup, per placement, and the daily series). Each reads every row of the period through the primary key range on `day` and groups in a temporary table (`EXPLAIN`: `type=range`, `key=PRIMARY`, `Using temporary`). For 13 months and all sales channels: 1.19 s per setup, 1.18 s per placement, and 3.46 s for the series per day and setup (39,502 groups); about 0.35 s of each is reading the 1.98 M rows, the rest is grouping. The sales channel is not part of the key prefix, so one sales channel still reads every row of the period and keeps a fifth.
+- **The origin query is not a full scan of the origin table** (`EXPLAIN ANALYZE`, all sales channels, no setup, 13 months): MySQL starts from the order states (26 not `cancelled`), reads every order in those states through `order`'s `idx.state_index` (48,681 index lookups, covering) and looks up each order's origins by `idx_order`; 52 ms in total. `idx_channel_ordered` and `idx_setup_ordered` are not used. Its cost depends on the number of orders in the shop, not on the period or the number of attributed orders, so it grows linearly with the order count (about 1 ms per 1,000 orders here).
+- PHP's share (distinct orders per group, the series arrays, JSON) is small: the sum of the SQL times above is the measured time within a few percent.
+
+Not fixed in this task (FEAT-0004 T10 only measures). Starting points for the follow-up: one aggregation per request instead of three (or the series derived from the table query), an index or table shape that serves "period, all sales channels" without the temporary table, and an `ordered_at` index for the origins (which would also make their cost independent of the shop's order count).
+
+### Cleanup
+
+`seed-catalogue.php remove` deleted all statistics data (daily totals and origins of every perf setup, the 100 stat setups, the extra headless sales channel), the 232 orders the `order-tracking` runs placed for the perf customer, and the rest of the perf seed. Afterwards `mn_recommendation_daily_stat` and `mn_recommendation_order_line_origin` were empty, the setting was back to "not set" for the sales channel and `false` for all sales channels, and the shop back in `APP_ENV=dev`.
 
 ## Reproduce
 

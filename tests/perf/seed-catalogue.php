@@ -6,6 +6,8 @@
  *   php tests/perf/seed-catalogue.php <shop root> seed [--products=10000] [--orders=50000]
  *   php tests/perf/seed-catalogue.php <shop root> status
  *   php tests/perf/seed-catalogue.php <shop root> remove
+ *   php tests/perf/seed-catalogue.php <shop root> seed-statistics [--stat-setups=100] [--stat-channels=5] [--stat-days=395] [--attributed=10]
+ *   php tests/perf/seed-catalogue.php <shop root> remove-statistics
  *
  * seed (idempotent: creates only what is missing; run it again after an interruption):
  *   - categories "MNPERF Catalogue" > 5 groups > 25 leaves under the first storefront's navigation;
@@ -33,6 +35,20 @@
  * starting with MNPERF. remove deletes all of it (also carts holding perf products, their SEO URLs,
  * search keywords and the log entries naming the perf customer), restores placement settings that measure.php set aside (if a run was
  * interrupted), rebuilds the co-purchase pairs and clears the cache.
+ *
+ * seed-statistics (FEAT-0004, after seed; idempotent): the volume of recommendation statistics
+ * the statistics view must handle:
+ *   - --stat-setups setups "MNPERF stat setup nnn" (inactive ruleBased, assigned nowhere);
+ *   - daily totals for every day of --stat-days (today included, UTC) x --stat-channels sales
+ *     channels x those setups x 10 placements (the element with its 5 page types, cart,
+ *     offcanvasCart, checkout, autoRecentlyViewed, exampleCheckoutFinish): 100 x 10 x 5 x 395 =
+ *     1,975,000 rows by default. Missing sales channels are created as inactive headless channels
+ *     "MNPERF Statistics channel n";
+ *   - order line origins for --attributed % of the perf orders (every 10th order by default,
+ *     its first two product lines), spread over the stat setups and placements.
+ * remove-statistics deletes them again (daily totals and origins of every MNPERF setup, the
+ * stat setups, the extra channels); remove does that too, and also deletes the orders that
+ * measure.php's order-tracking case placed for the perf customer.
  */
 
 use Doctrine\DBAL\ArrayParameterType;
@@ -62,13 +78,13 @@ const MN_PERF_CUSTOMER_EMAIL = 'mn-perf@example.com';
 
 $root = $argv[1] ?? '';
 $mode = $argv[2] ?? 'status';
-if ($root === '' || !is_file($root . '/vendor/autoload.php') || !in_array($mode, ['seed', 'status', 'remove'], true)) {
-    fwrite(STDERR, "Usage: php tests/perf/seed-catalogue.php <shop root> seed|status|remove [--products=10000] [--orders=50000]\n");
+if ($root === '' || !is_file($root . '/vendor/autoload.php') || !in_array($mode, ['seed', 'status', 'remove', 'seed-statistics', 'remove-statistics'], true)) {
+    fwrite(STDERR, "Usage: php tests/perf/seed-catalogue.php <shop root> seed|status|remove|seed-statistics|remove-statistics [--products=10000] [--orders=50000]\n");
     exit(2);
 }
 $options = [];
 foreach (array_slice($argv, 3) as $argument) {
-    if (preg_match('/^--(products|orders)=(\d+)$/', $argument, $match) === 1) {
+    if (preg_match('/^--(products|orders|stat-setups|stat-channels|stat-days|attributed)=(\d+)$/', $argument, $match) === 1) {
         $options[$match[1]] = (int) $match[2];
     }
 }
@@ -138,9 +154,188 @@ if ($mode === 'status') {
         'setups' => $connection->fetchOne("SELECT COUNT(*) FROM mn_recommendation_setup WHERE name LIKE 'MNPERF %'"),
         'layouts' => $connection->fetchOne("SELECT COUNT(*) FROM cms_page_translation WHERE name LIKE 'MNPERF %'"),
         'coPurchasePairs' => $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_co_purchase'),
+        'statSetups' => $connection->fetchOne("SELECT COUNT(*) FROM mn_recommendation_setup WHERE name LIKE 'MNPERF stat setup %'"),
+        'dailyStatRows' => $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_daily_stat'),
+        'orderLineOrigins' => $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_order_line_origin'),
+        'perfCustomerOrders' => $connection->fetchOne('SELECT COUNT(*) FROM order_customer WHERE email = :email', ['email' => MN_PERF_CUSTOMER_EMAIL]),
         'stateFile' => is_file($stateFile),
     ];
     echo json_encode($status, JSON_PRETTY_PRINT) . PHP_EOL;
+    exit(0);
+}
+
+// --------------------------------------------------------------------------------------------- statistics (FEAT-0004)
+$statSetupCount = $options['stat-setups'] ?? 100;
+$statChannelCount = $options['stat-channels'] ?? 5;
+$statDays = $options['stat-days'] ?? 395;
+$attributedPercent = max(1, min(100, $options['attributed'] ?? 10));
+$statPlacements = [
+    ['mn-recommendations', 'product'], ['mn-recommendations', 'category'], ['mn-recommendations', 'home'], ['mn-recommendations', 'landing'], ['mn-recommendations', 'other'],
+    ['cart', ''], ['offcanvasCart', ''], ['checkout', ''], ['autoRecentlyViewed', ''], ['exampleCheckoutFinish', ''],
+];
+
+$removeStatistics = static function () use ($connection, $repository, $context, $log): void {
+    // every MNPERF setup: the stat setups, and the setups the measurement's beacons and orders used
+    $setupIds = array_map('strval', $connection->fetchFirstColumn("SELECT id FROM mn_recommendation_setup WHERE name LIKE 'MNPERF %'"));
+    if ($setupIds !== []) {
+        $log('Deleting the daily totals and order line origins of the perf setups');
+        foreach (['mn_recommendation_daily_stat', 'mn_recommendation_order_line_origin'] as $table) {
+            do {
+                $deleted = $connection->executeStatement('DELETE FROM ' . $table . ' WHERE setup_id IN (:ids) LIMIT 20000', ['ids' => $setupIds], ['ids' => ArrayParameterType::BINARY]);
+            } while ($deleted > 0);
+        }
+    }
+    $statSetups = array_map('strval', $connection->fetchFirstColumn("SELECT LOWER(HEX(id)) FROM mn_recommendation_setup WHERE name LIKE 'MNPERF stat setup %'"));
+    if ($statSetups !== []) {
+        $log(sprintf('Deleting %d stat setups', count($statSetups)));
+        $repository('mn_recommendation_setup')->delete(array_map(static fn (string $id): array => ['id' => $id], $statSetups), $context);
+    }
+    $channels = array_map('strval', $connection->fetchFirstColumn("SELECT DISTINCT LOWER(HEX(sales_channel_id)) FROM sales_channel_translation WHERE name LIKE 'MNPERF Statistics channel %'"));
+    if ($channels !== []) {
+        $log(sprintf('Deleting %d perf sales channel(s)', count($channels)));
+        $repository('sales_channel')->delete(array_map(static fn (string $id): array => ['id' => $id], $channels), $context);
+    }
+};
+
+if ($mode === 'remove-statistics') {
+    $removeStatistics();
+    $left = (int) $connection->fetchOne("SELECT COUNT(*) FROM mn_recommendation_setup WHERE name LIKE 'MNPERF stat setup %'")
+        + (int) $connection->fetchOne("SELECT COUNT(*) FROM sales_channel_translation WHERE name LIKE 'MNPERF Statistics channel %'");
+    $log(sprintf('Left: %d daily total rows, %d order line origins (all, not only perf), %d stat setups and channels.',
+        (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_daily_stat'), (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_order_line_origin'), $left));
+    exit($left === 0 ? 0 : 1);
+}
+
+if ($mode === 'seed-statistics') {
+    $started = microtime(true);
+    $state = is_file($stateFile) ? json_decode((string) file_get_contents($stateFile), true) : null;
+    if (!is_array($state) || !isset($state['setupIds'])) {
+        fwrite(STDERR, "Run seed first.\n");
+        exit(1);
+    }
+
+    // sales channels: existing ones first (storefront channel first), then inactive headless perf channels
+    $channelIds = array_map('strval', $connection->fetchFirstColumn(
+        'SELECT LOWER(HEX(id)) FROM sales_channel ORDER BY id = UNHEX(:sc) DESC, created_at LIMIT ' . $statChannelCount,
+        ['sc' => $salesChannelId],
+    ));
+    $source = $connection->fetchAssociative(
+        'SELECT LOWER(HEX(language_id)) AS language, LOWER(HEX(currency_id)) AS currency, LOWER(HEX(payment_method_id)) AS payment,
+                LOWER(HEX(shipping_method_id)) AS shipping, LOWER(HEX(country_id)) AS country, LOWER(HEX(navigation_category_id)) AS nav,
+                LOWER(HEX(customer_group_id)) AS customer_group
+         FROM sales_channel WHERE id = UNHEX(:id)',
+        ['id' => $salesChannelId],
+    );
+    assert(is_array($source));
+    for ($i = count($channelIds) + 1; count($channelIds) < $statChannelCount; ++$i) {
+        $id = $perfId('stat-channel:' . $i);
+        if ($existingIds('sales_channel', [$id]) === []) {
+            $log('Creating the inactive headless sales channel MNPERF Statistics channel ' . $i);
+            $repository('sales_channel')->create([[
+                'id' => $id,
+                'typeId' => Defaults::SALES_CHANNEL_TYPE_API,
+                'name' => 'MNPERF Statistics channel ' . $i,
+                'accessKey' => Shopware\Core\Framework\Api\Util\AccessKeyHelper::generateAccessKey('sales-channel'),
+                'active' => false,
+                'languageId' => $source['language'],
+                'currencyId' => $source['currency'],
+                'paymentMethodId' => $source['payment'],
+                'shippingMethodId' => $source['shipping'],
+                'countryId' => $source['country'],
+                'navigationCategoryId' => $source['nav'],
+                'customerGroupId' => $source['customer_group'],
+                'languages' => [['id' => $source['language']]],
+                'currencies' => [['id' => $source['currency']]],
+                'paymentMethods' => [['id' => $source['payment']]],
+                'shippingMethods' => [['id' => $source['shipping']]],
+                'countries' => [['id' => $source['country']]],
+            ]], $context);
+        }
+        $channelIds[] = $id;
+    }
+
+    $setups = [];
+    for ($i = 0; $i < $statSetupCount; ++$i) {
+        $setups[] = $perfId('stat-setup:' . $i);
+    }
+    $missing = array_values(array_diff($setups, $existingIds('mn_recommendation_setup', $setups)));
+    if ($missing !== []) {
+        $log(sprintf('Creating %d stat setups', count($missing)));
+        $repository('mn_recommendation_setup')->create(array_map(static fn (string $id): array => [
+            'id' => $id,
+            'name' => sprintf('MNPERF stat setup %03d', (int) array_search($id, $setups, true)),
+            'type' => 'ruleBased',
+            'active' => false,
+            'maxProducts' => 8,
+            'config' => ['v' => 1, 'rules' => [['type' => 'sameCategory']]],
+            'heading' => 'MNPERF stat',
+        ], $missing), $context);
+    }
+
+    // daily totals: one INSERT ... SELECT per day (channels x setups x placements), INSERT IGNORE for re-runs
+    $placementSql = implode(' UNION ALL ', array_map(
+        static fn (array $p): string => 'SELECT ' . $connection->quote($p[0]) . ' AS placement, ' . $connection->quote($p[1]) . ' AS page_type',
+        $statPlacements,
+    ));
+    $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+    $log(sprintf('Writing daily totals: %d days x %d channels x %d setups x %d placements', $statDays, count($channelIds), count($setups), count($statPlacements)));
+    for ($day = $statDays - 1; $day >= 0; --$day) {
+        $connection->executeStatement(
+            'INSERT IGNORE INTO mn_recommendation_daily_stat (day, sales_channel_id, setup_id, placement, page_type, impressions, clicks, add_to_cart)
+             SELECT :day, c.id, s.id, p.placement, p.page_type, FLOOR(RAND() * 400), FLOOR(RAND() * 30), FLOOR(RAND() * 8)
+             FROM sales_channel c
+             CROSS JOIN mn_recommendation_setup s
+             CROSS JOIN (' . $placementSql . ') p
+             WHERE c.id IN (:channels) AND s.id IN (:setups)',
+            ['day' => $today->modify('-' . $day . ' days')->format('Y-m-d'), 'channels' => Uuid::fromHexToBytesList($channelIds), 'setups' => Uuid::fromHexToBytesList($setups)],
+            ['channels' => ArrayParameterType::BINARY, 'setups' => ArrayParameterType::BINARY],
+        );
+        if ($day % 50 === 0) {
+            $log(sprintf('  %d days left', $day));
+        }
+    }
+
+    // order line origins: every n-th perf order, its first two product lines
+    $every = (int) round(100 / $attributedPercent);
+    $setupNames = $connection->fetchAllKeyValue('SELECT LOWER(HEX(id)), name FROM mn_recommendation_setup WHERE id IN (:ids)', ['ids' => Uuid::fromHexToBytesList($setups)], ['ids' => ArrayParameterType::BINARY]);
+    $lines = $connection->fetchAllAssociative(
+        "SELECT li.id, li.version_id, li.order_id, li.order_version_id, o.sales_channel_id, o.order_date_time, o.currency_factor, li.price,
+                CAST(SUBSTRING(o.order_number, 10) AS UNSIGNED) AS number
+         FROM `order` o
+         INNER JOIN order_line_item li ON li.order_id = o.id AND li.order_version_id = o.version_id AND li.type = 'product' AND li.position <= 2
+         WHERE o.order_number LIKE 'MNPERF-O-%' AND o.version_id = :live AND MOD(CAST(SUBSTRING(o.order_number, 10) AS UNSIGNED), :every) = 0",
+        ['live' => Uuid::fromHexToBytes(Defaults::LIVE_VERSION), 'every' => $every],
+    );
+    $log(sprintf('Writing %d order line origins (every %dth perf order)', count($lines), $every));
+    $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.v');
+    foreach (array_chunk($lines, 1000) as $chunk) {
+        $rows = [];
+        $params = [];
+        foreach ($chunk as $line) {
+            $number = (int) $line['number'];
+            $setup = $setups[$number % count($setups)];
+            [$placement, $pageType] = $statPlacements[intdiv($number, count($setups)) % count($statPlacements)];
+            $price = json_decode((string) $line['price'], true);
+            $rows[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+            array_push($params, $line['id'], $line['version_id'], $line['order_id'], $line['order_version_id'], $line['sales_channel_id'],
+                Uuid::fromHexToBytes($setup), (string) ($setupNames[$setup] ?? ''), $placement, $pageType, (string) $line['order_date_time'],
+                (float) (is_array($price) ? ($price['totalPrice'] ?? 0) : 0), (float) $line['currency_factor'], $now);
+        }
+        $connection->executeStatement(
+            'INSERT IGNORE INTO mn_recommendation_order_line_origin (order_line_item_id, order_line_item_version_id, order_id, order_version_id, sales_channel_id,
+                setup_id, setup_name, placement, page_type, ordered_at, line_total_gross, currency_factor, created_at)
+             VALUES ' . implode(', ', $rows),
+            $params,
+        );
+    }
+
+    $state['statistics'] = ['setupIds' => $setups, 'salesChannelIds' => $channelIds, 'days' => $statDays];
+    file_put_contents($stateFile, json_encode($state, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+    chmod($stateFile, 0600);
+    $log(sprintf('Statistics seed done in %.0f s: %d daily total rows, %d order line origins (%d orders).', microtime(true) - $started,
+        (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_daily_stat'),
+        (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_order_line_origin'),
+        (int) $connection->fetchOne('SELECT COUNT(DISTINCT order_id) FROM mn_recommendation_order_line_origin')));
     exit(0);
 }
 
@@ -158,6 +353,37 @@ if ($mode === 'remove') {
         $rows = array_values(array_filter($snapshot, 'is_array'));
         if ($rows !== []) {
             $placements->upsert($rows, $context);
+        }
+    }
+
+    // the tracking setting set aside by an interrupted measure.php run (FEAT-0004)
+    $tracking = $state['trackingSnapshot'] ?? null;
+    if (is_array($tracking)) {
+        $log('Restoring the tracking setting set aside by measure.php');
+        $systemConfig = $container->get(Shopware\Core\System\SystemConfig\SystemConfigService::class);
+        assert($systemConfig instanceof Shopware\Core\System\SystemConfig\SystemConfigService);
+        $systemConfig->set('MnRecommendations.config.trackingEnabled', ($tracking['exists'] ?? false) ? ($tracking['value'] ?? null) : null, $salesChannelId);
+    }
+
+    $removeStatistics();
+
+    // orders placed through the storefront by measure.php's order-tracking case (with addresses,
+    // deliveries, transactions: deleted through the DAL; their state history by reference)
+    $customerOrders = array_map('strval', $connection->fetchFirstColumn(
+        'SELECT DISTINCT LOWER(HEX(order_id)) FROM order_customer WHERE email = :email OR customer_id = UNHEX(:id)',
+        ['email' => MN_PERF_CUSTOMER_EMAIL, 'id' => $perfId('customer')],
+    ));
+    if ($customerOrders !== []) {
+        $log(sprintf('Deleting %d order(s) the perf customer placed', count($customerOrders)));
+        foreach (array_chunk($customerOrders, 100) as $chunk) {
+            $bytes = Uuid::fromHexToBytesList($chunk);
+            $referenced = array_merge(
+                $bytes,
+                $connection->fetchFirstColumn('SELECT id FROM order_transaction WHERE order_id IN (:ids)', ['ids' => $bytes], ['ids' => ArrayParameterType::BINARY]),
+                $connection->fetchFirstColumn('SELECT id FROM order_delivery WHERE order_id IN (:ids)', ['ids' => $bytes], ['ids' => ArrayParameterType::BINARY]),
+            );
+            $connection->executeStatement('DELETE FROM state_machine_history WHERE referenced_id IN (:ids)', ['ids' => $referenced], ['ids' => ArrayParameterType::BINARY]);
+            $repository('order')->delete(array_map(static fn (string $id): array => ['id' => $id], $chunk), $context);
         }
     }
 
@@ -262,6 +488,11 @@ if ($mode === 'remove') {
     $exitCode = $console('cache:clear --no-interaction');
 
     // self-check: every kind of row the seed or a measurement writes
+    $perfSetupList = implode(', ', array_map(
+        static fn (string $key): string => '0x' . $perfId($key),
+        [...array_map(static fn (string $type): string => 'setup:' . $type, ['ruleBased', 'alsoBought', 'recentlyViewed', 'ruleBasedCategoryOnly']),
+            ...array_map(static fn (int $i): string => 'stat-setup:' . $i, range(0, max(0, $statSetupCount - 1)))],
+    ));
     $checks = [
         'products' => "SELECT COUNT(*) FROM product WHERE product_number LIKE 'MNPERF-%'",
         'orders' => "SELECT COUNT(*) FROM `order` WHERE order_number LIKE 'MNPERF-%'",
@@ -270,6 +501,10 @@ if ($mode === 'remove') {
         'categories' => "SELECT COUNT(*) FROM category_translation WHERE name LIKE 'MNPERF %'",
         'layouts' => "SELECT COUNT(*) FROM cms_page_translation WHERE name LIKE 'MNPERF %'",
         'customer' => "SELECT COUNT(*) FROM customer WHERE email = '" . MN_PERF_CUSTOMER_EMAIL . "'",
+        'orders of the perf customer' => "SELECT COUNT(*) FROM order_customer WHERE email = '" . MN_PERF_CUSTOMER_EMAIL . "'",
+        'stat setups and channels' => "SELECT (SELECT COUNT(*) FROM mn_recommendation_setup WHERE name LIKE 'MNPERF stat setup %') + (SELECT COUNT(*) FROM sales_channel_translation WHERE name LIKE 'MNPERF Statistics channel %')",
+        'daily totals of perf setups' => 'SELECT COUNT(*) FROM mn_recommendation_daily_stat WHERE setup_id IN (' . $perfSetupList . ')',
+        'order line origins of perf setups' => 'SELECT COUNT(*) FROM mn_recommendation_order_line_origin WHERE setup_id IN (' . $perfSetupList . ')',
         'manufacturers' => "SELECT COUNT(*) FROM product_manufacturer_translation WHERE name LIKE 'MNPERF %'",
         'property groups' => "SELECT COUNT(*) FROM property_group_translation WHERE name LIKE 'MNPERF %'",
         'search keywords' => "SELECT COUNT(*) FROM product_keyword_dictionary WHERE keyword LIKE 'mnperf%'",

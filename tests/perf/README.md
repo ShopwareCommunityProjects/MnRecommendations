@@ -1,6 +1,6 @@
-# Performance harness (R28, R29)
+# Performance harness (R28, R29; FEAT-0004 R22)
 
-Checks that a page with one recommendation placement takes at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. Results and their interpretation: [`docs/performance.md`](../../docs/performance.md).
+Checks that a page with one recommendation placement takes at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. FEAT-0004 adds three cases for recommendation statistics (R22: at most 10 ms with counting on) and a timing of the statistics read on about 2 million daily totals. Results and their interpretation: [`docs/performance.md`](../../docs/performance.md).
 
 Only for a test shop: the seed writes 13,000 product rows and 50,000 orders and switches the sales channel's placement settings while measuring. Never run it in a live shop.
 
@@ -22,10 +22,18 @@ php tests/perf/measure.php <shop root> pages --only=cart-alsoBought,pdp-auto --n
 php tests/perf/measure.php <shop root> indexer --runs=3
 php tests/perf/measure.php <shop root> indexer --runs=1 --control
 
-# 4. remove all test data (one command; also restores placement settings after an interrupted run,
-#    rebuilds the co-purchase pairs and clears the cache)
+# 4. FEAT-0004: statistics volume (after step 1; about 2 M daily totals, origins for 10 % of the orders), then the reader timing
+php tests/perf/seed-catalogue.php <shop root> seed-statistics      # --stat-setups=100 --stat-channels=5 --stat-days=395 --attributed=10
+php tests/perf/measure.php <shop root> statistics --runs=5 --json=/tmp/mn-perf-statistics.json
+php tests/perf/seed-catalogue.php <shop root> remove-statistics    # only the statistics data; `remove` includes it
+
+# 5. remove all test data (one command; also restores placement settings and the tracking setting after an
+#    interrupted run, deletes the statistics data and the orders placed by order-tracking, rebuilds the
+#    co-purchase pairs and clears the cache)
 php tests/perf/seed-catalogue.php <shop root> remove
 ```
+
+The R22 cases are part of `pages`: `--only=pdp-tracking,order-tracking,track-beacon`. Run them in the same run as a few FEAT-0001 cases (for example `pdp-ruleBased-fixed`, `confirm-alsoBought`) to compare the baselines with `docs/performance.md`.
 
 ## What the seed creates
 
@@ -57,6 +65,17 @@ How it is written, and why:
 - The HTTP cache must not hit. In `APP_ENV=dev` the cache pool is an in-memory array, so it never does. For `APP_ENV=prod` set `SHOPWARE_HTTP_CACHE_ENABLED=0` for the run. Checkout pages and widgets are never cached anyway.
 - For a prod run in a dev shop: put `APP_ENV=prod` and `SHOPWARE_HTTP_CACHE_ENABLED=0` into `.env.local`, run `bin/console cache:clear`, measure, then restore `.env.local` and clear the cache again. Without the HTTP cache Shopware sets no `sw-states` cookie, so the customer login is checked through `/account`.
 - At the start, the sales channel's placement settings are set aside (also in the state file) and restored at the end, even after an error.
+
+## FEAT-0004: the R22 cases and the statistics read
+
+- `pdp-tracking`: the product page with the element (fixed `ruleBased`), the setting *Count recommendation statistics* (`MnRecommendations.config.trackingEnabled`) off vs. on for the perf sales channel. Checked: the tracking mount (`data-mn-recommendation-tracking="true"`) present "with", absent "without". With the setting on, the page also renders the mount and collects the *Statistics* consent entry; the beacons themselves come from the browser later and are not part of the page request.
+- `order-tracking`: `POST /checkout/order` of the logged-in perf customer with 10 products (the cart is refilled before every request, outside the timing), with the consent cookie and a 10-entry origin cookie naming exactly those 10 products (setup `MNPERF ruleBased`, placement `cart`). Checked per request: a redirect to the finish page, 10 product lines, and 10 origin rows "with", 0 "without". Each request places a real order (with addresses, deliveries and transactions, about 72 per run, and Shopware's order mail to `mn-perf@example.com`); `remove` deletes those orders.
+- `track-beacon` (informational, no limit): one beacon (10 events for 2 setups and 3 placements, a desktop browser user agent: curl's would be dropped as a bot) to `POST /mn-recommendations/track`. Checked: 204, and 3 clicks added "with", none "without". With the setting off the route answers 204 right away, so the delta is the endpoint's own work (parse, setup check, one upsert).
+- The setting is set on the sales channel (not "All sales channels"); its previous value is set aside in the state file and restored at the end, also by `remove` after an interrupted run.
+
+`measure.php statistics` times `StatisticsReader` in-process, as the Admin API's controller calls it (`read()`, `currency()` and the JSON encoding of the response; no HTTP and no authentication): periods 7, 30 and 90 days and the full 13 months, all sales channels and the perf channel, all setups and one, series split none, setup and placement. Each filter: one first call (reported separately: the InnoDB buffer pool of a small test shop doesn't hold the 2 M rows), then `--runs` calls; median, maximum and peak memory (`memory_reset_peak_usage()` before each call). It also times the setup summary and an order's origins, and prints `EXPLAIN` and `EXPLAIN ANALYZE` of the reader's own SQL for "all sales channels, no setup filter, 13 months" (captured through a DBAL logging middleware on a second connection, so the explained statements are exactly what the reader runs).
+
+What `seed-statistics` writes: 100 inactive setups `MNPERF stat setup nnn`; daily totals for 395 days × 5 sales channels (the existing ones first; missing ones are created as inactive headless channels `MNPERF Statistics channel n`) × 100 setups × 10 placements (the element with its five page types, `cart`, `offcanvasCart`, `checkout`, `autoRecentlyViewed`, `exampleCheckoutFinish`), with random counters; and order line origins for every 10th perf order (its first two product lines), spread over those setups and placements. It writes with `INSERT … SELECT` per day, so it reads the setup and sales channel tables with locks (LRN-0008): a test shop only.
 
 ## How `measure.php indexer` checks for row locks
 

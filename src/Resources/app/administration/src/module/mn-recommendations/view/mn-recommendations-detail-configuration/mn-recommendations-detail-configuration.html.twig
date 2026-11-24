@@ -41,10 +41,10 @@
 
         {% block mn_recommendations_detail_configuration_no_config %}
         <p
-            v-else
+            v-else-if="noConfigText"
             class="mn-recommendations-detail-configuration__no-config"
         >
-            {{ setup.type ? $t('mn-recommendations.detail.textNoConfig') : $t('mn-recommendations.detail.textNoType') }}
+            {{ noConfigText }}
         </p>
         {% endblock %}
     </mt-card>

@@ -91,6 +91,7 @@
             "cardTitleConfig": "Einstellungen des Typs",
             "textNoType": "Wähle zuerst im Tab \"Allgemein\" einen Typ aus.",
             "textNoConfig": "Dieser Typ hat keine Einstellungen.",
+            "textConfigUnavailable": "Die Einstellungen dieses Typs können nicht angezeigt werden, weil der Typ nicht verfügbar ist. Die gespeicherte Konfiguration bleibt unverändert.",
             "titleConfigErrors": "Die Konfiguration ist ungültig",
             "cardTitleExclusions": "Ausschlüsse",
             "labelExcludeOutOfStock": "Nicht vorrätige Produkte ausschließen",

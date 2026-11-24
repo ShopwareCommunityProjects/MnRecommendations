@@ -11,11 +11,17 @@ import { label } from '../../service/registry';
  * is rendered when registered, with the props config, setup, disabled and errors; its
  * update:config event is passed on to the page, which stores the config. Types without
  * such a component get a short text instead. The page owns loading and saving.
+ *
+ * A new field edited here must also be added to NEW_SETUP_FIELDS in
+ * page/mn-recommendations-detail/index.js (discard prompt on the create page).
  */
 Shopware.Component.register('mn-recommendations-detail-configuration', {
     template,
 
-    emits: ['change-type', 'update:config'],
+    // The page passes one shared set of props and listeners to both tabs; only the used ones are declared.
+    inheritAttrs: false,
+
+    emits: ['update:config'],
 
     props: {
         setup: {
@@ -75,6 +81,25 @@ Shopware.Component.register('mn-recommendations-detail-configuration', {
             }
 
             return name;
+        },
+
+        // Shown instead of a config component: no type yet, type not available
+        // (types failed to load or the stored type isn't registered), or a type without settings.
+        noConfigText() {
+            if (!this.setup.type) {
+                return this.$t('mn-recommendations.detail.textNoType');
+            }
+
+            if (this.typesLoadFailed || (this.types.length > 0 && !this.currentType)) {
+                return this.$t('mn-recommendations.detail.textConfigUnavailable');
+            }
+
+            if (!this.currentType) {
+                // Types are still loading.
+                return '';
+            }
+
+            return this.$t('mn-recommendations.detail.textNoConfig');
         },
 
         isShopperSpecificHint() {

@@ -5,6 +5,14 @@ import { configErrorMessages } from '../../service/config-errors';
 const { Mixin } = Shopware;
 const { mapPropertyErrors } = Shopware.Component.getComponentHelper();
 
+/**
+ * The fields a new setup is compared on to decide whether leaving the create page
+ * needs the discard prompt (a new entity always differs from its empty origin).
+ * Every field the views mn-recommendations-detail-general and
+ * mn-recommendations-detail-configuration edit must be listed here.
+ */
+const NEW_SETUP_FIELDS = ['name', 'type', 'heading', 'maxProducts', 'active', 'excludeOutOfStock', 'excludeInCart', 'config'];
+
 const TAB_ROUTES = {
     general: 'mn-recommendations.detail.tabs.general',
     configuration: 'mn-recommendations.detail.tabs.configuration',
@@ -18,9 +26,13 @@ const TAB_ROUTES = {
  * type may need its config before the first save.
  *
  * This page owns loading, saving, the language switch, shortcuts and leaving with
- * unsaved changes (prompt, then the changes are discarded). The views get
- * setup, types, typesLoadFailed, configErrors, canEdit and isLoading as props and
- * edit the setup entity; they emit change-type and update:config.
+ * unsaved changes (prompt, then the changes are discarded), also when another
+ * setup is opened while this one has changes. Switching tabs never prompts.
+ *
+ * The router-view passes one shared set of props and listeners to both views:
+ * props setup, types, typesLoadFailed, configErrors, canEdit, isLoading; events
+ * change-type, update:config. Each view declares only what it uses and sets
+ * inheritAttrs: false, so the rest doesn't fall through to its root element.
  */
 Shopware.Component.register('mn-recommendations-detail', {
     template,
@@ -163,19 +175,21 @@ Shopware.Component.register('mn-recommendations-detail', {
         this.createdComponent();
     },
 
-    // Switching tabs keeps the changes; leaving the page asks first (as sw-settings-rule-detail).
+    // Leaving the page asks first when there are unsaved changes (as sw-settings-rule-detail).
     beforeRouteLeave(to, from, next) {
-        if (this.forceLeave || !this.hasUnsavedChanges()) {
-            this.forceLeave = false;
-            this.discardChanges();
+        this.guardUnsavedChanges(to, next);
+    },
+
+    // The router reuses this component for another setup (detail/:id) and for the tabs:
+    // opening another setup asks like leaving; switching tabs keeps the changes.
+    beforeRouteUpdate(to, from, next) {
+        if (to.params.id === from.params.id) {
             next();
 
             return;
         }
 
-        this.nextRoute = to;
-        this.isDisplayingLeaveWarning = true;
-        next(false);
+        this.guardUnsavedChanges(to, next);
     },
 
     methods: {
@@ -226,11 +240,23 @@ Shopware.Component.register('mn-recommendations-detail', {
             }
         },
 
+        guardUnsavedChanges(to, next) {
+            if (this.forceLeave || !this.hasUnsavedChanges()) {
+                this.forceLeave = false;
+                this.discardChanges();
+                next();
+
+                return;
+            }
+
+            this.nextRoute = to;
+            this.isDisplayingLeaveWarning = true;
+            next(false);
+        },
+
         // A new setup always differs from its empty origin; compare with the defaults instead.
         newSetupSnapshot() {
-            const { name, type, heading, maxProducts, active, excludeOutOfStock, excludeInCart, config } = this.setup;
-
-            return JSON.stringify({ name, type, heading, maxProducts, active, excludeOutOfStock, excludeInCart, config });
+            return JSON.stringify(NEW_SETUP_FIELDS.map((field) => this.setup[field] ?? null));
         },
 
         hasUnsavedChanges() {

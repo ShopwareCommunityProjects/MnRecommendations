@@ -9,6 +9,9 @@ const { mapPropertyErrors } = Shopware.Component.getComponentHelper();
  * (translated per language, R26), maximum number of products, active, and a banner
  * for a stored type that isn't registered any more. Fields in sw-container as in
  * sw-promotion-v2-detail-base. The page owns loading and saving.
+ *
+ * A new field edited here must also be added to NEW_SETUP_FIELDS in
+ * page/mn-recommendations-detail/index.js (discard prompt on the create page).
  */
 Shopware.Component.register('mn-recommendations-detail-general', {
     template,
@@ -17,7 +20,10 @@ Shopware.Component.register('mn-recommendations-detail-general', {
         Shopware.Mixin.getByName('placeholder'),
     ],
 
-    emits: ['change-type', 'update:config'],
+    // The page passes one shared set of props and listeners to both tabs; only the used ones are declared.
+    inheritAttrs: false,
+
+    emits: ['change-type'],
 
     props: {
         setup: {
@@ -35,12 +41,6 @@ Shopware.Component.register('mn-recommendations-detail-general', {
             type: Boolean,
             required: false,
             default: false,
-        },
-
-        configErrors: {
-            type: Array,
-            required: false,
-            default: () => [],
         },
 
         canEdit: {

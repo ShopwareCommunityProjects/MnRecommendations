@@ -25,7 +25,7 @@ Rules for all tasks:
 | T11 | Admin: setups list aligned with the core list structure | T10 | R11, R12, R13 | todo |
 | T12 | Public contract docs, example plugin proof, changelog and version | T1, T4, T5, T9 | R9 | todo |
 | T13 | Final acceptance: all ACs, themes, screenshots, system docs | T6, T8, T9, T11, T12 | R1–R13 | todo |
-| T14 | Fix: setup heading shown in every language without a default-language row (FEAT-0001 R26 bug, added during build) | T10 | R13, FEAT-0001 R26 | todo |
+| T14 | Fix: setup heading shown in every language without a default-language row (FEAT-0001 R26 bug, added during build) | T10 | R13, FEAT-0001 R26 | done |
 
 Waves:
 1. T1, T2, T3, T7, T10 (no shared files).
@@ -358,7 +358,7 @@ Waves:
 ## T14: Fix: setup heading shown in every language without a default-language row (added during build)
 - **Why:** found in T10 (2026-11-23): a setup created without a heading in the system default language returns `heading: null` / `translated.heading: null` in every language, although the German translation row exists. The admin's changeset drops null/'' on create, so the default row is never written. Likely also hides headings in the storefront (FEAT-0001 R26).
 - **Goal:** a heading saved in any language is read back in that language in the admin and the storefront, for new and existing setups.
-- **Owns files:** `src/Entity/Setup/**` and/or a write subscriber in `src/Core/**` (no changes to T1's BoxSettings files), a migration only if existing data needs repair, `tests/Unit/Entity/**`, `tests/Integration/Core/SetupHeadingTranslationTest.php`.
+- **Owns files:** `src/Entity/Setup/**` and/or a write subscriber in `src/Core/**` (no changes to T1's BoxSettings files), a migration only if existing data needs repair, `src/Resources/config/services/setup-translation.php` (added at review), `tests/Unit/Entity/**`, `tests/Integration/Core/SetupHeadingTranslationTest.php`.
 - **Depends on:** T10 (reported), none technically.
 - **Requirements:** FEAT-0002 R13 (texts), FEAT-0001 R26.
 - **Done when:**

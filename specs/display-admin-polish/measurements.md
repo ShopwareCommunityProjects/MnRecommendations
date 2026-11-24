@@ -4,7 +4,7 @@ Measured on 2026-11-23/24 in the dev shop (Shopware 6.7.16, `APP_ENV=dev`, headl
 
 Two rounds:
 - **Round 1** (English): today's boxes in all three themes, and a first compact prototype. Its catalogue had 16 products (plain, list price, graduated prices, reference price, list + reference price), 12 rendered per place.
-- **Round 2** (after review; English and German, default theme and custom theme B): the final compact prototype on a catalogue with all price shapes below. Custom theme A was not re-measured: its reference-price height is fixed in that theme (architecture "Resolved" 9, task T15).
+- **Round 2** (after review; English and German, default theme and custom theme B): the final compact prototype on a catalogue with all price shapes below. Custom theme A was not re-measured (theme-specific adjustments are outside this repository, architecture "Resolved" 9).
 
 Price shapes in round 2 (each a product of the catalogue; 18 products are recommended per place, so "per row" is never limited by the number of products, and the height check covers every shape, also outside the first row):
 

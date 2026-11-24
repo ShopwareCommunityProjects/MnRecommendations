@@ -7,6 +7,16 @@
     - boxLayout    product box layout: standard (default), image, minimal
     - displayMode  image display mode: standard (default), cover, contain
     - elMinWidth   minimum product box width (default 300px)
+    - boxSettings  Mn\Recommendations\Core\BoxSettings (optional): the box size and parts saved for
+                   the element; takes precedence over result.boxSettings (the placement's settings)
+
+    Without box settings (neither the variable nor result.boxSettings), the boxes and slider
+    options are exactly those of the first release (R5). With box settings, each product is
+    rendered by product-box.html.twig with the saved parts (boxLayout is ignored); the compact
+    size adds the class mn-recommendations-compact and the compact slider options (min width
+    and gutter, elMinWidth is ignored); normal size keeps elMinWidth. A box without the
+    add-to-cart part links to the product as a whole. Item classes with box settings:
+    mn-recommendations-box, plus mn-recommendations-box-link without add-to-cart.
 
     Each product box wrapper carries data-mn-recommendation-setup, -placement and -type (R24).
     Public blocks: component_mn_recommendations_*.
@@ -20,8 +30,12 @@
         {% set mnPlacement = result.placement %}
         {% set mnType = result.type %}
         {% set mnHeading = result.heading %}
+        {#- whitespace control on the tags added for box settings: without them the output stays byte-identical (R5) #}
+        {%- set mnBox = boxSettings ?? result.boxSettings %}
+        {%- set mnCompact = mnBox is not null and mnBox.isCompact() %}
+        {%- set mnBoxLink = mnBox is not null and not mnBox.has('addToCart') %}
 
-        <div class="mn-recommendations cms-element-product-slider"
+        <div class="mn-recommendations cms-element-product-slider{% if mnCompact %} mn-recommendations-compact{% endif %}"
              data-mn-recommendation-setup="{{ mnSetupId }}"
              data-mn-recommendation-placement="{{ mnPlacement }}"
              data-mn-recommendation-type="{{ mnType }}">
@@ -36,7 +50,7 @@
 
             {% block component_mn_recommendations_slider %}
                 {% set mnSliderOptions = {
-                    productboxMinWidth: mnMinWidth,
+                    productboxMinWidth: mnCompact ? '110px' : mnMinWidth,
                     slider: {
                         controls: true,
                         nav: false,
@@ -44,7 +58,7 @@
                         autoplay: false,
                         autoplayButtonOutput: false,
                         ariaLive: true,
-                        gutter: 30,
+                        gutter: mnCompact ? 12 : 30,
                         loop: false,
                         rewind: true
                     }
@@ -61,16 +75,25 @@
                         <div class="product-slider-container" data-product-slider-container="true">
                             {% for product in result.products %}
                                 {% block component_mn_recommendations_item %}
-                                    <div class="product-slider-item"
+                                    <div class="product-slider-item{% if mnBox is not null %} mn-recommendations-box{% endif %}{% if mnBoxLink %} mn-recommendations-box-link{% endif %}"
                                          data-mn-recommendation-setup="{{ mnSetupId }}"
                                          data-mn-recommendation-placement="{{ mnPlacement }}"
                                          data-mn-recommendation-type="{{ mnType }}"
                                          data-mn-recommendation-product="{{ product.id }}">
+                                        {% if mnBox is null -%}
                                         {% sw_include '@Storefront/storefront/component/product/card/box.html.twig' with {
                                             product: product,
                                             layout: mnBoxLayout,
                                             displayMode: mnDisplayMode
                                         } %}
+                                        {%- else %}
+                                        {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/product-box.html.twig' with {
+                                            product: product,
+                                            displayMode: mnDisplayMode,
+                                            mnBoxParts: mnBox.parts,
+                                            mnBoxCompact: mnCompact
+                                        } %}
+                                        {%- endif %}
                                     </div>
                                 {% endblock %}
                             {% endfor %}

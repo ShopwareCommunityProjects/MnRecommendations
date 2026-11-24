@@ -17,7 +17,11 @@
  *   and `src/service/http-client.service` (HttpClient, deprecated in 6.7: prefer fetch);
  * - fetch(), answering from `responses` and recording every request;
  * - document.cookie (a cookie jar), document.$emitter (subscribe/unsubscribe/publish,
- *   e.g. 'CookieConfiguration_Update'), document.body and querySelector(All) on fake elements;
+ *   e.g. 'CookieConfiguration_Update'), document.body and querySelector(All) on fake elements,
+ *   document.visibilityState, and add/removeEventListener + dispatchEvent on document and window
+ *   (events are plain objects: dispatchEvent({ type: 'click', target, button: 0 }));
+ * - installObservers(): fake IntersectionObserver and MutationObserver; installBeacon(): a fake
+ *   navigator.sendBeacon;
  * - fakeElement(): a small element with attributes, dataset, children, innerHTML/outerHTML
  *   records, insertAdjacentHTML, remove(), replaceWith() and event listeners.
  *
@@ -76,6 +80,29 @@ function env() {
 
 function kebab(name) {
     return String(name).replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+/** addEventListener/removeEventListener/dispatchEvent on a plain object (document, window). */
+function listenable(target) {
+    const listeners = new Map();
+    target.addEventListener = (type, callback) => {
+        if (!listeners.has(type)) {
+            listeners.set(type, []);
+        }
+        listeners.get(type).push(callback);
+    };
+    target.removeEventListener = (type, callback) => {
+        listeners.set(type, (listeners.get(type) ?? []).filter((listener) => listener !== callback));
+    };
+    target.dispatchEvent = (event) => {
+        for (const callback of [...(listeners.get(event.type) ?? [])]) {
+            callback(event);
+        }
+
+        return true;
+    };
+
+    return target;
 }
 
 class Emitter {
@@ -247,17 +274,35 @@ async function fetchStub(url, init = {}) {
     };
 }
 
+/**
+ * Simple selectors only: an optional tag, classes and attribute conditions, e.g. `a[href]`,
+ * `.mn-recommendations`, `[data-x]` or `[data-x="y"]` (no lists, no combinators).
+ */
 function matches(element, selector) {
-    const match = /^\[([\w-]+)(?:="([^"]*)")?\]$/.exec(selector.trim());
-    if (!match) {
-        throw new Error(`fakeElement supports only attribute selectors like [data-x] or [data-x="y"], not ${selector}`);
+    const match = /^([a-zA-Z][\w-]*)?((?:\.[\w-]+)*)((?:\[[\w-]+(?:="[^"]*")?\])*)$/.exec(selector.trim());
+    if (!match || selector.trim() === '') {
+        throw new Error(`fakeElement supports only simple selectors like a[href], .x, [data-x] or [data-x="y"], not ${selector}`);
+    }
+    const [, tag, classes, attributeConditions] = match;
+    if (tag && element.tagName !== tag.toUpperCase()) {
+        return false;
+    }
+    const own = String(element.getAttribute('class') ?? '').split(/\s+/);
+    if (classes && !classes.split('.').filter(Boolean).every((name) => own.includes(name))) {
+        return false;
+    }
+    for (const [, name, value] of attributeConditions.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)) {
+        if (!element.hasAttribute(name) || (value !== undefined && element.getAttribute(name) !== value)) {
+            return false;
+        }
     }
 
-    return element.hasAttribute(match[1]) && (match[2] === undefined || element.getAttribute(match[1]) === match[2]);
+    return true;
 }
 
 /**
- * A small stand-in for an HTML element.
+ * A small stand-in for an HTML element: attributes, classList, closest()/matches() and
+ * querySelector(All) with simple selectors, isConnected (attached to the current document.body).
  *
  * @param {{ tag?: string, attributes?: Record<string, string>, children?: object[] }} options
  */
@@ -265,6 +310,7 @@ export function fakeElement({ tag = 'div', attributes = {}, children = [] } = {}
     const attrs = new Map(Object.entries(attributes));
     const listeners = new Map();
     const element = {
+        nodeType: 1,
         tagName: tag.toUpperCase(),
         parentNode: null,
         children: [],
@@ -277,6 +323,36 @@ export function fakeElement({ tag = 'div', attributes = {}, children = [] } = {}
         setAttribute: (name, value) => attrs.set(name, String(value)),
         hasAttribute: (name) => attrs.has(name),
         removeAttribute: (name) => attrs.delete(name),
+        get parentElement() {
+            return element.parentNode;
+        },
+        get isConnected() {
+            let node = element;
+            while (node.parentNode) {
+                node = node.parentNode;
+            }
+
+            return node === globalThis.document?.body;
+        },
+        get classList() {
+            const names = () => String(attrs.get('class') ?? '').split(/\s+/).filter(Boolean);
+
+            return {
+                contains: (name) => names().includes(name),
+                add: (...added) => attrs.set('class', [...new Set([...names(), ...added])].join(' ')),
+                remove: (...removed) => attrs.set('class', names().filter((name) => !removed.includes(name)).join(' ')),
+            };
+        },
+        matches: (selector) => matches(element, selector),
+        closest(selector) {
+            for (let node = element; node; node = node.parentNode) {
+                if (node.nodeType === 1 && matches(node, selector)) {
+                    return node;
+                }
+            }
+
+            return null;
+        },
         get dataset() {
             const data = {};
             for (const [name, value] of attrs) {
@@ -366,6 +442,7 @@ export function installStorefront({ cookies = {}, responses = {}, body = fakeEle
 
     const document = {
         body,
+        visibilityState: 'visible',
         $emitter: new Emitter(),
         get cookie() {
             return [...current.cookies].map(([key, value]) => `${key}=${value}`).join('; ');
@@ -391,7 +468,9 @@ export function installStorefront({ cookies = {}, responses = {}, body = fakeEle
         querySelector: (selector) => body.querySelector(selector),
     };
 
+    listenable(document);
     globalThis.document = document;
+    listenable(globalThis);
     globalThis.location = { href: url.href, origin: url.origin, protocol: url.protocol, pathname: url.pathname };
     globalThis.fetch = fetchStub;
     globalThis.window = globalThis;
@@ -419,3 +498,95 @@ stub.classes.HttpClient = HttpClient;
 globalThis.window = globalThis;
 globalThis.PluginBaseClass = PluginBaseClass;
 globalThis.PluginManager = PluginManager;
+
+/**
+ * Fake IntersectionObserver and MutationObserver on window. Call after installStorefront().
+ *
+ * @returns {{ intersect: Function, mutate: Function, observing: Function }}
+ *   intersect(target, ratio, entry?): reports a visible ratio of target to every observer of it;
+ *   mutate(...addedNodes): reports added nodes to every mutation observer;
+ *   remove(...removedNodes): reports removed nodes to every mutation observer;
+ *   observing(target): whether an IntersectionObserver observes target.
+ */
+export function installObservers() {
+    const intersectionObservers = [];
+    const mutationObservers = [];
+
+    globalThis.IntersectionObserver = class {
+        constructor(callback, options = {}) {
+            this.callback = callback;
+            this.options = options;
+            this.targets = new Set();
+            intersectionObservers.push(this);
+        }
+
+        observe(target) {
+            this.targets.add(target);
+        }
+
+        unobserve(target) {
+            this.targets.delete(target);
+        }
+
+        disconnect() {
+            this.targets.clear();
+        }
+    };
+    globalThis.MutationObserver = class {
+        constructor(callback) {
+            this.callback = callback;
+            this.observed = null;
+            mutationObservers.push(this);
+        }
+
+        observe(target, options) {
+            this.observed = { target, options };
+        }
+
+        disconnect() {
+            this.observed = null;
+        }
+    };
+
+    return {
+        intersect(target, ratio, entry = {}) {
+            for (const observer of intersectionObservers.filter((candidate) => candidate.targets.has(target))) {
+                observer.callback([{ target, isIntersecting: ratio > 0, intersectionRatio: ratio, ...entry }], observer);
+            }
+        },
+        mutate(...addedNodes) {
+            for (const observer of mutationObservers.filter((candidate) => candidate.observed !== null)) {
+                observer.callback([{ type: 'childList', addedNodes, removedNodes: [] }], observer);
+            }
+        },
+        remove(...removedNodes) {
+            for (const observer of mutationObservers.filter((candidate) => candidate.observed !== null)) {
+                observer.callback([{ type: 'childList', addedNodes: [], removedNodes }], observer);
+            }
+        },
+        observing: (target) => intersectionObservers.some((observer) => observer.targets.has(target)),
+    };
+}
+
+/**
+ * A fake navigator.sendBeacon recording { url, data, accepted } (data is what the code passed,
+ * e.g. a Blob; accepted is the return value).
+ *
+ * @param {boolean|Function} result the return value, or a function of (url, data)
+ */
+export function installBeacon(result = true) {
+    const sent = [];
+    Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: {
+            sendBeacon(url, data) {
+                const accepted = typeof result === 'function' ? result(url, data) : result;
+                sent.push({ url, data, accepted });
+
+                return accepted;
+            },
+        },
+    });
+
+    return sent;
+}

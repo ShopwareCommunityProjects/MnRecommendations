@@ -12,6 +12,7 @@ test('main.js registers the storefront plugins on their selectors', async () => 
             ['MnRecommendationTabs', '[data-mn-recommendation-tabs]'],
             ['MnRecommendationWidget', '[data-mn-recommendation-widget]'],
             ['MnRecentlyViewed', '[data-mn-recently-viewed]'],
+            ['MnRecommendationTracking', '[data-mn-recommendation-tracking]'],
         ],
     );
 });

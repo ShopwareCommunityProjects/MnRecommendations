@@ -16,6 +16,7 @@ Written during the flow. Read by /retro and /evolve.
 | T4 (with T5, one run) | 2 (round 2 checked by the orchestrator) | no | visit rule without visit-start field (30 min idle / 24 h); setConsent upgrades to 7 days | none (orchestrator fixed BeaconParser /D, T3/T11 done-when extended) |
 | T5 | 2 (same run) | no | storefront-only attribution (admin/Store API orders skipped), clock-skew rule, one multi-row insert per order | none |
 | T6 | 2 (round 2 checked by the orchestrator) | no | extra StatisticsFixturesTrait; distinct orders aggregated in PHP instead of COUNT(DISTINCT) (T10 measures); period clamped; top-10/others server-side | none (helper trait outside owned list, accepted) |
+| T3 | 1 (approved; 3 small follow-ups applied before commit) | no | thresholds 0..1 in 0.01 steps (tall roots); page type from activeRoute; stub extended | none |
 
 ## Outcome
 - Acceptance criteria met first time:

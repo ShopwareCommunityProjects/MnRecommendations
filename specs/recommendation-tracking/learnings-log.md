@@ -24,3 +24,10 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T6 | reviewer [LEARNING] | Pick top-1 per group in SQL, never by fetching all rows sorted and deduplicating in PHP. |
 | 2026-11-24 | T6 | reviewer | Index for the default "all channels" origin query missing (T1 DDL); PHP-side distinct order aggregation deviates from the plan's COUNT(DISTINCT); both handed to T10 to measure. |
 | 2026-11-24 | T6 | orchestrator | Second review round (setupNames unbounded fetch, distinct-order assertions, docblock/error text, live version). |
+| 2026-11-24 | T3 | implementer [LEARNING] | In-kernel storefront tests rendering several URLs must call twig->resetGlobals() between requests (activeRoute etc. persist); a full services reset would empty the in-process HTTP cache. |
+| 2026-11-24 | T3 | implementer [LEARNING] | `system:config:set` without --json stores the string "false", which reads as on; use --json for booleans. |
+| 2026-11-24 | T3 | implementer [LEARNING] | Gating cached markup with Twig config() already tags the page with the config cache tag, on or off (LRN-0005). |
+| 2026-11-24 | T3 | implementer deviation | IntersectionObserver thresholds 0..1 in 0.05 steps (tall roots); page type from core activeRoute. |
+| 2026-11-24 | T3 | reviewer [LEARNING] | A viewport-relative visibility rule needs IntersectionObserver threshold steps ≤ 0.5·V/H (thresholds are fractions of the target). |
+| 2026-11-24 | T3 | reviewer [LEARNING] | A page-level tracker fed by a MutationObserver must also release removed nodes (unobserve, drop timers). |
+| 2026-11-24 | T3 | reviewer notes for T11/T12 | Safari auxclick (middle clicks may be missed); theme quick-view links without data-ajax-modal count as clicks (compatibility note); README: --json for the boolean setting. |

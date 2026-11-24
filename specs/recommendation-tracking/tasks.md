@@ -11,7 +11,7 @@ Target version 0.4.0. Test shop: dockware `tier-app` (Shopware 6.7.16), plugin i
 | T4 | Origin cookie (JS module) and the *Statistics* consent entry | T1 | R4, R8, R9, R10, R11, R24 | done |
 | T5 | Order attribution on order placement | T1 | R4, R5, R9, R12, R23 | done |
 | T6 | Statistics reader and Admin API (tables, series, setup summary, order origins, ACL) | T1 | R5, R12, R13, R14, R15, R16, R18, R19, R20 | done |
-| T3 | Storefront tracker: impressions, clicks, add to cart, beacons, mount block | T1, T2, T4 | R1, R2, R3, R7, R21, R22, R23 | todo |
+| T3 | Storefront tracker: impressions, clicks, add to cart, beacons, mount block | T1, T2, T4 | R1, R2, R3, R7, R21, R22, R23 | done |
 | T7 | Admin: statistics tab (filters, tables, CSV, route, privilege mapping) | T6 | R14, R15, R17, R20 | todo |
 | T8 | Admin: statistics chart component | T6 | R16 | todo |
 | T9 | Admin: setup 30-day summary and order line origin | T6, T7 | R18, R19, R20 | todo |

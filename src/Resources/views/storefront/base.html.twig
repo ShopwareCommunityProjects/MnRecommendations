@@ -8,6 +8,15 @@
       the consent cookie it sends no request, and without products it removes itself (R20).
     - base_body_script: the storefront plugin MnRecentlyViewed, which records product views
       after consent and clears the list when consent is revoked.
+
+    Recommendation tracking (FEAT-0004):
+    - base_body_script > mn_recommendations_tracking_script (public block): the mount of the
+      storefront plugin MnRecommendationTracking, only when "Count recommendation statistics"
+      (MnRecommendations.config.trackingEnabled) is on for the sales channel (R24). config()
+      tags the page with the sales channel's config cache tag whether the setting is on or
+      off, so saving it reaches pages cached before (LRN-0005). The options are the same for
+      every shopper of a URL (HTTP cache, R21): the counting route and the page type from core's
+      activeRoute (product, category, home, landing, other).
     Every block keeps {{ parent() }}. A theme replacing base_esi_footer hides the automatic block.
 #}
 
@@ -42,5 +51,21 @@
             clearUrl: path('frontend.mn-recommendations.recently-viewed.clear')
         } %}
         <div hidden data-mn-recently-viewed="true" data-mn-recently-viewed-options="{{ mnRecentlyViewedOptions|json_encode }}"></div>
+    {% endblock %}
+
+    {% block mn_recommendations_tracking_script %}
+        {% if config('MnRecommendations.config.trackingEnabled') %}
+            {% set mnTrackingPageTypes = {
+                'frontend.detail.page': 'product',
+                'frontend.navigation.page': 'category',
+                'frontend.home.page': 'home',
+                'frontend.landing.page': 'landing'
+            } %}
+            {% set mnTrackingOptions = {
+                url: path('frontend.mn-recommendations.track'),
+                pageType: mnTrackingPageTypes[activeRoute|default('')]|default('other')
+            } %}
+            <div hidden data-mn-recommendation-tracking="true" data-mn-recommendation-tracking-options="{{ mnTrackingOptions|json_encode }}"></div>
+        {% endif %}
     {% endblock %}
 {% endblock %}

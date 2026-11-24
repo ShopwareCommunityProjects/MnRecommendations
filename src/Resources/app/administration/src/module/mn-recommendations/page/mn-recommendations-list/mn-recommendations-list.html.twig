@@ -140,6 +140,7 @@
                         :disable-data-fetching="true"
                         :full-page="false"
                         :plain-appearance="true"
+                        :allow-view="acl.can('mn_recommendation_setup.viewer')"
                         :allow-edit="acl.can('mn_recommendation_setup.editor')"
                         :allow-inline-edit="acl.can('mn_recommendation_setup.editor')"
                         :allow-delete="acl.can('mn_recommendation_setup.deleter')"

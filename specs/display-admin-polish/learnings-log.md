@@ -50,3 +50,4 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T9 | reviewer follow-up | T9 follow-up: keep originalActive on box-settings-only changes for no-switch placements; size="small" button; intro text mentions the product box (own key). T13: remove unused placementsTab.labelSetup from T10's snippet files. |
 | 2026-11-24 | T11 | implementer [LEARNING] | Before copying a core list's slot choice, read its SCSS (sw-flow-list overrides the card padding); mt-card #grid gives the same look without own SCSS. |
 | 2026-11-24 | T11 | reviewer follow-up | Optional: :allow-view for viewers in the row menu (one line) → T11 follow-up. Empty state shorter than core (needs own SCSS; acceptable). |
+| 2026-11-24 | T11 | reviewer [LEARNING] | When list permission props are bound to ACL rights, include allow-view for the viewer right, or viewers only see a disabled "Edit". |

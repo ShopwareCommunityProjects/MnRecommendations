@@ -102,3 +102,5 @@ Git history is short: 6 commits touch this area, all on 2026-11-23. [verified] `
 
 ## Learnings (from knowledge/)
 - LRN-0006: never put write violations on a JSON field's root path (`/config`), use `/config/<n>`; error texts under `global.error-codes.<key>`.
+- LRN-0019: bind ACL props as plain booleans (incl. `allow-view`); test with a viewer-only user.
+- LRN-0020: 6.7 admin pitfalls — `mt-modal` for re-opened modals, stable `mt-tabs` names, `beforeRouteLeave` + `beforeRouteUpdate`, the discard mixin never prompts, check core SCSS before copying slot choices.

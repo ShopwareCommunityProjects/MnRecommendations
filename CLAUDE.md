@@ -31,13 +31,17 @@ Verified on 2026-11-24 in a dockware Shopware 6.7.16 shop (PHP 8.2, Node 24, `AP
 - **Test helper names:** PHP method names are case-insensitive, so never name a helper `setup()` (collides with PHPUnit's `setUp()`) or `service()` (collides with `IntegrationTestCase::service()`); both are fatal errors.
 - **Integration tests in a shared dev shop:**
   - run `bin/console cache:clear` before a run; `cache:clear` rebuilds neither the test kernel's compiled container nor its compiled Twig: after adding, removing or rewiring services delete `var/cache/prod_*/Shopware_Core_KernelProdContainer.php*`, and after template changes delete `var/cache/{dev,prod}_*/twig` (otherwise tests silently render old templates);
-  - run suites one after another, never two runs at the same time: placement settings are UNIQUE per placement and sales channel, and suites set them aside and delete them;
+  - run suites one after another, never two runs at the same time: placement settings are UNIQUE per placement and sales channel, and suites set them aside and delete them. When several tasks work in parallel, integration runs, browser checks and theme installs are scheduled one at a time (LRN-0003);
   - tests own their data: no shared placement rows in seeds, never raw SQL rows "for a quick check"; a dedicated customer per suite; `parent::tearDown()` in `finally`;
   - "renders nothing" assertions check the marker of the placement under test (`data-mn-recommendation-placement="cart"`), not the plugin's name;
   - in-process storefront requests need a `MockArraySessionStorage` session and `services_resetter->reset()` between requests.
+- **Golden-HTML baselines** (`tests/Integration/Regression/BoxBaselineTest.php`): fixtures carry an environment fingerprint and skip on mismatch, but fail with `MN_RECOMMENDATIONS_BOX_BASELINE_REQUIRED=1` (set in the CI 6.7.16 leg). Prove "unchanged" claims on raw output, not only normalised HTML, and record fixtures only while no other change is being synced into the shop (LRN-0023).
+- **Test sizing:** one test per acceptance criterion and real risk, on the single most suitable layer; no tests of Shopware core behaviour the plugin only passes through; no exact CSS class-string assertions (LRN-0027).
+- **Cross-task conventions** (snippet keys, error codes, component or config names) have one named owner task in the plan, and one task that verifies them (LRN-0012).
+- **Version bumps** update every dependent constraint (the example plugin's `mn/recommendations` range, CI): a caret on 0.x excludes the next minor (LRN-0026).
 - Area seed files (`tests/ci/seed/<area>.php`) run in `seed.php`'s scope: prefix their variables, and guard injected variables with `isset()` + `assert()` for PHPStan.
 - **Storefront SCSS** (`src/Resources/app/storefront/src/scss/base.scss`): keep `:has()` arguments to single class selectors. Shopware's scssphp fails on a selector list or an attribute selector inside `:not(:has(...))` when the theme uses `@extend`, and then no theme compiles.
 - Templates add to core blocks with `{{ parent() }}`, never replace them (other plugins extend the same blocks).
 - Texts in English and German (storefront snippets `mnRecommendations.*`; administration `mn-recommendations*`); keep both in sync.
 - Every version gets a `CHANGELOG.md` entry (`## x.y.z`, bold feature names, new public API named explicitly); version in `composer.json`.
-- README and docs describe a generic shop; never mention a specific merchant's shop.
+- README and docs describe a generic shop; never mention a specific merchant's shop. The plugin stays theme-neutral: fixes for a specific theme are made and tracked in that theme's repository, never documented here; specs and tests use generic names like "custom theme A" (LRN-0028, ADR-0014).

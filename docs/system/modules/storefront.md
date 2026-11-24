@@ -110,3 +110,6 @@ Git history is short (23 commits, all 2026-11-23, one per task), so counts are s
 ## Learnings (from knowledge/)
 - LRN-0005: cache tags guarding an on/off switch are set while off too; prove caching in one kernel process (raw SQL vs DAL write).
 - LRN-0011: every CMS block needs `views/storefront/block/cms-block-<name>.html.twig`, otherwise it renders nothing silently.
+- LRN-0021: stretched-link cards — every control gets its own z-index, focus ring on `::after`.
+- LRN-0022: plugin SCSS loads before theme SCSS — use higher specificity; measure in real themes and the production locale.
+- LRN-0024: never hide legally required price information (reference price and label, regulation price, shipping link).

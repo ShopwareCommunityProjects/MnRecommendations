@@ -67,3 +67,5 @@ Repo has only 23 commits, all on 2026-11-23, so counts are weak signals [verifie
 
 ## Learnings (from knowledge/)
 - LRN-0004: excluding a product means its parent and whole variant family; types group candidates by `product.displayGroup`; test with a variant as source.
+- LRN-0018: optional translated fields need a system-language row (subscriber + repair migration).
+- LRN-0025: `setTerm()` without SearchRanking searches only translated fields — filter explicitly.

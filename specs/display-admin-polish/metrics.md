@@ -35,4 +35,6 @@ Written during the flow. Read by /retro and /evolve.
 ## Agent-behavior observations (for /evolve)
 - Owner, 2026-11-24: the agent split is too fine for a plugin of this size (~45 subagent runs, ~6M tokens for 13 requirements). Decide the number of agents before /build: 3–5 vertical-slice tasks for small features, reviewers only for risky parts (logic, permissions, legal price info, migrations, performance), no implementer/reviewer cycles for one-line follow-ups or doc tasks, sequential runs in a shared test shop.
 - Applied for the rest of FEAT-0002: T6 merged into T13 (one agent), T12 done by the orchestrator without a separate reviewer; T5 keeps implementer + reviewer.
-
+- (retro) Orchestrator mistakes: a `git commit -a` swept in files of a running task; a scripted edit put task notes into the wrong section of tasks.md; the version bump missed the example plugin's constraint.
+- (retro) Missing verification prerequisites (admin login) surfaced only during build; T4 correctly reported "not met" instead of working around it, but the plan should have settled it (LRN-0029).
+- (retro) Positive: T11 and T14 implementers found three live 0.1.0 bugs on their own.

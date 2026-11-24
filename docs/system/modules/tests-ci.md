@@ -78,3 +78,8 @@ The repo has 23 commits, all on 2026-11-23 and all of the form "recommendations-
 - Are the T14 round-2 gaps (R6 "deleted", R24 fixture extensions) closed? Check FirstReleaseSetupsTest and fixtures.
 - Should CI fail when integration env vars are missing instead of skipping?
 - Should coverage be measured (pcov) in CI?
+
+## Learnings (from knowledge/)
+- LRN-0016: delete `var/cache/{dev,prod}_*/twig` and the prod kernel container after template/service changes.
+- LRN-0023: golden-HTML fingerprint, failing CI leg, raw-byte proof.
+- LRN-0027: size tests by acceptance criterion and risk.

@@ -2,6 +2,8 @@
     Shopping Experiences element mn-recommendations (R16). element.data is a
     Mn\Recommendations\Cms\RecommendationsElementData: one item per setup, rendered
     directly or as a placeholder for the widget route. No items: no output (R20).
+    The element's box settings (mnData.layout.boxSettings, null when not customised) go to the
+    component as boxSettings, and to the placeholder, which carries them in the widget URL.
 #}
 {% block element_mn_recommendations %}
     {% set mnData = element.data %}
@@ -18,14 +20,16 @@
                             requiresCookie: mnItem.requiresCookie,
                             boxLayout: mnData.layout.boxLayout,
                             displayMode: mnData.layout.displayMode,
-                            elMinWidth: mnData.layout.elMinWidth
+                            elMinWidth: mnData.layout.elMinWidth,
+                            boxSettings: mnData.layout.boxSettings
                         } only %}
                     {% else %}
                         {% sw_include '@MnRecommendations/storefront/component/mn-recommendations/recommendations.html.twig' with {
                             result: mnItem.result,
                             boxLayout: mnData.layout.boxLayout,
                             displayMode: mnData.layout.displayMode,
-                            elMinWidth: mnData.layout.elMinWidth
+                            elMinWidth: mnData.layout.elMinWidth,
+                            boxSettings: mnData.layout.boxSettings
                         } %}
                     {% endif %}
                 {% endblock %}

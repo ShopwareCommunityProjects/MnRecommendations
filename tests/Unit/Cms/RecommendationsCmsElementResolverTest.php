@@ -289,6 +289,40 @@ class RecommendationsCmsElementResolverTest extends TestCase
         static::assertSame(['boxLayout' => 'standard', 'displayMode' => 'standard', 'elMinWidth' => '300px'], $data->getLayout()->toArray());
     }
 
+    /**
+     * @return iterable<string, array{array<string, mixed>, array{v: int, size: string, parts: list<string>}|null}>
+     */
+    public static function boxSettingsConfigs(): iterable
+    {
+        yield 'key missing (element saved before box settings)' => [[], null];
+        yield 'value null (element opened in the editor, not customised)' => [['boxSettings' => null], null];
+        yield 'saved settings' => [
+            ['boxSettings' => ['v' => 1, 'size' => 'compact', 'parts' => ['price', 'name', 'image']]],
+            ['v' => 1, 'size' => 'compact', 'parts' => ['image', 'name', 'price']],
+        ];
+        yield 'another version is never reinterpreted' => [['boxSettings' => ['v' => 2, 'size' => 'compact', 'parts' => ['image']]], null];
+        yield 'not an object' => [['boxSettings' => 'compact'], null];
+        yield 'invalid values are repaired' => [
+            ['boxSettings' => ['v' => 1, 'size' => 'tiny', 'parts' => ['price', 'unknown']]],
+            ['v' => 1, 'size' => 'normal', 'parts' => ['name', 'price']],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array{v: int, size: string, parts: list<string>}|null $expected
+     */
+    #[DataProvider('boxSettingsConfigs')]
+    public function testBoxSettingsFromTheSlotConfig(array $config, ?array $expected): void
+    {
+        $setup = $this->createSetup('recentlyViewed');
+
+        $data = $this->enrich($this->fixed($setup, ['boxLayout' => 'minimal', ...$config]), $this->listingPage());
+
+        static::assertSame($expected, $data->getLayout()->boxSettings?->toArray());
+        static::assertSame('minimal', $data->getLayout()->boxLayout, 'the legacy options are read as before');
+    }
+
     public function testElementTypeAndNoCriteria(): void
     {
         $resolver = $this->resolver(new StaticAssignmentSource());
@@ -366,7 +400,7 @@ class RecommendationsCmsElementResolverTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $layout
+     * @param array<string, mixed> $layout
      */
     private function fixed(string $setupId, array $layout = []): CmsSlotEntity
     {
@@ -379,7 +413,7 @@ class RecommendationsCmsElementResolverTest extends TestCase
     }
 
     /**
-     * @param array<string, string|null> $values
+     * @param array<string, mixed> $values
      */
     private function slot(array $values): CmsSlotEntity
     {

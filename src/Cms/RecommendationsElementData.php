@@ -7,7 +7,8 @@ use Shopware\Core\Framework\Struct\Struct;
 /**
  * Slot data of the Shopping Experiences element `mn-recommendations`: the
  * setups to show (one for source `fixed`, the product's effective setups for
- * `assigned`) and the presentation options. No items: the element renders nothing.
+ * `assigned`) and the presentation options (LayoutOptions, including the
+ * element's box settings). No items: the element renders nothing.
  *
  * @internal
  */

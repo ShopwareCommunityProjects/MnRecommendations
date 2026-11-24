@@ -3,6 +3,7 @@
 namespace Mn\Recommendations\Cms;
 
 use Mn\Recommendations\Assignment\AssignmentResolver;
+use Mn\Recommendations\Core\BoxSettings;
 use Mn\Recommendations\Core\Cache\RecommendationCacheInvalidator;
 use Mn\Recommendations\Core\RecommendationRequest;
 use Mn\Recommendations\Core\RecommendationService;
@@ -28,7 +29,9 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * - `setupId`: the setup for source `fixed`;
  * - `source`: `fixed` (default) or `assigned` (the current product's
  *   effective setups from AssignmentResolver, each shown as its own block);
- * - `boxLayout`, `displayMode`, `elMinWidth`: as in the product slider.
+ * - `boxLayout`, `displayMode`, `elMinWidth`: as in the product slider;
+ * - `boxSettings`: the box size and parts (BoxSettings JSON v1); null or
+ *   missing (an element saved before box settings existed) renders as before.
  *
  * Per setup:
  * - inactive setups, unknown or unavailable types: nothing;
@@ -90,6 +93,8 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
             $config->get('boxLayout')?->getValue(),
             $config->get('displayMode')?->getValue(),
             $config->get('elMinWidth')?->getValue(),
+            // repaired for rendering; null, another version or no array: not customised
+            BoxSettings::fromArray($config->get('boxSettings')?->getValue()),
         );
         $context = $resolverContext->getSalesChannelContext();
         $product = $this->currentProduct($resolverContext);

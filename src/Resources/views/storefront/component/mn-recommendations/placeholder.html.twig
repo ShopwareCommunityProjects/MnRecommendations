@@ -11,6 +11,9 @@
     - parentProductId  optional: its parent (variants)
     - requiresCookie   optional: a consent cookie (e.g. mn-recently-viewed); without it no request is sent
     - boxLayout, displayMode, elMinWidth  optional presentation options
+    - boxSettings      optional: Mn\Recommendations\Core\BoxSettings of the element; adds boxSize and
+                       boxParts to the widget URL (without it the URL is the same as in the first
+                       release). A placement's widget ignores them and uses the placement's own settings
 #}
 {% block component_mn_recommendations_placeholder %}
     {% set mnWidgetQuery = {
@@ -21,7 +24,7 @@
         boxLayout: boxLayout|default(null),
         displayMode: displayMode|default(null),
         elMinWidth: elMinWidth|default(null)
-    }|filter(value => value is not null and value != '') %}
+    }|merge(boxSettings|default(null) is not null ? boxSettings.toQuery() : {})|filter(value => value is not null and value != '') %}
 
     {% set mnWidgetOptions = {
         url: path('frontend.mn-recommendations.widget', mnWidgetQuery)

@@ -25,7 +25,13 @@ use Symfony\Component\Routing\Attribute\Route;
  *   ignores `setupId` and uses the setup configured for the placement in the
  *   sales channel (PlacementSettings), so a client can't pick another setup;
  * - `productId` (current product), `parentProductId` (its parent, the source for variants);
- * - `boxLayout`, `displayMode`, `elMinWidth`.
+ * - `boxLayout`, `displayMode`, `elMinWidth`;
+ * - `boxSize`, `boxParts` (BoxSettings::toQuery(), always both): the element's
+ *   box settings, element path only. Repaired like the stored form (unknown
+ *   parts dropped, unknown size normal); absent or not a string: no box
+ *   settings, the boxes render as in the first release. Placement paths ignore
+ *   them: their result carries the box settings the merchandiser saved for the
+ *   placement, which a shopper-visible URL can't override.
  *
  * Answers 204 without content when there is nothing to show (R20).
  *
@@ -48,27 +54,34 @@ class WidgetController extends StorefrontController
     )]
     public function load(Request $request, SalesChannelContext $context): Response
     {
-        $result = $this->result($request, $context);
+        $placement = self::placement($request);
+        $result = $placement === null ? null : $this->result($placement, $request, $context);
         if ($result === null || $result->isEmpty()) {
             return new Response(null, Response::HTTP_NO_CONTENT);
         }
 
-        $layout = LayoutOptions::create(
-            $request->query->get('boxLayout'),
-            $request->query->get('displayMode'),
-            $request->query->get('elMinWidth'),
-        );
+        $layout = LayoutOptions::fromQuery($request->query->all());
+        $parameters = ['result' => $result, ...$layout->toArray()];
+        if ($placement === RecommendationsCmsElementResolver::PLACEMENT && $layout->boxSettings !== null) {
+            // the element's settings; placements render the settings their result carries
+            $parameters['boxSettings'] = $layout->boxSettings;
+        }
 
-        return $this->renderStorefront(self::TEMPLATE, ['result' => $result, ...$layout->toArray()]);
+        return $this->renderStorefront(self::TEMPLATE, $parameters);
     }
 
-    private function result(Request $request, SalesChannelContext $context): ?RecommendationResult
+    private static function placement(Request $request): ?string
     {
-        $placement = (string) $request->query->get('placement', RecommendationsCmsElementResolver::PLACEMENT);
-        if ($placement === '' || preg_match('/^[A-Za-z0-9_.-]{1,64}$/', $placement) !== 1) {
+        $placement = $request->query->get('placement', RecommendationsCmsElementResolver::PLACEMENT);
+        if (!\is_string($placement) || preg_match('/^[A-Za-z0-9_.-]{1,64}$/', $placement) !== 1) {
             return null;
         }
 
+        return $placement;
+    }
+
+    private function result(string $placement, Request $request, SalesChannelContext $context): ?RecommendationResult
+    {
         $productId = self::id($request->query->get('productId'));
         $sourceId = self::id($request->query->get('parentProductId')) ?? $productId;
         $sourceIds = $sourceId === null ? [] : [$sourceId];

@@ -445,6 +445,37 @@ class RecommendationServiceTest extends TestCase
         static::assertSame(self::COMPACT, $result->getBoxSettings()?->toArray(), 'the placement\'s settings, attached after the event');
     }
 
+    public function testWithoutSavedBoxSettingsTheListenersSettingsAreKept(): void
+    {
+        [$a] = $this->visibleProducts(1);
+        $this->withSetup('s1', 'fake');
+        $this->types[] = new FakeType('fake', [$a]);
+        $this->placementRows = [['placement' => 'cart', 'setup_id' => $this->sid('s1'), 'active' => 1, 'box_settings' => null]];
+        $listenerSettings = BoxSettings::fromArray(['v' => 1, 'size' => 'normal', 'parts' => ['image']]);
+        static::assertNotNull($listenerSettings);
+        $this->dispatcher->addListener(RecommendationsLoadedEvent::class, static function (RecommendationsLoadedEvent $event) use ($listenerSettings): void {
+            $event->setResult($event->getResult()->withBoxSettings($listenerSettings));
+        });
+
+        $result = $this->service()->recommendForPlacement('cart', [], $this->context);
+
+        static::assertSame([$a], $this->ids($result));
+        static::assertSame($listenerSettings, $result->getBoxSettings(), 'not customised: the listener decides');
+    }
+
+    public function testSavedBoxSettingsWinOverTheListenersSettings(): void
+    {
+        [$a] = $this->visibleProducts(1);
+        $this->withSetup('s1', 'fake');
+        $this->types[] = new FakeType('fake', [$a]);
+        $this->placementRows = [['placement' => 'cart', 'setup_id' => $this->sid('s1'), 'active' => 1, 'box_settings' => self::COMPACT_JSON]];
+        $this->dispatcher->addListener(RecommendationsLoadedEvent::class, static function (RecommendationsLoadedEvent $event): void {
+            $event->setResult($event->getResult()->withBoxSettings(BoxSettings::fromArray(['v' => 1, 'size' => 'normal', 'parts' => ['image']])));
+        });
+
+        static::assertSame(self::COMPACT, $this->service()->recommendForPlacement('cart', [], $this->context)->getBoxSettings()?->toArray());
+    }
+
     /**
      * @param list<FakePlacement> $placements
      */

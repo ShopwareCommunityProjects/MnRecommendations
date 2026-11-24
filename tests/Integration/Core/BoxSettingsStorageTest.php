@@ -133,6 +133,21 @@ class BoxSettingsStorageTest extends IntegrationTestCase
         static::assertFalse($this->exists($id));
     }
 
+    public function testAnInvalidPatchOfAnExistingRowIsRejectedAndChangesNothing(): void
+    {
+        $id = $this->createRow(self::PLACEMENT_PREFIX . 'Patch', self::COMPACT);
+        $before = $this->storedJson($id);
+        static::assertNotNull($before);
+
+        $response = static::adminApi('PATCH', '/api/mn-recommendation-placement-setting/' . $id, ['boxSettings' => [
+            'v' => 1, 'size' => 'compact', 'parts' => ['price'],
+        ]]);
+
+        static::assertSame([['/boxSettings/0', BoxSettings::ERROR_NAME_OR_IMAGE_REQUIRED]], $this->errors($response));
+        static::assertSame($before, $this->storedJson($id), 'stored JSON unchanged');
+        static::assertSame(self::COMPACT, $this->entity($id)->getBoxSettings());
+    }
+
     public function testASyncApiWriteIsValidatedToo(): void
     {
         $id = Uuid::randomHex();

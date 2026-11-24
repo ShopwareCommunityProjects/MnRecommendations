@@ -3,6 +3,7 @@
 namespace Mn\Recommendations\Core;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\InvalidFieldNameException;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -19,6 +20,9 @@ class PlacementSettings implements ResetInterface
 {
     /** @var array<string, array<string, array{setupId: ?string, active: bool, boxSettings: ?BoxSettings}>> sales channel id => placement => setting */
     private array $settings = [];
+
+    /** The box_settings column is missing (code deployed before its migration ran); reset per request. */
+    private bool $withoutBoxSettings = false;
 
     public function __construct(private readonly Connection $connection)
     {
@@ -55,6 +59,7 @@ class PlacementSettings implements ResetInterface
     public function reset(): void
     {
         $this->settings = [];
+        $this->withoutBoxSettings = false;
     }
 
     /**
@@ -70,12 +75,7 @@ class PlacementSettings implements ResetInterface
             return $this->settings[$salesChannelId] = [];
         }
 
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT placement, LOWER(HEX(setup_id)) AS setup_id, active, box_settings
-             FROM mn_recommendation_placement_setting
-             WHERE sales_channel_id = :salesChannelId',
-            ['salesChannelId' => Uuid::fromHexToBytes($salesChannelId)],
-        );
+        $rows = $this->fetchRows($salesChannelId);
 
         $settings = [];
         foreach ($rows as $row) {
@@ -88,6 +88,38 @@ class PlacementSettings implements ResetInterface
         }
 
         return $this->settings[$salesChannelId] = $settings;
+    }
+
+    /**
+     * The placement rows of a sales channel. If the box_settings column
+     * doesn't exist yet (the plugin's code was deployed before its migration
+     * ran), the rows are read without it, so placements keep working with
+     * box settings null ("not customised") instead of failing every page.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function fetchRows(string $salesChannelId): array
+    {
+        $parameters = ['salesChannelId' => Uuid::fromHexToBytes($salesChannelId)];
+        if (!$this->withoutBoxSettings) {
+            try {
+                return $this->connection->fetchAllAssociative(
+                    'SELECT placement, LOWER(HEX(setup_id)) AS setup_id, active, box_settings
+                     FROM mn_recommendation_placement_setting
+                     WHERE sales_channel_id = :salesChannelId',
+                    $parameters,
+                );
+            } catch (InvalidFieldNameException) {
+                $this->withoutBoxSettings = true;
+            }
+        }
+
+        return $this->connection->fetchAllAssociative(
+            'SELECT placement, LOWER(HEX(setup_id)) AS setup_id, active
+             FROM mn_recommendation_placement_setting
+             WHERE sales_channel_id = :salesChannelId',
+            $parameters,
+        );
     }
 
     private static function decodeBoxSettings(mixed $json): ?BoxSettings

@@ -3,6 +3,8 @@
 namespace Mn\Recommendations\Tests\Unit\Core;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Driver\AbstractException;
+use Doctrine\DBAL\Exception\InvalidFieldNameException;
 use Mn\Recommendations\Core\BoxSettings;
 use Mn\Recommendations\Core\PlacementSettings;
 use PHPUnit\Framework\TestCase;
@@ -94,6 +96,62 @@ class PlacementSettingsTest extends TestCase
         ]));
 
         static::assertSame(['name', 'price'], $settings->boxSettings('cart', Uuid::randomHex())?->getParts());
+    }
+
+    /**
+     * Code deployed before the migration ran: placements keep working, box settings are null.
+     */
+    public function testWithoutTheBoxSettingsColumnTheRowsAreReadWithoutIt(): void
+    {
+        $setupId = Uuid::randomHex();
+        $queries = [];
+        $connection = $this->createMock(Connection::class);
+        $connection->expects(static::exactly(3))->method('fetchAllAssociative')
+            ->willReturnCallback(static function (string $sql) use (&$queries, $setupId): array {
+                $queries[] = $sql;
+                if (str_contains($sql, 'box_settings')) {
+                    throw new InvalidFieldNameException(new class('Unknown column \'box_settings\' in \'field list\'') extends AbstractException {}, null);
+                }
+
+                return [['placement' => 'cart', 'setup_id' => $setupId, 'active' => '1']];
+            });
+        $settings = new PlacementSettings($connection);
+
+        static::assertSame($setupId, $settings->activeSetupId('cart', Uuid::randomHex()));
+        static::assertNull($settings->boxSettings('cart', Uuid::randomHex()), 'another channel: no second attempt with the column');
+        static::assertCount(3, $queries);
+        static::assertStringContainsString('box_settings', $queries[0]);
+        static::assertStringNotContainsString('box_settings', $queries[1]);
+        static::assertStringNotContainsString('box_settings', $queries[2]);
+    }
+
+    public function testAfterAResetTheColumnIsTriedAgain(): void
+    {
+        $calls = 0;
+        $connection = $this->createMock(Connection::class);
+        $connection->method('fetchAllAssociative')->willReturnCallback(static function (string $sql) use (&$calls): array {
+            ++$calls;
+            if ($calls === 1) {
+                throw new InvalidFieldNameException(new class('Unknown column') extends AbstractException {}, null);
+            }
+
+            return [['placement' => 'cart', 'setup_id' => null, 'active' => '1', 'box_settings' => str_contains($sql, 'box_settings') ? '{"v": 1, "size": "compact", "parts": ["name"]}' : null]];
+        });
+        $settings = new PlacementSettings($connection);
+        $channel = Uuid::randomHex();
+
+        static::assertNull($settings->boxSettings('cart', $channel));
+        $settings->reset();
+        static::assertTrue($settings->boxSettings('cart', $channel)?->isCompact(), 'the migration ran meanwhile');
+    }
+
+    public function testOtherDatabaseErrorsAreNotSwallowed(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->expects(static::once())->method('fetchAllAssociative')->willThrowException(new \RuntimeException('gone away'));
+
+        $this->expectExceptionMessage('gone away');
+        (new PlacementSettings($connection))->isActive('cart', Uuid::randomHex());
     }
 
     public function testAnInvalidSalesChannelIdIsInactiveWithoutAQuery(): void

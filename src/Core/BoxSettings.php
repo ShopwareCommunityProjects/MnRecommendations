@@ -74,9 +74,9 @@ final class BoxSettings
 
     /**
      * Settings from their stored form, repaired for rendering: null for null,
-     * a non-array or a version other than 1. Unknown parts are dropped, an
-     * unknown size becomes normal, and without name and image the name is
-     * shown.
+     * a non-array or a version other than 1. Parts that aren't a list read as
+     * missing, unknown parts are dropped, an unknown size becomes normal, and
+     * without name and image the name is shown.
      */
     public static function fromArray(mixed $data): ?self
     {
@@ -86,7 +86,8 @@ final class BoxSettings
 
         $size = \in_array($data['size'] ?? null, self::SIZES, true) ? $data['size'] : self::SIZE_NORMAL;
 
-        $requested = \is_array($data['parts'] ?? null) ? $data['parts'] : [];
+        // only a JSON list counts as parts; an object reads as if parts were missing (as validate() and the administration's normalize())
+        $requested = \is_array($data['parts'] ?? null) && array_is_list($data['parts']) ? $data['parts'] : [];
         $parts = array_values(array_filter(self::PARTS, static fn (string $part): bool => \in_array($part, $requested, true)));
         if (!\in_array(self::PART_NAME, $parts, true) && !\in_array(self::PART_IMAGE, $parts, true)) {
             $parts = array_values(array_filter(self::PARTS, static fn (string $part): bool => $part === self::PART_NAME || \in_array($part, $parts, true)));

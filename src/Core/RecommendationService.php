@@ -102,9 +102,11 @@ class RecommendationService
      * the setup's type isn't allowed in the placement.
      *
      * Every result, empty or not, carries the placement's box settings in the
-     * sales channel (null if not customised). They are attached after the
-     * RecommendationsLoadedEvent, so they also apply to a result a listener
-     * replaced, and they replace box settings a listener set.
+     * sales channel. They are attached after the RecommendationsLoadedEvent,
+     * so they also apply to a result a listener replaced: saved settings
+     * always win over box settings a listener set. Without saved settings
+     * (not customised) the result keeps whatever box settings a listener set,
+     * null by default.
      *
      * @param array<string> $sourceProductIds the products to base the result on (excluded from it)
      */
@@ -117,8 +119,10 @@ class RecommendationService
     ): RecommendationResult {
         $this->cacheTagCollector->addTag(RecommendationCacheInvalidator::placementTag($placement));
 
-        return $this->placementResult($placement, $sourceProductIds, $context, $cart, $request)
-            ->withBoxSettings($this->placementSettings->boxSettings($placement, $context->getSalesChannelId()));
+        $result = $this->placementResult($placement, $sourceProductIds, $context, $cart, $request);
+        $boxSettings = $this->placementSettings->boxSettings($placement, $context->getSalesChannelId());
+
+        return $boxSettings === null ? $result : $result->withBoxSettings($boxSettings);
     }
 
     /**

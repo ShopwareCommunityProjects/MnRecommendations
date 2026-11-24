@@ -121,6 +121,8 @@ class BoxSettingsTest extends TestCase
         yield 'missing' => [null, ['name']];
         yield 'only unknown' => [['description'], ['name']];
         yield 'not a list' => ['image', ['name']];
+        yield 'an object' => [['a' => 'image', 'b' => 'price'], ['name']];
+        yield 'an object with numeric gaps' => [[1 => 'image', 2 => 'price'], ['name']];
     }
 
     /**
@@ -137,6 +139,14 @@ class BoxSettingsTest extends TestCase
 
         static::assertNotNull($settings);
         static::assertSame($expected, $settings->getParts());
+    }
+
+    public function testObjectShapedPartsReadAsMissingAsInValidate(): void
+    {
+        $data = ['v' => 1, 'size' => 'normal', 'parts' => ['first' => 'image', 'second' => 'addToCart']];
+
+        static::assertSame([BoxSettings::ERROR_INVALID], BoxSettings::validate($data));
+        static::assertSame(['name'], BoxSettings::fromArray($data)?->getParts(), 'not image and addToCart');
     }
 
     public function testFromArrayKeepsOnlyTheImageWithoutTheName(): void

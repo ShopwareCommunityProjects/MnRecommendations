@@ -68,7 +68,7 @@ The repo has 23 commits, all on 2026-11-23 and all of the form "recommendations-
 - The release zip excludes `tests`, `examples`, `docs/system`, but untested per learnings-log T13 ("release zip excludes untested"; the release job is not run locally, CLAUDE.md) [verified].
 - Admin override check lists only 4 components; any new `Component.override` must be added to `tests/ci/admin-overrides.json` by hand [inferred].
 - Perf results rely on a shop with 584 rules (576 stray "Tiered promotion" rules), which inflates cause 1; numbers are not portable [verified: docs/performance.md]. Perf harness is destructive and must never run in a live shop; OpenSearch not covered [verified: tests/perf/README.md].
-- **The example plugin can't be installed next to 0.2.0**: its `composer.json` requires `mn/recommendations` `^0.1 || ^1.0`, and a caret on 0.x excludes 0.2.0 (`plugin:install` refused it in tier-app on 2026-11-24). The CI integration jobs install the example before the tests, so they fail at that step until the constraint is widened (e.g. `^0.1 || ^0.2 || ^1.0`) [verified].
+- **The example plugin's version constraint** must include the plugin's current 0.x minor (a caret on 0.x excludes the next minor): it is `^0.1 || ^0.2 || ^1.0` since 0.2.0 [verified].
 - Integration job installs only to Shopware 6.7.14.0 minimum; unit job "lowest" runs PHP 8.2 only, there is no integration run on PHP 8.3/8.4 [inferred from tests.yml].
 - One core deprecation appears in the integration run (source not identified) [from brief; not verified in files].
 - Dead code: none found; no TODO/FIXME in tests (grep) [verified].

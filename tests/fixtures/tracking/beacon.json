@@ -1,0 +1,1338 @@
+{
+  "description": [
+    "Beacon body v1 of recommendation tracking (FEAT-0004, architecture.md section 3). Shared by the PHP parser test (tests/Unit/Tracking/BeaconParserTest.php) and the JS tracker test (tests/js/tracking.test.mjs).",
+    "Wire format: text/plain JSON {\"v\":1,\"e\":[{\"t\":\"i|c|a\",\"s\":\"<setup id>\",\"p\":\"<placement>\",\"g\":\"<page type>\"}]}, at most 50 events and 16 KB (16384 bytes).",
+    "t: i = impression, c = click, a = add to cart. g: for the element placement mn-recommendations one of product|category|home|landing|other; for every other placement the parser forces it to ''.",
+    "Each case has the request body as JSON (body) or as raw text (raw), and expected: the parsed events (ids lowercased). Invalid events are dropped one by one; a body that is not valid JSON, has another version, more than 50 events or more than 16 KB gives no events at all.",
+    "The parser checks the format only. Whether the placement is registered and the setup exists is checked by the writer."
+  ],
+  "valid": [
+    {
+      "name": "impression of the element on a product page",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "mn-recommendations",
+            "g": "product"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "mn-recommendations",
+          "pageType": "product"
+        }
+      ]
+    },
+    {
+      "name": "click and add to cart in the cart placement, empty page type",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "c",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "a",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        ]
+      },
+      "expected": [
+        {
+          "type": "c",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "a",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        }
+      ]
+    },
+    {
+      "name": "uppercase setup id is lowercased",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "c",
+            "s": "0190A6F1E3B37C0A9D5A8E3C2B1A0001",
+            "p": "offcanvasCart",
+            "g": ""
+          }
+        ]
+      },
+      "expected": [
+        {
+          "type": "c",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "offcanvasCart",
+          "pageType": ""
+        }
+      ]
+    },
+    {
+      "name": "page type of a non-element placement is forced to empty",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "p": "checkout",
+            "g": "product"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+          "placement": "checkout",
+          "pageType": ""
+        }
+      ]
+    },
+    {
+      "name": "every page type of the element",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "mn-recommendations",
+            "g": "product"
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "mn-recommendations",
+            "g": "category"
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "mn-recommendations",
+            "g": "home"
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "mn-recommendations",
+            "g": "landing"
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "mn-recommendations",
+            "g": "other"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "mn-recommendations",
+          "pageType": "product"
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "mn-recommendations",
+          "pageType": "category"
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "mn-recommendations",
+          "pageType": "home"
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "mn-recommendations",
+          "pageType": "landing"
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "mn-recommendations",
+          "pageType": "other"
+        }
+      ]
+    },
+    {
+      "name": "placement of another extension",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "p": "exampleCheckoutFinish",
+            "g": ""
+          }
+        ]
+      },
+      "expected": [
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+          "placement": "exampleCheckoutFinish",
+          "pageType": ""
+        }
+      ]
+    },
+    {
+      "name": "exactly 50 events",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        ]
+      },
+      "expected": [
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        },
+        {
+          "type": "i",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        }
+      ]
+    },
+    {
+      "name": "empty event list",
+      "body": {
+        "v": 1,
+        "e": []
+      },
+      "expected": []
+    }
+  ],
+  "invalid": [
+    {
+      "name": "bad version",
+      "body": {
+        "v": 2,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "version as string",
+      "body": {
+        "v": "1",
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "bad setup id is dropped, the valid event stays",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "c",
+            "s": "not-a-uuid",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "c",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        ]
+      },
+      "expected": [
+        {
+          "type": "c",
+          "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+          "placement": "cart",
+          "pageType": ""
+        }
+      ]
+    },
+    {
+      "name": "unknown event code",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "x",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "unknown page type of the element",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "mn-recommendations",
+            "g": "search"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "element without page type",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "mn-recommendations",
+            "g": ""
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "placement with characters outside [A-Za-z0-9_.-] or longer than 64",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart<script>",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "",
+            "g": ""
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "event fields of the wrong type or missing",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart"
+          },
+          {
+            "t": [
+              "i"
+            ],
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          "i",
+          null
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "more than 50 events",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          },
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "more than 16 KB",
+      "body": {
+        "v": 1,
+        "e": [
+          {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        ],
+        "pad": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected": []
+    },
+    {
+      "name": "events not a list",
+      "body": {
+        "v": 1,
+        "e": {
+          "first": {
+            "t": "i",
+            "s": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "p": "cart",
+            "g": ""
+          }
+        }
+      },
+      "expected": []
+    },
+    {
+      "name": "garbage text",
+      "raw": "<html>hello",
+      "expected": []
+    },
+    {
+      "name": "empty body",
+      "raw": "",
+      "expected": []
+    },
+    {
+      "name": "JSON that is not an object",
+      "raw": "[1,2,3]",
+      "expected": []
+    }
+  ]
+}

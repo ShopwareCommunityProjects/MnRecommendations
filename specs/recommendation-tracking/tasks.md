@@ -6,8 +6,8 @@ Target version 0.4.0. Test shop: dockware `tier-app` (Shopware 6.7.16), plugin i
 
 | ID | Title | Depends on | Requirements | Status |
 |---|---|---|---|---|
-| T1 | Foundation: tables, privilege migration, conventions, setting and switch, shared fixtures | – | R4, R7, R12, R13, R20, R22, R24 | todo |
-| T2 | Counting endpoint, bot filter, daily writer, purge task | T1 | R6, R7, R8, R13, R21, R23 | todo |
+| T1 | Foundation: tables, privilege migration, conventions, setting and switch, shared fixtures | – | R4, R7, R12, R13, R20, R22, R24 | done |
+| T2 | Counting endpoint, bot filter, daily writer, purge task | T1 | R6, R7, R8, R13, R21, R23 | done |
 | T4 | Origin cookie (JS module) and the *Statistics* consent entry | T1 | R4, R8, R9, R10, R11, R24 | todo |
 | T5 | Order attribution on order placement | T1 | R4, R5, R9, R12, R23 | todo |
 | T6 | Statistics reader and Admin API (tables, series, setup summary, order origins, ACL) | T1 | R5, R12, R13, R14, R15, R16, R18, R19, R20 | todo |
@@ -236,6 +236,7 @@ T10 is the early performance measurement LRN-0013 asks for: it runs as soon as t
      - (R23) with the track route aborted, clicks navigate and the console has no errors;
      - (R24) default state: no *Statistics* entry and no track requests; switched on for one sales channel only: counts and the entry there, none in another channel; switched off again: stops, figures stay;
      - one end-to-end path (click, order a variant, the statistics API shows click, order and revenue for that setup and placement).
+     - (R7, moved from T2 at review) with MnRecommendationsExample installed: `ExamplePlacementTrackingTest` passes (a beacon for `exampleCheckoutFinish` is stored under that name).
   2. Admin UI check in EN and in DE as user interface language, with a non-default-language-only setup heading (LRN-0031): the statistics tab, chart, CSV, setup card, order origin, the setting on the plugin configuration page (default off, per-sales-channel override) (R24); with a viewer-only user (sees everything, edits nothing) and a user without the privilege (tab, card and origin hidden) (R20) — subject to architecture Q7.
   3. Full runs pass:
      - unit;

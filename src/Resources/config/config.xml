@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+    <card>
+        <title>Statistics</title>
+        <title lang="de-DE">Statistiken</title>
+
+        <!-- Public: MnRecommendations.config.trackingEnabled (FEAT-0004 R24), off by default, overridable per sales channel -->
+        <input-field type="bool">
+            <name>trackingEnabled</name>
+            <label>Count recommendation statistics</label>
+            <label lang="de-DE">Empfehlungsstatistiken erfassen</label>
+            <helpText>Counts impressions, clicks, add to cart and orders of recommendations in this sales channel, without personal data. When on, the cookie consent also offers a recommendation entry in the group "Statistics"; orders of shoppers who accept it are attributed to recommendations for 7 days instead of only during their visit.</helpText>
+            <helpText lang="de-DE">Erfasst Impressionen, Klicks, Warenkorb-Hinzufügungen und Bestellungen von Empfehlungen in diesem Verkaufskanal, ohne personenbezogene Daten. Wenn eingeschaltet, bietet die Cookie-Einwilligung zusätzlich einen Eintrag für Empfehlungen in der Gruppe „Statistiken“ an; bei Kunden, die ihn akzeptieren, werden Bestellungen 7 Tage lang statt nur während des Besuchs zugeordnet.</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+    </card>
+</config>

@@ -10,6 +10,7 @@ use Mn\Recommendations\Entity\Setup\SetupDefinition;
 use Mn\Recommendations\Entity\SetupTranslation\SetupTranslationDefinition;
 use Mn\Recommendations\Migration\Migration1795420000RecommendationTables;
 use Mn\Recommendations\Migration\Migration1795430000PlacementBoxSettings;
+use Mn\Recommendations\Migration\Migration1795450000TrackingTables;
 use Mn\Recommendations\MnRecommendations;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Context;
@@ -33,6 +34,7 @@ class TablesTest extends TestCase
         });
 
         (new Migration1795420000RecommendationTables())->update($connection);
+        (new Migration1795450000TrackingTables())->update($connection);
 
         $created = [];
         foreach ($statements as $sql) {
@@ -100,6 +102,8 @@ class TablesTest extends TestCase
         static::assertLessThan($order['mn_recommendation_setup'], $order['mn_recommendation_product_assignment']);
         static::assertLessThan($order['mn_recommendation_setup'], $order['mn_recommendation_category_assignment']);
         static::assertLessThan($order['mn_recommendation_setup'], $order['mn_recommendation_placement_setting']);
+        // the tracking tables reference no plugin table and come first (FEAT-0004)
+        static::assertSame(['mn_recommendation_order_line_origin', 'mn_recommendation_daily_stat'], \array_slice(MnRecommendations::TABLES, 0, 2));
     }
 
     public function testUninstallKeepingUserDataKeepsTheTables(): void

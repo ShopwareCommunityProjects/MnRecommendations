@@ -15,6 +15,8 @@ class MnRecommendations extends Plugin
      * Children before parents, so the foreign keys never block a drop.
      */
     public const TABLES = [
+        'mn_recommendation_order_line_origin',
+        'mn_recommendation_daily_stat',
         'mn_recommendation_co_purchase',
         'mn_recommendation_recently_viewed',
         'mn_recommendation_placement_setting',

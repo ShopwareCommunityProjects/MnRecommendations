@@ -11,6 +11,8 @@ Written during the flow. Read by /retro and /evolve.
 ## Build
 | Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
 |---|---|---|---|---|
+| T1 (with T2, one run) | 2 (round 2 checked by the orchestrator: small fixes) | no | page-type rule in parser; test helper trait; cookie placement encoding added to the T1 fixture | none (FoundationTest left to the orchestrator) |
+| T2 | 2 (same run) | no | example placement check moved to T11 (example not installed in the shop) | none |
 
 ## Outcome
 - Acceptance criteria met first time:

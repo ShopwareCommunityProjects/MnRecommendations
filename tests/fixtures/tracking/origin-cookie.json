@@ -1,0 +1,351 @@
+{
+  "description": [
+    "Origin cookie mn-recommendation-origins, format v1 (FEAT-0004, architecture.md section 2). Shared by the JS origin store test (tests/js/origin-store.test.mjs) and the PHP parser test (tests/Unit/Tracking/OriginCookieTest.php).",
+    "Value: 1~<lastSeen>~<entry>_<entry>... with entry = <productId>.<setupId>.<placement>.<pageType>.<ts>. Ids are 32 lowercase hex characters (uppercase is accepted and lowercased), lastSeen and ts are epoch seconds in base 36, an empty page type is written as '-'. Placement: percent-encoded, every byte outside [A-Za-z0-9-] written as %XX with uppercase hex (so '.', '_' and '~', the separators, never appear raw); decoded it must match [A-Za-z0-9_.-]{1,64}, as in the beacon. Page type: '-' or product|category|home|landing|other.",
+    "At most 10 entries, the newest per product id, newest first. The parser keeps the order, drops invalid entries one by one, keeps only the first entry per product and only the first 10 entries. A cookie with another version, a bad header or no '~' structure parses to null.",
+    "Each case: cookie (the raw value) and expected: null, or {lastSeen, entries: [{productId, setupId, placement, pageType, ts}]} with ts and lastSeen as integers (seconds). The window rules (7 days, 24 h, 30 min) are applied by the users of the parser, not by the parser.",
+    "The cookie values here are the raw bytes on the wire. PHP url-decodes cookie values when it fills $_COOKIE (and so Symfony's $request->cookies), which would turn %5F back into '_': the server reads the raw value from the Cookie header."
+  ],
+  "valid": [
+    {
+      "name": "one element click on a product page",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.mn-recommendations.product.tozsn6",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0001",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "mn-recommendations",
+            "pageType": "product",
+            "ts": 1795499970
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty page type written as -",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.offcanvasCart.-.tozsnv",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0001",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "offcanvasCart",
+            "pageType": "",
+            "ts": 1795499995
+          }
+        ]
+      }
+    },
+    {
+      "name": "uppercase ids are lowercased",
+      "cookie": "1~tozso0~0190A6F1E3B37C0A9D5A8E3C2B1B0002.0190A6F1E3B37C0A9D5A8E3C2B1A0002.cart.-.tozsnz",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0002",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499999
+          }
+        ]
+      }
+    },
+    {
+      "name": "10 entries, newest first",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.mn-recommendations.product.tozso0_0190a6f1e3b37c0a9d5a8e3c2b1b0002.0190a6f1e3b37c0a9d5a8e3c2b1a0002.cart.-.tozsmc_0190a6f1e3b37c0a9d5a8e3c2b1b0003.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsko_0190a6f1e3b37c0a9d5a8e3c2b1b0004.0190a6f1e3b37c0a9d5a8e3c2b1a0002.mn-recommendations.product.tozsj0_0190a6f1e3b37c0a9d5a8e3c2b1b0005.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozshc_0190a6f1e3b37c0a9d5a8e3c2b1b0006.0190a6f1e3b37c0a9d5a8e3c2b1a0002.cart.-.tozsfo_0190a6f1e3b37c0a9d5a8e3c2b1b0007.0190a6f1e3b37c0a9d5a8e3c2b1a0001.mn-recommendations.product.tozse0_0190a6f1e3b37c0a9d5a8e3c2b1b0008.0190a6f1e3b37c0a9d5a8e3c2b1a0002.cart.-.tozscc_0190a6f1e3b37c0a9d5a8e3c2b1b0009.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsao_0190a6f1e3b37c0a9d5a8e3c2b1b000a.0190a6f1e3b37c0a9d5a8e3c2b1a0002.mn-recommendations.product.tozs90",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0001",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "mn-recommendations",
+            "pageType": "product",
+            "ts": 1795500000
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0002",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499940
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0003",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499880
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0004",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "mn-recommendations",
+            "pageType": "product",
+            "ts": 1795499820
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0005",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499760
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0006",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499700
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0007",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "mn-recommendations",
+            "pageType": "product",
+            "ts": 1795499640
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0008",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499580
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0009",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499520
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b000a",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "mn-recommendations",
+            "pageType": "product",
+            "ts": 1795499460
+          }
+        ]
+      }
+    },
+    {
+      "name": "no entries (visit started, nothing clicked yet)",
+      "cookie": "1~tozso0~",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": []
+      }
+    },
+    {
+      "name": "placement of another extension with a dash",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0003.0190a6f1e3b37c0a9d5a8e3c2b1a0002.example-finish.-.tozsl8",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0003",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "example-finish",
+            "pageType": "",
+            "ts": 1795499900
+          }
+        ]
+      }
+    },
+    {
+      "name": "placement with an underscore and a dot is percent-encoded",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0005.0190a6f1e3b37c0a9d5a8e3c2b1a0001.my%5Fvendor%2Eplace.-.tozsnt",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0005",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "my_vendor.place",
+            "pageType": "",
+            "ts": 1795499993
+          }
+        ]
+      }
+    },
+    {
+      "name": "entries 8 days old are still parsed (windows apply later)",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0004.0190a6f1e3b37c0a9d5a8e3c2b1a0001.mn-recommendations.category.tokzc0",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0004",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "mn-recommendations",
+            "pageType": "category",
+            "ts": 1794808800
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "bad version",
+      "cookie": "2~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozso0",
+      "expected": null
+    },
+    {
+      "name": "bad lastSeen",
+      "cookie": "1~zz!~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozso0",
+      "expected": null
+    },
+    {
+      "name": "garbage",
+      "cookie": "%7B%22hello%22%7D",
+      "expected": null
+    },
+    {
+      "name": "empty value",
+      "cookie": "",
+      "expected": null
+    },
+    {
+      "name": "bad product id is dropped, the valid entry stays",
+      "cookie": "1~tozso0~xyz.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsnz_0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0002.cart.-.tozsny",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0001",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499998
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad setup id, unknown page type, missing part, bad ts",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.1234.cart.-.tozso0_0190a6f1e3b37c0a9d5a8e3c2b1b0002.0190a6f1e3b37c0a9d5a8e3c2b1a0001.mn-recommendations.search.tozso0_0190a6f1e3b37c0a9d5a8e3c2b1b0003.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.tozso0_0190a6f1e3b37c0a9d5a8e3c2b1b0004.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.!!",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": []
+      }
+    },
+    {
+      "name": "raw underscore in a placement splits the entry: both halves are dropped",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.my_placement.-.tozso0",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": []
+      }
+    },
+    {
+      "name": "bad percent-encoding or a decoded placement outside [A-Za-z0-9_.-]",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.my%G1place.-.tozso0_0190a6f1e3b37c0a9d5a8e3c2b1b0002.0190a6f1e3b37c0a9d5a8e3c2b1a0001.bad%3Cscript%3E.-.tozso0",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": []
+      }
+    },
+    {
+      "name": "more than 10 entries: the first 10 are kept",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozso0_0190a6f1e3b37c0a9d5a8e3c2b1b0002.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsmc_0190a6f1e3b37c0a9d5a8e3c2b1b0003.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsko_0190a6f1e3b37c0a9d5a8e3c2b1b0004.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsj0_0190a6f1e3b37c0a9d5a8e3c2b1b0005.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozshc_0190a6f1e3b37c0a9d5a8e3c2b1b0006.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsfo_0190a6f1e3b37c0a9d5a8e3c2b1b0007.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozse0_0190a6f1e3b37c0a9d5a8e3c2b1b0008.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozscc_0190a6f1e3b37c0a9d5a8e3c2b1b0009.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsao_0190a6f1e3b37c0a9d5a8e3c2b1b000a.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozs90_0190a6f1e3b37c0a9d5a8e3c2b1b000b.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozs7c",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0001",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795500000
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0002",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499940
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0003",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499880
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0004",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499820
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0005",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499760
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0006",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499700
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0007",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499640
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0008",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499580
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0009",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499520
+          },
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b000a",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0001",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499460
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same product twice: the first (newest) is kept",
+      "cookie": "1~tozso0~0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0002.cart.-.tozsnz_0190a6f1e3b37c0a9d5a8e3c2b1b0001.0190a6f1e3b37c0a9d5a8e3c2b1a0001.cart.-.tozsmm",
+      "expected": {
+        "lastSeen": 1795500000,
+        "entries": [
+          {
+            "productId": "0190a6f1e3b37c0a9d5a8e3c2b1b0001",
+            "setupId": "0190a6f1e3b37c0a9d5a8e3c2b1a0002",
+            "placement": "cart",
+            "pageType": "",
+            "ts": 1795499999
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -54,3 +54,7 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T3 | owner decision | Reference-price label may be hidden in compact only without the add-to-cart button (legal requirement when buyable from the box) — Resolved 13. |
 | 2026-11-24 | T3 | reviewer [LEARNING] | Size layout targets for the longest production locale and the full set of legally required price lines, measured over all recommended products, not the visible row. |
 | 2026-11-24 | T3 | notes for later tasks | Headroom 2 px vs 240 design target → T4 must re-measure (both languages, default + theme B) in its own done-when; theme A only after T15 with final SCSS. Example plugin not installed in tier-app (pre-FEAT-0002 state; install when a check needs it). |
+| 2026-11-24 | T4 | implementer [LEARNING] | Twig `??` only works with a simple variable on its left (`x\|default(null) ?? y` fails). |
+| 2026-11-24 | T4 | implementer [LEARNING] | Prove "unconfigured channel unchanged" by running the baseline test's own case from the new test (bound closure) instead of copying fixtures. A whole-card link rule must beat the compact link-height rule. |
+| 2026-11-24 | T4 | implementer [LEARNING] | Helpers that set rows aside and restore them must copy every column — CrossCuttingTestCase::restorePlacementSettings() drops box_settings → fix granted to T6. |
+| 2026-11-24 | T4 | blocked | measure-boxes.mjs re-measurement not run: creating/using an admin user for the Admin API was denied to the agent → owner asked; measurement folded into T6 (same check after T5). |

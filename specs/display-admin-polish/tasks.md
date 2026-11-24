@@ -171,16 +171,17 @@ Waves:
 - Goal: catch R7 and R6 problems before the last wave (LRN-0013), and prove FEAT-0001 R28 is not at risk without the full perf run:
   - no full `tests/perf` run on the 10k/50k data (owner, 2026-11-24): FEAT-0002 adds no queries and loads no extra data;
   - instead an integration test that a page with saved compact settings issues exactly as many DB queries as the same page without settings (product page element, cart, off-canvas, confirm, widget for the automatic block), plus one timing comparison on the normal test data (median of 20, prod-like: cache:clear, no profiler), recorded;
-  - run `measure-boxes.mjs` for all R7 places and viewports in default theme and custom theme B, en-GB and de-DE (custom theme A after T15);
+  - no `measure-boxes.mjs` run (owner, 2026-11-24: agents get no admin login; R7 is reported as "not measured" with T3's prototype numbers as indication);
   - click-check R6 in a browser.
 - Owns files:
   - `tests/Integration/CrossCutting/BoxSettingsQueryCountTest.php` (new)
+  - `tests/Integration/CrossCutting/CrossCuttingTestCase.php` (added during build: restorePlacementSettings() must restore box_settings too)
   - `docs/performance.md` (new short FEAT-0002 section: why no full run, query-count result, timing, R7 table with generic theme names)
 - Depends on: T4, T5
 - Requirements: R7, R6, R28 of FEAT-0001
 - Done when:
   - The query-count test passes for every listed place (same count with and without settings); timing difference recorded (informational).
-  - `measure-boxes.mjs` shows ≥ 6 per row and ≤ 250 px at 1280, and ≥ 2 per row at 390, for the automatic block, cart, confirm and the element (boxed and full-width section) in the default theme and custom theme B, in de-DE and en-GB. Results recorded in `docs/performance.md`.
+  - R7 noted in `docs/performance.md` as not measured with the final SCSS; T3's prototype numbers (≤238 px, ≥6 per row) given as indication.
   - Clicking the price area of a box without add-to-cart opens the product page.
   - Any miss is reported back as a blocking finding against T4/T5, with numbers, before T13.
   - A future change that loads extra data per box re-triggers the full `tests/perf` run (note in docs/performance.md).
@@ -372,5 +373,5 @@ Waves:
 - **Why:** T3 measured 276 px in custom theme A (dark) for compact boxes of products with a reference price: the theme's monospace price typography with letter spacing and an 18 px image margin. The owner chose to fix this in the theme.
 - **Owns files:** the dark custom theme's repository only (`../` sibling of this plugin, see the owner's notes); no files in this plugin. No theme or shop names in this plugin's repo.
 - **Depends on:** T4 (the `mn-recommendations-compact` class and compact markup exist).
-- **Done when:** inside `.mn-recommendations-compact`, the theme uses a compact-friendly price typography and no extra image margin; measured with `tests/visual/measure-boxes.mjs` in tier-app (theme on a throwaway channel, removed afterwards) in de-DE: ≤250 px for every product shape incl. reference and regulation price; the theme compiles; deployed only on the owner's explicit "deploy".
+- **Done when:** inside `.mn-recommendations-compact`, the theme uses a compact-friendly price typography and no extra image margin; checked by the owner (no agent measurement, Resolved 16); the theme compiles; the theme compiles; deployed only on the owner's explicit "deploy".
 

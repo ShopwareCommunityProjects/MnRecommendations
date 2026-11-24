@@ -45,6 +45,10 @@ class SetupDefaultTranslationTest extends TestCase
 
     private SetupTranslationDefinition $translations;
 
+    private PlacementSettingDefinition $placementSettings;
+
+    private ProductAssignmentDefinition $productAssignments;
+
     protected function setUp(): void
     {
         $registry = new StaticDefinitionInstanceRegistry(
@@ -67,6 +71,11 @@ class SetupDefaultTranslationTest extends TestCase
         \assert($setups instanceof SetupDefinition && $translations instanceof SetupTranslationDefinition);
         $this->setups = $setups;
         $this->translations = $translations;
+        $placementSettings = $registry->getByEntityName(PlacementSettingDefinition::ENTITY_NAME);
+        $productAssignments = $registry->getByEntityName(ProductAssignmentDefinition::ENTITY_NAME);
+        \assert($placementSettings instanceof PlacementSettingDefinition && $productAssignments instanceof ProductAssignmentDefinition);
+        $this->placementSettings = $placementSettings;
+        $this->productAssignments = $productAssignments;
     }
 
     public function testListensAfterTheCommandsRanInTheTransaction(): void
@@ -129,6 +138,9 @@ class SetupDefaultTranslationTest extends TestCase
             $this->command('delete', $this->setups, ['id' => $id], true),
             $this->command('update', $this->translations, ['mn_recommendation_setup_id' => $id, 'language_id' => Uuid::fromHexToBytes(self::GERMAN)], true),
             $this->command('insert', $this->translations, ['mn_recommendation_setup_id' => $id, 'language_id' => Uuid::fromHexToBytes(Defaults::LANGUAGE_SYSTEM)]),
+            // inserts of other entities, including ones that reference a setup
+            $this->command('insert', $this->placementSettings, ['id' => Uuid::randomBytes()]),
+            $this->command('insert', $this->productAssignments, ['id' => Uuid::randomBytes()]),
         ]);
 
         $this->dispatch($connection, []);

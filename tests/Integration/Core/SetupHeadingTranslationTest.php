@@ -53,15 +53,19 @@ class SetupHeadingTranslationTest extends CrossCuttingTestCase
                 $this->dispatcher()->addListener(PostWriteValidationEvent::class, [static::service(SetupDefaultTranslationSubscriber::class), 'ensureDefaultTranslation']);
                 $this->subscriberRemoved = false;
             }
-            if ($this->setups !== []) {
-                static::repository('mn_recommendation_setup')->delete(
-                    array_map(static fn (string $id): array => ['id' => $id], $this->setups),
-                    static::adminContext(),
-                );
-                $this->setups = [];
-            }
         } finally {
-            parent::tearDown();
+            try {
+                if ($this->setups !== []) {
+                    $ids = $this->setups;
+                    $this->setups = [];
+                    static::repository('mn_recommendation_setup')->delete(
+                        array_map(static fn (string $id): array => ['id' => $id], $ids),
+                        static::adminContext(),
+                    );
+                }
+            } finally {
+                parent::tearDown();
+            }
         }
     }
 
@@ -157,6 +161,12 @@ class SetupHeadingTranslationTest extends CrossCuttingTestCase
         static::assertSame($before[Defaults::LANGUAGE_SYSTEM], $this->storedRows($setupId)[Defaults::LANGUAGE_SYSTEM]);
     }
 
+    /**
+     * The repair runs on the shared setup table of the test shop: it only adds
+     * the missing system-language row to setups that lack one (this test's
+     * $broken setup and any other such setup), never changes a setup that has
+     * it, which $intact proves on this test's own data.
+     */
     public function testTheMigrationRepairsExistingSetupsAndLeavesOthersUnchanged(): void
     {
         $german = self::germanChannel()['languageId'];
@@ -182,6 +192,7 @@ class SetupHeadingTranslationTest extends CrossCuttingTestCase
         static::assertNull($this->readSetup($broken, $german)['translated']['heading'] ?? null);
         $intactBefore = $this->storedRows($intact);
 
+        // touches only setups without a system-language row (shared table)
         (new Migration1795440000SetupDefaultTranslation())->update(static::connection());
 
         static::assertSame([Defaults::LANGUAGE_SYSTEM => null, $german => 'MN-REC T14 alt'], $this->storedHeadings($broken));

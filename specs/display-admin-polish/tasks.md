@@ -26,7 +26,6 @@ Rules for all tasks:
 | T12 | Public contract docs, example plugin proof, changelog and version | T1, T4, T5, T9 | R9 | todo |
 | T13 | Final acceptance: all ACs, themes, screenshots, system docs | T6, T8, T9, T11, T12 | R1–R13 | todo |
 | T14 | Fix: setup heading shown in every language without a default-language row (FEAT-0001 R26 bug, added during build) | T10 | R13, FEAT-0001 R26 | done |
-| T15 | Custom theme A: compact recommendation boxes (separate theme repository, added during build) | T4 | R7 | todo |
 
 Waves:
 1. T1, T2, T3, T7, T10 (no shared files).
@@ -172,7 +171,8 @@ Waves:
   - no full `tests/perf` run on the 10k/50k data (owner, 2026-11-24): FEAT-0002 adds no queries and loads no extra data;
   - instead an integration test that a page with saved compact settings issues exactly as many DB queries as the same page without settings (product page element, cart, off-canvas, confirm, widget for the automatic block), plus one timing comparison on the normal test data (median of 20, prod-like: cache:clear, no profiler), recorded;
   - no `measure-boxes.mjs` run (owner, 2026-11-24: agents get no admin login; R7 is reported as "not measured" with T3's prototype numbers as indication);
-  - click-check R6 in a browser.
+  - click-check R6 in a browser;
+  - compile both custom themes against the final SCSS on a throwaway channel via console (`theme:change`/`theme:compile`, no admin login), remove afterwards (T4 review).
 - Owns files:
   - `tests/Integration/CrossCutting/BoxSettingsQueryCountTest.php` (new)
   - `tests/Integration/CrossCutting/CrossCuttingTestCase.php` (added during build: restorePlacementSettings() must restore box_settings too)
@@ -368,10 +368,3 @@ Waves:
   - Admin API: create a setup with only a German heading; reading with German language returns it; storefront widget in a German channel shows it.
   - Existing affected setups are repaired or shown correctly (migration or read-time fallback), without changing setups that already have a default row.
   - Unit + integration tests, PHPStan level 8.
-
-## T15: Custom theme A: compact recommendation boxes (added during build, owner decision Resolved 9)
-- **Why:** T3 measured 276 px in custom theme A (dark) for compact boxes of products with a reference price: the theme's monospace price typography with letter spacing and an 18 px image margin. The owner chose to fix this in the theme.
-- **Owns files:** the dark custom theme's repository only (`../` sibling of this plugin, see the owner's notes); no files in this plugin. No theme or shop names in this plugin's repo.
-- **Depends on:** T4 (the `mn-recommendations-compact` class and compact markup exist).
-- **Done when:** inside `.mn-recommendations-compact`, the theme uses a compact-friendly price typography and no extra image margin; checked by the owner (no agent measurement, Resolved 16); the theme compiles; the theme compiles; deployed only on the owner's explicit "deploy".
-

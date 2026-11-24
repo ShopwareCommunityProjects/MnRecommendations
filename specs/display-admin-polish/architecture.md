@@ -273,11 +273,11 @@ All six proposals under "Open questions" accepted as proposed:
 6. The setups list has no language switch.
 7. (T10 review) Open question 10: keep `mt-tabs`; the only difference to core `sw-tabs` is the active underline width.
 8. (T1 review) A placement row WITHOUT box settings leaves settings set by a RecommendationsLoadedEvent listener untouched; saved row settings always win (orchestrator decision, refines 3).
-9. (owner, 2026-11-24, after T3) Custom theme A (dark) exceeds 250 px for products with a reference price because of the theme's price typography and image margin. Fix in that theme (separate repository, task T15), not in this plugin; the plugin stays theme-neutral.
+9. (owner, 2026-11-24, after T3) Where a specific custom theme's own typography or spacing pushes compact boxes over R7, that is fixed in the theme, outside this repository; the plugin stays theme-neutral and this repository documents no theme-specific fixes.
 10. (owner, 2026-11-24) Compact boxes hide the saving percentage next to the list price; the list price itself stays visible. Normal boxes keep it.
 11. (T9 review) Modals in the placements tab use `mt-modal-root`/`mt-modal` instead of `sw-modal` (sw-modal breaks on re-open with v-if); saving uses one `repository.sync()` (all-or-nothing).
 12. (T11 review) The setups list puts the listing in `mt-card`'s `#grid` slot: same look as `sw-flow-list` (which removes the default-slot padding with own SCSS) without any own SCSS.
 13. (owner, 2026-11-24) The reference-price label ("Inhalt:"/"Content:") is legally required as soon as the product can be put in the cart from the box. Compact boxes may hide the label ONLY when the add-to-cart part is off; with add-to-cart on, the label stays. (R7's target is defined for image, name and price, i.e. without add-to-cart.)
 14. (orchestrator, applying 10 and 13) Compact hides saving percentages (also the one next to the regulation price); all prices and price lines stay visible. The reference-price label is never hidden (0 px cost, measured) — keeps 13 true by default.
 15. (owner, 2026-11-24) No full tests/perf run for FEAT-0002 (no extra queries or data); T6 does a query-count test and the R7/R6 checks instead.
-16. (owner, 2026-11-24) No visual measurement with measure-boxes.mjs (no admin login for agents). R7 is reported as 'not measured with the final SCSS'; T3's prototype measurements serve as indication. T15's done-when measurement likewise becomes a manual owner check.
+16. (owner, 2026-11-24) No visual measurement with measure-boxes.mjs (no admin login for agents). R7 is reported as 'not measured with the final SCSS'; T3's prototype measurements serve as indication.

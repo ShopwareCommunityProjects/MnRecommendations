@@ -168,7 +168,7 @@ The prototype measured in round 2 hid the label in all boxes (stylesheet above, 
 
 ### Custom theme A (dark), round 1
 
-Round 1 measured custom theme A with the first prototype (90 px image, 0.375rem padding, no regulation-price shapes): 9 per row (auto, boxed element), 10 (full-width section), 6 (cart, confirm), 2 at 390 px; boxes 221 px (plain), 235 px (list price, "From"), 262 px (reference price), 276 px (list + reference price). Cause of the reference-price height: the theme sets the price unit, reference price and tax link in a monospace font with letter spacing (3 lines each in a 103 px box) and wraps the image in its own element with an 18 px margin, which plugin CSS can't reach without naming theme classes. Fixed in that theme (architecture "Resolved" 9, task T15).
+Round 1 measured custom theme A with the first prototype (90 px image, 0.375rem padding, no regulation-price shapes): 9 per row (auto, boxed element), 10 (full-width section), 6 (cart, confirm), 2 at 390 px; boxes 221 px (plain), 235 px (list price, "From"), 262 px (reference price), 276 px (list + reference price). The reference-price height comes from the theme's own price typography and image spacing, which the plugin does not target (theme-neutral, architecture "Resolved" 9).
 
 ### Round 1 for comparison
 

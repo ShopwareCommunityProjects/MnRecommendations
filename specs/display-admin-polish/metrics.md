@@ -16,7 +16,7 @@ Written during the flow. Read by /retro and /evolve.
 | T8 | 1 (+1 follow-up after approval) | no | yes (canvas demo boxes, extra help text, sidebar preview unchanged) | no |
 | T9 | 1 (+1 follow-up after approval) | no | yes (sync save, mt-modal, intro card, channel-name labels) | no |
 | T11 | 2 | no | yes (search filter fix for FEAT-0001 bug, #grid slot, ACL bindings fixed) | no |
-| T3 | 2 | no | yes (perf baseline deferred to T6; theme A → T15 by owner decision; owner decisions 10, 13) | no |
+| T3 | 2 | no | yes (perf baseline deferred to T6; theme-specific fixes kept outside the repo by owner decision; owner decisions 10, 13) | no |
 | T2 | 2 | no | yes (own throwaway channel, environment fingerprint, CI leg enforcement granted) | no (workflow granted by orchestrator) |
 | T10 | 1 (+1 follow-up after approval) | no | yes (leave prompt via core pattern, extra view prop, internal block names changed) | no |
 | T7 | 1 (+1 follow-up after approval) | no | yes (minor: extra pure exports, validate semantics chosen = T1's) | no |

@@ -3,6 +3,7 @@
 namespace Mn\Recommendations\Tests\Unit\Core;
 
 use Doctrine\DBAL\Connection;
+use Mn\Recommendations\Core\BoxSettings;
 use Mn\Recommendations\Core\Candidates;
 use Mn\Recommendations\Core\Event\RecommendationCriteriaEvent;
 use Mn\Recommendations\Core\Event\RecommendationsLoadedEvent;
@@ -50,6 +51,10 @@ class RecommendationServiceTest extends TestCase
 {
     private const ALL = ProductVisibilityDefinition::VISIBILITY_ALL;
 
+    private const COMPACT_JSON = '{"v": 1, "size": "compact", "parts": ["image", "name", "price"]}';
+
+    private const COMPACT = ['v' => 1, 'size' => 'compact', 'parts' => ['image', 'name', 'price']];
+
     private SalesChannelContext $context;
 
     private string $channel;
@@ -70,7 +75,7 @@ class RecommendationServiceTest extends TestCase
     /** @var list<RecommendationTypeInterface> */
     private array $types = [];
 
-    /** @var list<array{placement: string, setup_id: ?string, active: int}> */
+    /** @var list<array{placement: string, setup_id: ?string, active: int, box_settings?: ?string}> */
     private array $placementRows = [];
 
     /** @var list<array{product: \Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity, visibilities: array<string, int>}> */
@@ -374,6 +379,70 @@ class RecommendationServiceTest extends TestCase
             ->recommendForPlacement('autoRecentlyViewed', [], $this->context);
 
         static::assertTrue($result->isEmpty());
+    }
+
+    public function testAnEmptyPlacementResultCarriesTheBoxSettings(): void
+    {
+        [$a] = $this->visibleProducts(1);
+        $this->withSetup('s1', 'fake');
+        $this->types[] = new FakeType('fake', [$a]);
+        $this->placementRows = [
+            ['placement' => 'cart', 'setup_id' => $this->sid('s1'), 'active' => 0, 'box_settings' => self::COMPACT_JSON],
+            ['placement' => 'autoRecentlyViewed', 'setup_id' => $this->sid('s1'), 'active' => 1, 'box_settings' => self::COMPACT_JSON],
+        ];
+        $service = $this->service([new FakePlacement('autoRecentlyViewed', ['recentlyViewed'])]);
+
+        $inactive = $service->recommendForPlacement('cart', [], $this->context);
+        static::assertTrue($inactive->isEmpty());
+        static::assertSame(self::COMPACT, $inactive->getBoxSettings()?->toArray(), 'inactive placement');
+
+        $notAllowed = $service->recommendForPlacement('autoRecentlyViewed', [], $this->context);
+        static::assertTrue($notAllowed->isEmpty());
+        static::assertSame(self::COMPACT, $notAllowed->getBoxSettings()?->toArray(), 'type not allowed');
+    }
+
+    public function testANonEmptyPlacementResultCarriesTheBoxSettingsOfItsSalesChannel(): void
+    {
+        [$a] = $this->visibleProducts(1);
+        $this->withSetup('s1', 'fake');
+        $this->types[] = new FakeType('fake', [$a]);
+        $this->placementRows = [
+            ['placement' => 'cart', 'setup_id' => $this->sid('s1'), 'active' => 1, 'box_settings' => self::COMPACT_JSON],
+            ['placement' => 'checkout', 'setup_id' => $this->sid('s1'), 'active' => 1, 'box_settings' => null],
+        ];
+        $service = $this->service();
+
+        $cart = $service->recommendForPlacement('cart', [], $this->context);
+        static::assertSame([$a], $this->ids($cart));
+        static::assertSame(self::COMPACT, $cart->getBoxSettings()?->toArray());
+
+        $checkout = $service->recommendForPlacement('checkout', [], $this->context);
+        static::assertSame([$a], $this->ids($checkout));
+        static::assertNull($checkout->getBoxSettings(), 'not customised');
+
+        static::assertNull($service->recommend(new RecommendationRequest($this->sid('s1'), 'cart'), $this->context)->getBoxSettings(), 'only placement results carry them');
+    }
+
+    public function testAResultReplacedByALoadedListenerCarriesTheBoxSettings(): void
+    {
+        [$a, $b] = $this->visibleProducts(2);
+        $this->withSetup('s1', 'fake');
+        $this->types[] = new FakeType('fake', [$a]);
+        $this->placementRows = [['placement' => 'cart', 'setup_id' => $this->sid('s1'), 'active' => 1, 'box_settings' => self::COMPACT_JSON]];
+        $replacement = null;
+        $this->dispatcher->addListener(RecommendationsLoadedEvent::class, function (RecommendationsLoadedEvent $event) use (&$replacement, $b): void {
+            $product = InMemoryProductRepository::product($b, [$this->channel => self::ALL])['product'];
+            $other = BoxSettings::fromArray(['v' => 1, 'size' => 'normal', 'parts' => ['image']]);
+            // a new result, not a copy: it knows nothing of the placement's settings
+            $replacement = new RecommendationResult($event->getPlacement(), $event->getResult()->getSetup(), new ProductCollection([$product]), $other);
+            $event->setResult($replacement);
+        });
+
+        $result = $this->service()->recommendForPlacement('cart', [], $this->context);
+
+        static::assertInstanceOf(RecommendationResult::class, $replacement);
+        static::assertSame([$b], $this->ids($result), 'the listener\'s products');
+        static::assertSame(self::COMPACT, $result->getBoxSettings()?->toArray(), 'the placement\'s settings, attached after the event');
     }
 
     /**

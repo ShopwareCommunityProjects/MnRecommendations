@@ -12,7 +12,7 @@ Rules for all tasks:
 
 | ID | Title | Depends on | Requirements | Status |
 |---|---|---|---|---|
-| T1 | Backend foundation: box settings contract, storage, result, validation | – | R1, R2, R4, R5, R9 | todo |
+| T1 | Backend foundation: box settings contract, storage, result, validation | – | R1, R2, R4, R5, R9 | done |
 | T2 | R5 baselines: golden HTML of today's boxes (before any template change) | – | R5 | done |
 | T3 | Measurement spike: slider geometry in the default and custom themes, compact constants, visual script | – | R7, R2 | todo |
 | T4 | Storefront: configurable and compact product boxes for placements | T1, T2, T3 | R1, R2, R4, R5, R6, R7, R8 | todo |

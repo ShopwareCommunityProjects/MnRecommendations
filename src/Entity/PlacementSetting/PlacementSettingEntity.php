@@ -22,6 +22,9 @@ class PlacementSettingEntity extends Entity
 
     protected bool $active = false;
 
+    /** @var array<string, mixed>|null */
+    protected ?array $boxSettings = null;
+
     protected ?SalesChannelEntity $salesChannel = null;
 
     protected ?SetupEntity $setup = null;
@@ -64,6 +67,25 @@ class PlacementSettingEntity extends Entity
     public function setActive(bool $active): void
     {
         $this->active = $active;
+    }
+
+    /**
+     * The stored box settings (JSON shape v1), or null if not customised.
+     * Core\BoxSettings::fromArray() reads them.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getBoxSettings(): ?array
+    {
+        return $this->boxSettings;
+    }
+
+    /**
+     * @param array<string, mixed>|null $boxSettings
+     */
+    public function setBoxSettings(?array $boxSettings): void
+    {
+        $this->boxSettings = $boxSettings;
     }
 
     public function getSalesChannel(): ?SalesChannelEntity

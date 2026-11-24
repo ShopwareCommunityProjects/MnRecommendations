@@ -2,6 +2,7 @@
 
 namespace Mn\Recommendations\Tests\Unit\Core;
 
+use Mn\Recommendations\Core\BoxSettings;
 use Mn\Recommendations\Core\Candidates;
 use Mn\Recommendations\Core\RecommendationRequest;
 use Mn\Recommendations\Core\RecommendationResult;
@@ -66,5 +67,35 @@ class ValueObjectsTest extends TestCase
         static::assertSame('Translated', $result->getHeading());
         static::assertSame('fake', $result->getType());
         static::assertSame('s', $result->getSetupId());
+    }
+
+    public function testTheResultCarriesBoxSettingsThroughItsCopies(): void
+    {
+        $setup = new SetupEntity();
+        $setup->setId('s');
+        $product = new ProductEntity();
+        $product->setId('p');
+        $settings = BoxSettings::fromArray(['v' => 1, 'size' => 'compact', 'parts' => ['image', 'name', 'price']]);
+        static::assertNotNull($settings);
+
+        $plain = new RecommendationResult('cart', $setup, new ProductCollection());
+        static::assertNull($plain->getBoxSettings(), 'optional: null without settings');
+        static::assertNull(RecommendationResult::empty('cart')->getBoxSettings());
+
+        $withSettings = $plain->withBoxSettings($settings);
+        static::assertSame($settings, $withSettings->getBoxSettings());
+        static::assertNull($plain->getBoxSettings(), 'immutable');
+        static::assertSame($setup, $withSettings->getSetup());
+
+        $withProducts = $withSettings->withProducts(new ProductCollection([$product]));
+        static::assertSame($settings, $withProducts->getBoxSettings(), 'withProducts() keeps the settings');
+        static::assertSame(['p'], array_values($withProducts->getProducts()->getIds()));
+        static::assertSame('cart', $withProducts->getPlacement());
+
+        static::assertSame($settings, (new RecommendationResult('cart', $setup, new ProductCollection(), $settings))->getBoxSettings());
+        $empty = RecommendationResult::empty('cart', $setup, $settings);
+        static::assertSame($settings, $empty->getBoxSettings());
+        static::assertTrue($empty->isEmpty());
+        static::assertNull($withProducts->withBoxSettings(null)->getBoxSettings());
     }
 }

@@ -226,13 +226,17 @@ class DefinitionsTest extends TestCase
             'salesChannelId' => [FkField::class, 'sales_channel_id', [Required::class]],
             'setupId' => [FkField::class, 'setup_id', []],
             'active' => [BoolField::class, 'active', []],
+            'boxSettings' => [JsonField::class, 'box_settings', []],
             'salesChannel' => [ManyToOneAssociationField::class, 'sales_channel_id', []],
             'setup' => [ManyToOneAssociationField::class, 'setup_id', []],
         ]);
         static::assertFalse($definition->getField('setupId')?->is(Required::class), 'a placement may have no setup');
         $this->assertReference($definition, 'salesChannel', SalesChannelDefinition::class, 'id');
         $this->assertReference($definition, 'setup', SetupDefinition::class, 'id');
-        static::assertSame(['active' => false], $definition->getDefaults(), 'inactive unless switched on');
+        static::assertSame(['active' => false], $definition->getDefaults(), 'inactive unless switched on: no default box settings either (null: not customised)');
+        $boxSettings = $definition->getField('boxSettings');
+        static::assertInstanceOf(JsonField::class, $boxSettings);
+        static::assertSame([], $boxSettings->getPropertyMapping(), 'any JSON; BoxSettingsValidator checks Admin API writes');
     }
 
     /**

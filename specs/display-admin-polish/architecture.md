@@ -272,3 +272,4 @@ All six proposals under "Open questions" accepted as proposed:
 5. Create mode shows both tabs.
 6. The setups list has no language switch.
 7. (T10 review) Open question 10: keep `mt-tabs`; the only difference to core `sw-tabs` is the active underline width.
+8. (T1 review) A placement row WITHOUT box settings leaves settings set by a RecommendationsLoadedEvent listener untouched; saved row settings always win (orchestrator decision, refines 3).

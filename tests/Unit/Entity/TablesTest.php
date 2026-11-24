@@ -9,6 +9,7 @@ use Mn\Recommendations\Entity\ProductAssignment\ProductAssignmentDefinition;
 use Mn\Recommendations\Entity\Setup\SetupDefinition;
 use Mn\Recommendations\Entity\SetupTranslation\SetupTranslationDefinition;
 use Mn\Recommendations\Migration\Migration1795420000RecommendationTables;
+use Mn\Recommendations\Migration\Migration1795430000PlacementBoxSettings;
 use Mn\Recommendations\MnRecommendations;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Context;
@@ -48,6 +49,44 @@ class TablesTest extends TestCase
         foreach ([SetupDefinition::ENTITY_NAME, SetupTranslationDefinition::ENTITY_NAME, ProductAssignmentDefinition::ENTITY_NAME, CategoryAssignmentDefinition::ENTITY_NAME, PlacementSettingDefinition::ENTITY_NAME] as $entity) {
             static::assertContains($entity, $created);
         }
+    }
+
+    public function testBoxSettingsMigrationAddsANullableJsonColumn(): void
+    {
+        $migration = new Migration1795430000PlacementBoxSettings();
+        static::assertGreaterThan((new Migration1795420000RecommendationTables())->getCreationTimestamp(), $migration->getCreationTimestamp());
+
+        $statements = [];
+        $connection = $this->createMock(Connection::class);
+        $connection->expects(static::once())->method('fetchOne')
+            ->with(static::stringContains('information_schema.COLUMNS'), ['table' => 'mn_recommendation_placement_setting', 'column' => 'box_settings'])
+            ->willReturn(false);
+        $connection->method('executeStatement')->willReturnCallback(static function (string $sql) use (&$statements): int {
+            $statements[] = $sql;
+
+            return 0;
+        });
+
+        $migration->update($connection);
+        $migration->updateDestructive($connection);
+
+        static::assertCount(1, $statements);
+        $sql = (string) preg_replace('/\s+/', ' ', $statements[0]);
+        static::assertStringContainsString('ALTER TABLE `mn_recommendation_placement_setting`', $sql);
+        // NULL without a default: existing rows read as "not customised" (R5)
+        static::assertStringContainsString('ADD COLUMN `box_settings` JSON NULL', $sql);
+        static::assertStringNotContainsStringIgnoringCase('DEFAULT', $sql);
+        static::assertStringContainsString('CHECK (JSON_VALID(`box_settings`))', $sql);
+        static::assertDoesNotMatchRegularExpression('/\b(DROP|UPDATE|DELETE)\b/i', $sql, 'nothing destructive');
+    }
+
+    public function testBoxSettingsMigrationRunsAgainWithoutChanges(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->method('fetchOne')->willReturn('1');
+        $connection->expects(static::never())->method('executeStatement');
+
+        (new Migration1795430000PlacementBoxSettings())->update($connection);
     }
 
     public function testUninstallDropsAllTablesChildrenFirst(): void

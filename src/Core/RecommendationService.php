@@ -101,6 +101,11 @@ class RecommendationService
      * for it in the sales channel. Empty if the placement is inactive there or
      * the setup's type isn't allowed in the placement.
      *
+     * Every result, empty or not, carries the placement's box settings in the
+     * sales channel (null if not customised). They are attached after the
+     * RecommendationsLoadedEvent, so they also apply to a result a listener
+     * replaced, and they replace box settings a listener set.
+     *
      * @param array<string> $sourceProductIds the products to base the result on (excluded from it)
      */
     public function recommendForPlacement(
@@ -112,6 +117,20 @@ class RecommendationService
     ): RecommendationResult {
         $this->cacheTagCollector->addTag(RecommendationCacheInvalidator::placementTag($placement));
 
+        return $this->placementResult($placement, $sourceProductIds, $context, $cart, $request)
+            ->withBoxSettings($this->placementSettings->boxSettings($placement, $context->getSalesChannelId()));
+    }
+
+    /**
+     * @param array<string> $sourceProductIds
+     */
+    private function placementResult(
+        string $placement,
+        array $sourceProductIds,
+        SalesChannelContext $context,
+        ?Cart $cart,
+        ?Request $request,
+    ): RecommendationResult {
         $setupId = $this->placementSettings->activeSetupId($placement, $context->getSalesChannelId());
         if ($setupId === null) {
             return RecommendationResult::empty($placement);

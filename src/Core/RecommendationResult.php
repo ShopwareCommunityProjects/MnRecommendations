@@ -9,6 +9,10 @@ use Shopware\Core\Content\Product\ProductCollection;
  * The products to show for a setup in a placement, in the type's order and
  * cut to the setup's maximum. Templates render nothing for an empty result.
  *
+ * Results of a placement (RecommendationService::recommendForPlacement())
+ * carry the merchandiser's box settings for the placement and sales channel;
+ * null means not customised.
+ *
  * Public API: stable within a major version
  */
 final class RecommendationResult
@@ -17,12 +21,13 @@ final class RecommendationResult
         private readonly string $placement,
         private readonly ?SetupEntity $setup,
         private readonly ProductCollection $products,
+        private readonly ?BoxSettings $boxSettings = null,
     ) {
     }
 
-    public static function empty(string $placement, ?SetupEntity $setup = null): self
+    public static function empty(string $placement, ?SetupEntity $setup = null, ?BoxSettings $boxSettings = null): self
     {
-        return new self($placement, $setup, new ProductCollection());
+        return new self($placement, $setup, new ProductCollection(), $boxSettings);
     }
 
     public function getPlacement(): string
@@ -77,7 +82,28 @@ final class RecommendationResult
      */
     public function withProducts(ProductCollection $products): self
     {
-        return new self($this->placement, $this->setup, $products);
+        return new self($this->placement, $this->setup, $products, $this->boxSettings);
+    }
+
+    /**
+     * How the boxes look: the merchandiser's settings for the placement, or
+     * null if they weren't customised (the boxes look as without settings).
+     *
+     * Public API: stable within a major version
+     */
+    public function getBoxSettings(): ?BoxSettings
+    {
+        return $this->boxSettings;
+    }
+
+    /**
+     * A copy with other box settings (null: not customised).
+     *
+     * Public API: stable within a major version
+     */
+    public function withBoxSettings(?BoxSettings $boxSettings): self
+    {
+        return new self($this->placement, $this->setup, $this->products, $boxSettings);
     }
 
     public function isEmpty(): bool

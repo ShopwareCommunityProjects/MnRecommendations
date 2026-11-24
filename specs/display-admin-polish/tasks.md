@@ -17,7 +17,7 @@ Rules for all tasks:
 | T3 | Measurement spike: slider geometry in the default and custom themes, compact constants, visual script | – | R7, R2 | done |
 | T4 | Storefront: configurable and compact product boxes for placements | T1, T2, T3 | R1, R2, R4, R5, R6, R7, R8 | todo |
 | T5 | Storefront: box settings for the Shopping Experiences element and the widget | T4 | R3, R5 | todo |
-| T6 | Perf and R7 smoke right after the storefront work | T4, T5 | R7, R6, R28 (FEAT-0001) | todo |
+| T6 | R7/R6 check and query-count smoke (slimmed) | T4, T5 | R7, R6, R28 (FEAT-0001) | todo |
 | T7 | Admin: shared box-settings editor and snippet parity test | – | R1, R2, R13 | done |
 | T8 | Admin: box settings in the Shopping Experiences element | T7 | R1, R2, R3, R13 | done |
 | T9 | Admin: box settings per placement and sales channel; placements tab aligned with core | T1, T7 | R1, R2, R4, R9, R11, R12, R13 | done |
@@ -167,24 +167,23 @@ Waves:
   - The cached-page test (`CachedPageTest`) still passes.
   - Unit, PHPStan and the touched integration suites pass.
 
-## T6: Perf and R7 smoke right after the storefront work
-- Goal: catch R7 and R28 problems before the last wave (LRN-0013):
-  - add compact variants to the harness;
-  - first step, in an exclusive slot (no other task using tier-app): the FEAT-0001 baseline run (T3 could not run it); then run the compact cases in prod mode in the same run;
-  - run `measure-boxes.mjs` for all places, viewports and themes;
+## T6: R7/R6 check and query-count smoke right after the storefront work (slimmed by owner decision 2026-11-24)
+- Goal: catch R7 and R6 problems before the last wave (LRN-0013), and prove FEAT-0001 R28 is not at risk without the full perf run:
+  - no full `tests/perf` run on the 10k/50k data (owner, 2026-11-24): FEAT-0002 adds no queries and loads no extra data;
+  - instead an integration test that a page with saved compact settings issues exactly as many DB queries as the same page without settings (product page element, cart, off-canvas, confirm, widget for the automatic block), plus one timing comparison on the normal test data (median of 20, prod-like: cache:clear, no profiler), recorded;
+  - run `measure-boxes.mjs` for all R7 places and viewports in default theme and custom theme B, en-GB and de-DE (custom theme A after T15);
   - click-check R6 in a browser.
 - Owns files:
-  - `tests/perf/measure.php` (new cases `cart-ruleBased-compact`, `offcanvas-alsoBought-compact`, `confirm-ruleBased-compact`, `pdp-ruleBased-fixed-compact`, `widget-auto-compact`; the placement upsert writes `boxSettings`)
-  - `tests/perf/README.md`
-  - `docs/performance.md` (new FEAT-0002 section)
+  - `tests/Integration/CrossCutting/BoxSettingsQueryCountTest.php` (new)
+  - `docs/performance.md` (new short FEAT-0002 section: why no full run, query-count result, timing, R7 table with generic theme names)
 - Depends on: T4, T5
 - Requirements: R7, R6, R28 of FEAT-0001
 - Done when:
-  - Each compact case is ≤ +100 ms over its baseline and no more than 10 ms worse than the same run's FEAT-0001 counterpart. Baselines are compared too (LRN-0009).
-  - `measure-boxes.mjs` shows ≥ 6 per row and ≤ 250 px at 1280, and ≥ 2 per row at 390, for the automatic block, cart, confirm and the element (boxed and full-width section) in the default theme and custom theme B, in de-DE and en-GB; custom theme A is checked after T15 (Resolved 9). The results are recorded in `docs/performance.md` with generic theme names.
+  - The query-count test passes for every listed place (same count with and without settings); timing difference recorded (informational).
+  - `measure-boxes.mjs` shows ≥ 6 per row and ≤ 250 px at 1280, and ≥ 2 per row at 390, for the automatic block, cart, confirm and the element (boxed and full-width section) in the default theme and custom theme B, in de-DE and en-GB. Results recorded in `docs/performance.md`.
   - Clicking the price area of a box without add-to-cart opens the product page.
   - Any miss is reported back as a blocking finding against T4/T5, with numbers, before T13.
-  - Perf data is removed afterwards (`seed-catalogue.php remove`).
+  - A future change that loads extra data per box re-triggers the full `tests/perf` run (note in docs/performance.md).
 
 ## T7: Admin: shared box-settings editor and snippet parity test
 - Goal: component `mn-recommendations-box-settings` (props `modelValue`, `disabled`; emits `update:modelValue`), as in architecture.md §4:

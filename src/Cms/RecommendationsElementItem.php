@@ -27,17 +27,18 @@ final class RecommendationsElementItem extends Struct
         protected ?string $productId = null,
         protected ?string $parentProductId = null,
         protected ?string $requiresCookie = null,
+        protected ?string $heading = null,
     ) {
     }
 
     public static function direct(RecommendationResult $result, string $setupId, string $type): self
     {
-        return new self(self::MODE_DIRECT, $setupId, $type, $result);
+        return new self(self::MODE_DIRECT, $setupId, $type, $result, heading: $result->getHeading());
     }
 
-    public static function placeholder(string $setupId, string $type, ?string $productId, ?string $parentProductId, ?string $requiresCookie): self
+    public static function placeholder(string $setupId, string $type, ?string $productId, ?string $parentProductId, ?string $requiresCookie, ?string $heading = null): self
     {
-        return new self(self::MODE_PLACEHOLDER, $setupId, $type, null, $productId, $parentProductId, $requiresCookie);
+        return new self(self::MODE_PLACEHOLDER, $setupId, $type, null, $productId, $parentProductId, $requiresCookie, $heading);
     }
 
     public function getMode(): string
@@ -84,6 +85,14 @@ final class RecommendationsElementItem extends Struct
     public function getRequiresCookie(): ?string
     {
         return $this->requiresCookie;
+    }
+
+    /**
+     * The setup's heading in the current language (tab title when the element shows tabs); null without one.
+     */
+    public function getHeading(): ?string
+    {
+        return $this->heading;
     }
 
     public function getApiAlias(): string

@@ -112,6 +112,24 @@ Shopware.Component.register('mn-recommendations-assignment-card', {
             return Array.from(this.assignments).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
         },
 
+        assignmentColumns() {
+            return [
+                {
+                    property: 'setupId',
+                    label: this.$t('mn-recommendations-assignment.card.columnSetup'),
+                    primary: true,
+                    sortable: false,
+                },
+                {
+                    property: 'position',
+                    label: this.$t('mn-recommendations-assignment.card.columnPosition'),
+                    align: 'center',
+                    width: '120px',
+                    sortable: false,
+                },
+            ];
+        },
+
         assignedSetupIds() {
             return this.sortedAssignments.map((assignment) => assignment.setupId);
         },
@@ -223,15 +241,9 @@ Shopware.Component.register('mn-recommendations-assignment-card', {
             this.renumber(this.sortedAssignments);
         },
 
-        onMove(index, offset) {
-            const target = index + offset;
-            const ordered = [...this.sortedAssignments];
-            if (!this.canEdit || target < 0 || target >= ordered.length) {
-                return;
-            }
-
-            [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
-            this.renumber(ordered);
+        // The core position column has already swapped the two positions.
+        onPositionChanged() {
+            this.renumber(this.sortedAssignments);
         },
 
         renumber(ordered) {

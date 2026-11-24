@@ -6,7 +6,8 @@ const { PluginBaseClass } = window;
  *
  * - With `data-mn-requires-cookie="<name>"` and no such cookie (no consent), it sends no
  *   request and removes the placeholder.
- * - 204 (nothing to show), an error or a failed request: the placeholder removes itself (R20).
+ * - 204 (nothing to show), an error or a failed request: the placeholder removes itself (R20)
+ *   and dispatches `mn-recommendation-widget:removed` (bubbling) on its former parent.
  * - Otherwise the returned HTML replaces the placeholder's content and the storefront plugins
  *   in it (product slider, add to cart) are initialised.
  *
@@ -79,7 +80,10 @@ export default class MnRecommendationWidget extends PluginBaseClass {
     }
 
     _remove() {
+        const parent = this.el.parentNode;
         this.el.remove();
+        // lets a surrounding MnRecommendationTabs drop the tab of this placeholder
+        parent?.dispatchEvent?.(new CustomEvent('mn-recommendation-widget:removed', { bubbles: true }));
     }
 
     static hasCookie(name) {

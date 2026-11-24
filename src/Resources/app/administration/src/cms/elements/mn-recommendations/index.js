@@ -1,6 +1,7 @@
 /*
  * CMS element `mn-recommendations`. The slot config keys are public contract and are read
- * by the storefront resolver: setupId, source (fixed | assigned), boxLayout, displayMode, elMinWidth,
+ * by the storefront resolver: setupId, source (fixed | assigned), presentation (stacked | tabs; only for
+ * source assigned), boxLayout, displayMode, elMinWidth,
  * boxSettings (FEAT-0002: `null` or box settings v1 {v: 1, size, parts}; when set, it supersedes
  * boxLayout, and compact ignores elMinWidth).
  * Layouts saved before boxSettings existed have no such key: the mixin's initElementConfig adds
@@ -25,6 +26,10 @@ Shopware.Service('cmsService').registerCmsElement({
         source: {
             source: 'static',
             value: 'fixed',
+        },
+        presentation: {
+            source: 'static',
+            value: 'stacked',
         },
         boxLayout: {
             source: 'static',

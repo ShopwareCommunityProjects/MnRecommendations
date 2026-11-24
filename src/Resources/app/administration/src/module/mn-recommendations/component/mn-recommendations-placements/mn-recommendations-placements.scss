@@ -1,0 +1,15 @@
+// Every cell of a row ends with the same bottom space as a core field, so the
+// switch and the button line up with the setup select (sw-container align="end").
+.mn-recommendations-placements__row {
+    .mt-switch,
+    .mn-recommendations-placements__box-settings {
+        margin-bottom: var(--scale-size-32);
+    }
+
+    .mn-recommendations-placements__box-settings {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--scale-size-8);
+    }
+}

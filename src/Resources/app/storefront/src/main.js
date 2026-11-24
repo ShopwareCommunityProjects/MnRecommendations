@@ -1,8 +1,11 @@
 import MnRecommendationWidget from './mn-recommendation-widget/mn-recommendation-widget.plugin';
 import MnRecentlyViewed from './mn-recently-viewed/mn-recently-viewed.plugin';
+import MnRecommendationTabs from './mn-recommendation-tabs/mn-recommendation-tabs.plugin';
 
 const { PluginManager } = window;
 
+// Tabs of the element (registered first: it also tidies tabs whose placeholder was removed during start-up).
+PluginManager.register('MnRecommendationTabs', MnRecommendationTabs, '[data-mn-recommendation-tabs]');
 // Fills placeholders of shopper-specific recommendations from the uncached widget route.
 PluginManager.register('MnRecommendationWidget', MnRecommendationWidget, '[data-mn-recommendation-widget]');
 // Records product views (with consent) and clears the list when consent is revoked.

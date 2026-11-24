@@ -5,6 +5,7 @@ One line per feature. Updated by /pm, /plan and /build.
 |---|---|---|---|---|---|---|
 | FEAT-0001 | recommendations-foundation | Recommendations foundation | done | 2026-11-23 | 2026-11-23 | 29/29 AC met (5 after rework: R6, R11, R22, R24, R28); R28 needed T15b; live in the owner's shop 2026-11-23 (unconfigured); retro: LRN-0001..0015, ADR-0001..0009 |
 | FEAT-0002 | display-admin-polish | Display and admin polish (configurable/compact product boxes, admin aligned with core) | done | 2026-11-23 | 2026-11-24 | 12/13 AC met, R7 not measured with final styles (owner); 3 FEAT-0001 bugs fixed (heading language, list search, list ACL); retro: LRN-0016..0031, ADR-0010..0014 |
+| FEAT-0007 | assigned-setups-tabs | Assigned setups as tabs in the element (quick feature, no PRD: owner decisions 2026-11-24: own tab row, not merged with core cross-selling; tabs only for source "assigned") | done | 2026-11-24 | 2026-11-24 | 0.3.0; integration test + browser check (consent / no consent) |
 | FEAT-0003 | curated-recommendations | Curated recommendations: manual reusable lists, upsell ("better version") — from FEAT-0001 iteration 2 | backlog | 2026-11-23 | | |
 | FEAT-0004 | recommendation-tracking | Tracking: impressions, clicks, revenue per placement and setup in the admin; open: which figures first — from FEAT-0001 iteration 2 | backlog | 2026-11-23 | | |
 | FEAT-0005 | personalized-recommendations | Personalized recommendations from the shopper's history; depends on FEAT-0004; open: same or separate consent — from FEAT-0001 iteration 2 | backlog | 2026-11-23 | | |

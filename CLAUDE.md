@@ -19,6 +19,8 @@ Verified on 2026-11-24 in a dockware Shopware 6.7.16 shop (PHP 8.2, Node 24, `AP
 | Example plugin | copy `examples/MnRecommendationsExample` to `custom/plugins/`, `plugin:refresh`, `plugin:install --activate MnRecommendationsExample`, `cache:clear`, then the administration build | type and placement appear in the administration |
 | Release zip | `shopware-cli extension package . --output-directory build` (excludes in `.shopware-extension.yml`) | not run locally (no shopware-cli); CI's release job runs it |
 
+**Admin login for agents (test shop only):** agents may log into the dockware test shop's administration (`tier-app`, `http://localhost/admin`) with the user from `~/.config/mn-tier-app-admin.env` (`ADMIN_USER`, `ADMIN_PASSWORD`, `ADMIN_URL`) for screenshots and visual checks, including `measure-boxes.mjs` (map to `MN_VISUAL_ADMIN_USER`/`MN_VISUAL_ADMIN_PASSWORD`). Pass the file with `docker exec --env-file`, never print it or put the values on a command line. Never use it against production. Playwright: `playwright-core` in `/var/www/e2e` inside the container.
+
 **Building assets:** only ever `SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1` for the administration. A full administration build runs out of memory in a 4 GB container after emptying the core administration output, which breaks the administration for everyone (restore from the locked `shopware/administration` package and `assets:install`). `CI=1 bin/build-administration.sh` skips plugins installed through the database and "succeeds" without building this plugin. Built assets (`src/Resources/public/administration`, `src/Resources/app/storefront/dist`) are never committed (`.gitignore`); the release zip contains them.
 
 ## Conventions

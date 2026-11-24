@@ -87,6 +87,7 @@
                     :name="`mn-recommendations-placement-${placement.name}-${salesChannel.id}-active`"
                     :label="$t('mn-recommendations.placementsTab.labelActive')"
                     :model-value="cell(placement, salesChannel.id).active"
+                    bordered
                     :disabled="!canEdit || isLoading || undefined"
                     @update:model-value="onChangeActive(placement, salesChannel.id, $event)"
                 />
@@ -106,7 +107,7 @@
                     <mt-button
                         class="mn-recommendations-placements__box-settings-button"
                         variant="secondary"
-                        size="small"
+                        size="large"
                         :aria-label="$t('mn-recommendations.placementsTab.boxSettings.ariaButton', {
                             placement: placementLabel(placement),
                             salesChannel: salesChannelName(salesChannel),

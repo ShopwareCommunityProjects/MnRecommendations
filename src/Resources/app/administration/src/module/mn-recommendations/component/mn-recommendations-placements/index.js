@@ -1,4 +1,5 @@
 import template from './mn-recommendations-placements.html.twig';
+import './mn-recommendations-placements.scss';
 import { loadPlacements, loadTypes } from '../../service/registry.api';
 import { label } from '../../service/registry';
 import {

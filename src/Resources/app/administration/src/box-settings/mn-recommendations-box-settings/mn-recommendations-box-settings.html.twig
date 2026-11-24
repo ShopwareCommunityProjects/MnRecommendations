@@ -45,25 +45,23 @@
         {% endblock %}
 
         {% block mn_recommendations_box_settings_parts %}
-        <mt-text
-            class="mn-recommendations-box-settings__parts-label"
-            weight="semibold"
-            size="xs"
-        >
-            {{ $t('mn-recommendations.boxSettings.labelParts') }}
-        </mt-text>
+        <fieldset class="mn-recommendations-box-settings__parts">
+            <legend class="mn-recommendations-box-settings__parts-label">
+                {{ $t('mn-recommendations.boxSettings.labelParts') }}
+            </legend>
 
-        <mt-checkbox
-            v-for="option in partOptions"
-            :key="partKey(option.part)"
-            :class="`mn-recommendations-box-settings__part mn-recommendations-box-settings__part--${option.part}`"
-            :name="`mn-recommendations-box-settings-part-${option.part}`"
-            :label="option.label"
-            :checked="isPartSelected(option.part)"
-            :error="refusedPart === option.part ? refusalError : null"
-            :disabled="isDisabled || undefined"
-            @update:checked="onChangePart(option.part, $event)"
-        />
+            <mt-checkbox
+                v-for="option in partOptions"
+                :key="partKey(option.part)"
+                :class="`mn-recommendations-box-settings__part mn-recommendations-box-settings__part--${option.part}`"
+                :name="`mn-recommendations-box-settings-part-${option.part}`"
+                :label="option.label"
+                :checked="isPartSelected(option.part)"
+                :error="refusedPart === option.part ? refusalError : null"
+                :disabled="isDisabled || undefined"
+                @update:checked="onChangePart(option.part, $event)"
+            />
+        </fieldset>
         {% endblock %}
 
     </template>

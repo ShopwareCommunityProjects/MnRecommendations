@@ -213,3 +213,8 @@ $mn-recommendations-compact-small: 0.6875rem;
         line-height: 1.25;
     }
 }
+
+// Tabs (FEAT-0007): the tab names the setup, so the slider's own heading is not repeated.
+.mn-recommendations-tabs .mn-recommendations-heading {
+    display: none;
+}

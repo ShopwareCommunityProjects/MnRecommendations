@@ -1,4 +1,5 @@
 import template from './mn-recommendations-box-settings.html.twig';
+import './mn-recommendations-box-settings.scss';
 import {
     defaultBoxSettings,
     ERROR_NAME_OR_IMAGE_REQUIRED,

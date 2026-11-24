@@ -25,6 +25,7 @@
         :label="$t('mn-recommendations.types.ruleBased.config.labelSameCategory')"
         :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextSameCategory')"
         :disabled="isDisabled || undefined"
+        bordered
         @update:model-value="update('sameCategory', $event)"
     />
     {% endblock %}
@@ -36,6 +37,7 @@
         :model-value="state.sameManufacturer"
         :label="$t('mn-recommendations.types.ruleBased.config.labelSameManufacturer')"
         :disabled="isDisabled || undefined"
+        bordered
         @update:model-value="update('sameManufacturer', $event)"
     />
     {% endblock %}
@@ -48,6 +50,7 @@
         :label="$t('mn-recommendations.types.ruleBased.config.labelSharedProperty')"
         :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextSharedProperty')"
         :disabled="isDisabled || undefined"
+        bordered
         @update:model-value="update('sharedProperty', $event)"
     />
 
@@ -72,12 +75,15 @@
         :label="$t('mn-recommendations.types.ruleBased.config.labelPriceRange')"
         :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextPriceRange')"
         :disabled="isDisabled || undefined"
+        bordered
         @update:model-value="update('priceRange', $event)"
     />
 
-    <div
+    <sw-container
         v-if="state.priceRange"
         class="mn-recommendations-type-config-rule-based__price-fields"
+        columns="repeat(auto-fit, minmax(200px, 1fr))"
+        gap="0px 30px"
     >
         <mt-select
             class="mn-recommendations-type-config-rule-based__price-mode"
@@ -123,7 +129,7 @@
                 %
             </template>
         </mt-number-field>
-    </div>
+    </sw-container>
     {% endblock %}
 
     {% block mn_recommendations_type_config_rule_based_same_tag %}
@@ -134,6 +140,7 @@
         :label="$t('mn-recommendations.types.ruleBased.config.labelSameTag')"
         :help-text="$t('mn-recommendations.types.ruleBased.config.helpTextSameTag')"
         :disabled="isDisabled || undefined"
+        bordered
         @update:model-value="update('sameTag', $event)"
     />
     {% endblock %}

@@ -5,10 +5,66 @@
     The element's box settings (mnData.layout.boxSettings, null when not customised) go to the
     component as boxSettings, and to the placeholder, which carries them in the widget URL.
 #}
+{#
+    Tabs (FEAT-0007): with mnData.tabs (presentation "tabs", source "assigned", two or more
+    items) the items are shown as tabs in the markup of core cross-selling (card-tabs,
+    data-cross-selling: core's CrossSelling plugin rebuilds the slider of a tab when it is
+    shown). Tab title: the setup's heading. MnRecommendationTabs removes the tab of a
+    placeholder that turns out empty, and unwraps the last remaining tab.
+#}
 {% block element_mn_recommendations %}
     {% set mnData = element.data %}
     {% if mnData and mnData.items|length > 0 %}
         <div class="cms-element-mn-recommendations">
+            {%- if mnData.tabs %}
+                {% block element_mn_recommendations_tabs %}
+                    <div class="product-detail-cross-selling mn-recommendations-tabs" data-mn-recommendation-tabs="true">
+                        <div class="card card-tabs" data-cross-selling="true">
+                            {% block element_mn_recommendations_tabs_navigation %}
+                                <div class="card-header product-detail-tab-navigation product-cross-selling-tab-navigation">
+                                    <ul class="nav nav-tabs product-detail-tab-navigation-list" role="tablist">
+                                        {% for mnItem in mnData.items %}
+                                            {% set mnTabId = 'mn-recommendations-tab-' ~ element.id ~ '-' ~ mnItem.setupId %}
+                                            {% set mnTabTitle = mnItem.heading ?: 'mnRecommendations.element.ariaLabel'|trans|striptags %}
+                                            <li class="nav-item">
+                                                <a class="nav-link product-detail-tab-navigation-link{% if loop.first %} active{% endif %}"
+                                                   id="{{ mnTabId }}"
+                                                   data-bs-toggle="tab"
+                                                   href="#{{ mnTabId }}-pane"
+                                                   role="tab"
+                                                   title="{{ mnTabTitle }}"
+                                                   aria-controls="{{ mnTabId }}-pane"
+                                                   aria-selected="{{ loop.first ? 'true' : 'false' }}">
+                                                    {{ mnTabTitle }}
+                                                    <span class="product-detail-tab-navigation-icon">
+                                                        {% sw_icon 'arrow-medium-right' style { pack: 'solid' } %}
+                                                    </span>
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endblock %}
+
+                            {% block element_mn_recommendations_tabs_content %}
+                                <div class="product-detail-tabs-content card-body">
+                                    <div class="tab-content">
+                                        {% for mnItem in mnData.items %}
+                                            {% set mnTabId = 'mn-recommendations-tab-' ~ element.id ~ '-' ~ mnItem.setupId %}
+                                            <div class="tab-pane fade{% if loop.first %} show active{% endif %}"
+                                                 id="{{ mnTabId }}-pane"
+                                                 role="tabpanel"
+                                                 aria-labelledby="{{ mnTabId }}">
+                                                {{ block('element_mn_recommendations_item') }}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endblock %}
+                        </div>
+                    </div>
+                {% endblock %}
+            {% else %}
             {% for mnItem in mnData.items %}
                 {% block element_mn_recommendations_item %}
                     {% if mnItem.placeholder %}
@@ -34,6 +90,7 @@
                     {% endif %}
                 {% endblock %}
             {% endfor %}
+            {%- endif %}
         </div>
     {% endif %}
 {% endblock %}

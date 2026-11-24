@@ -71,6 +71,26 @@
         </sw-cms-inherit-wrapper>
         {% endblock %}
 
+        {% block sw_cms_element_mn_recommendations_config_content_presentation %}
+        <sw-cms-inherit-wrapper
+            v-if="!isFixedSource"
+            field="presentation"
+            :element="element"
+            :label="$t('mn-recommendations-cms.config.labelPresentation')"
+        >
+            <template #default="{ isInherited }">
+                <mt-select
+                    v-model="element.config.presentation.value"
+                    class="sw-cms-el-config-mn-recommendations__presentation"
+                    :options="presentationOptions"
+                    :help-text="$t('mn-recommendations-cms.config.helpTextPresentation')"
+                    :disabled="isInherited"
+                    hide-clearable-button
+                />
+            </template>
+        </sw-cms-inherit-wrapper>
+        {% endblock %}
+
         {% block sw_cms_element_mn_recommendations_config_content_info %}
         <mt-banner
             v-if="!isFixedSource"

@@ -47,69 +47,49 @@
         {% endblock %}
 
         {% block mn_recommendations_assignment_card_list %}
-        <ol
+        <sw-data-grid
             v-if="sortedAssignments.length > 0"
-            class="mn-recommendations-assignment-card__list"
+            class="mn-recommendations-assignment-card__grid"
+            :data-source="sortedAssignments"
+            :columns="assignmentColumns"
+            :show-selection="false"
+            :show-settings="false"
+            :allow-inline-edit="false"
+            :allow-column-edit="false"
+            :compact-mode="true"
         >
-            <li
-                v-for="(assignment, index) in sortedAssignments"
-                :key="assignment.id"
-                class="mn-recommendations-assignment-card__item"
-            >
-                <span class="mn-recommendations-assignment-card__position">{{ index + 1 }}</span>
-                <span class="mn-recommendations-assignment-card__name">{{ setupName(assignment.setupId) }}</span>
-                <span class="mn-recommendations-assignment-card__actions">
-                    <mt-button
-                        class="mn-recommendations-assignment-card__up"
-                        variant="secondary"
-                        size="x-small"
-                        square
-                        :aria-label="$t('mn-recommendations-assignment.card.moveUp')"
-                        :disabled="!canEdit || index === 0"
-                        @click="onMove(index, -1)"
-                    >
-                        <mt-icon
-                            name="regular-chevron-up-xs"
-                            size="12px"
-                        />
-                    </mt-button>
-                    <mt-button
-                        class="mn-recommendations-assignment-card__down"
-                        variant="secondary"
-                        size="x-small"
-                        square
-                        :aria-label="$t('mn-recommendations-assignment.card.moveDown')"
-                        :disabled="!canEdit || index === sortedAssignments.length - 1"
-                        @click="onMove(index, 1)"
-                    >
-                        <mt-icon
-                            name="regular-chevron-down-xs"
-                            size="12px"
-                        />
-                    </mt-button>
-                    <mt-button
-                        class="mn-recommendations-assignment-card__remove"
-                        variant="secondary"
-                        size="x-small"
-                        square
-                        :aria-label="$t('mn-recommendations-assignment.card.remove')"
-                        :disabled="!canEdit"
-                        @click="onRemove(assignment)"
-                    >
-                        <mt-icon
-                            name="regular-trash"
-                            size="12px"
-                        />
-                    </mt-button>
-                </span>
-            </li>
-        </ol>
-        <p
+            <template #column-setupId="{ item }">
+                {{ setupName(item.setupId) }}
+            </template>
+
+            <template #column-position="{ item }">
+                <sw-data-grid-column-position
+                    :value="sortedAssignments"
+                    :item="item"
+                    :disabled="!canEdit"
+                    @position-changed="onPositionChanged"
+                />
+            </template>
+
+            <template #actions="{ item }">
+                <sw-context-menu-item
+                    class="mn-recommendations-assignment-card__remove"
+                    variant="danger"
+                    :disabled="!canEdit"
+                    @click="onRemove(item)"
+                >
+                    {{ $t('mn-recommendations-assignment.card.remove') }}
+                </sw-context-menu-item>
+            </template>
+        </sw-data-grid>
+        <mt-empty-state
             v-else
             class="mn-recommendations-assignment-card__empty"
-        >
-            {{ $t('mn-recommendations-assignment.card.empty') }}
-        </p>
+            centered
+            icon="regular-thumbs-up"
+            :headline="$t('mn-recommendations-assignment.card.empty')"
+            description=""
+        />
         {% endblock %}
     </template>
 </mt-card>

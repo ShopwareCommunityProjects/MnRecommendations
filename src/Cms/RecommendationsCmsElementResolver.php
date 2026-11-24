@@ -29,6 +29,8 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * - `setupId`: the setup for source `fixed`;
  * - `source`: `fixed` (default) or `assigned` (the current product's
  *   effective setups from AssignmentResolver, each shown as its own block);
+ * - `presentation`: `stacked` (default) or `tabs`, for source `assigned`
+ *   only: several setups as tabs like core cross-selling;
  * - `boxLayout`, `displayMode`, `elMinWidth`: as in the product slider;
  * - `boxSettings`: the box size and parts (BoxSettings JSON v1); null or
  *   missing (an element saved before box settings existed) renders as before.
@@ -100,6 +102,10 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
         $product = $this->currentProduct($resolverContext);
 
         $source = $config->get('source')?->getValue();
+        $presentation = RecommendationsElementData::PRESENTATION_STACKED;
+        if ($source === self::SOURCE_ASSIGNED && $config->get('presentation')?->getValue() === RecommendationsElementData::PRESENTATION_TABS) {
+            $presentation = RecommendationsElementData::PRESENTATION_TABS;
+        }
         if ($source === self::SOURCE_ASSIGNED) {
             $setupIds = $this->assignedSetupIds($product, $context);
         } else {
@@ -121,7 +127,7 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
             }
         }
 
-        $slot->setData(new RecommendationsElementData($items, $layout));
+        $slot->setData(new RecommendationsElementData($items, $layout, $presentation));
     }
 
     /**
@@ -153,6 +159,19 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
         return $this->assignments->resolve($product->getId(), $context)->setupIds;
     }
 
+    /**
+     * The heading as RecommendationResult::getHeading() reads it.
+     */
+    private function heading(SetupEntity $setup): ?string
+    {
+        $heading = $setup->getTranslation('heading');
+        if (!\is_string($heading) || $heading === '') {
+            $heading = $setup->getHeading();
+        }
+
+        return $heading !== null && $heading !== '' ? $heading : null;
+    }
+
     private function item(SetupEntity $setup, ?ProductEntity $product, SalesChannelContext $context): ?RecommendationsElementItem
     {
         // the decision below depends on the setup (active, type, exclusions)
@@ -179,6 +198,7 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
                 $productId,
                 $parentId,
                 $setup->getType() === self::RECENTLY_VIEWED_TYPE ? self::RECENTLY_VIEWED_CONSENT_COOKIE : null,
+                $this->heading($setup),
             );
         }
 

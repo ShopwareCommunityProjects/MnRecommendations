@@ -61,6 +61,21 @@ export default {
             ];
         },
 
+        presentationOptions() {
+            return [
+                {
+                    id: 1,
+                    value: 'stacked',
+                    label: this.$t('mn-recommendations-cms.config.presentationStacked'),
+                },
+                {
+                    id: 2,
+                    value: 'tabs',
+                    label: this.$t('mn-recommendations-cms.config.presentationTabs'),
+                },
+            ];
+        },
+
         displayModeOptions() {
             return [
                 {

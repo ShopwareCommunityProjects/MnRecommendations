@@ -78,7 +78,7 @@ Recommendations appear only in these places:
 
 1. **The Shopping Experiences element** *Recommendations* (block category *Commerce*) where you place it in a layout: product pages, listing and category pages, landing pages. In its settings choose
    - *A fixed setup*: always this setup, or
-   - *Setups assigned to the current product*: the setups assigned to the product on the page (its own, else its parent's for variants, else its category's), each shown as its own slider.
+   - *Setups assigned to the current product*: the setups assigned to the product on the page (its own, else its parent's for variants, else its category's), each shown as its own slider. With *Several setups: As tabs* they are shown as one slider with a tab per setup, like Shopware's cross-selling; setups without products get no tab.
 
    *Customers also bought* and *Rule-based* need a current product: on listing and landing pages they show nothing (the element's settings warn about it). *Recently viewed* works on every page.
 2. **The cart page, the off-canvas cart and the checkout confirm page**, configured in the placements tab (see below). They are based on the products in the cart; an empty cart shows nothing.

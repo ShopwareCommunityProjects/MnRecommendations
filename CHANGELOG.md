@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+- **Assigned setups as tabs**: the Shopping Experiences element with *Setups assigned to the current product* has the new option *Several setups*: *One below the other* (default, unchanged) or *As tabs*, one slider with a tab per setup in the product's order, titled by the setup's heading, in the markup and style of Shopware's cross-selling tabs. Setups without products get no tab (also shopper-specific ones such as *Recently viewed* without consent); a single remaining setup is shown as a plain slider. Fixed-setup elements never show tabs.
+- **New public API** (see `docs/compatibility.md`): the element slot config key `presentation` (`stacked` or `tabs`); the Twig blocks `element_mn_recommendations_tabs`, `element_mn_recommendations_tabs_navigation` and `element_mn_recommendations_tabs_content`; the storefront plugin `MnRecommendationTabs` on `[data-mn-recommendation-tabs]` and the DOM event `mn-recommendation-widget:removed`.
+
+## 0.2.2
+
+- **Administration spacing as in Shopware's modules**: the product box settings list their parts with the core checkbox spacing; in the placements tab the setup field, the *Active* switch and the *Product box* button line up in one row at the same height; the rule-based form uses bordered switches like the other cards.
+
+## 0.2.1
+
+- **Administration closer to Shopware's modules**: the assigned setups on product and category pages are shown in the core data grid (position arrows and a context menu to remove, as in cross-selling) with the core empty state; the rule-based form shows the price fields in the core column layout, without its own indent and widths.
+
 ## 0.2.0
 
 - **Configurable product boxes** per Shopping Experiences element and per placement and sales channel: choose the parts (image, name, price, rating, variant characteristics, add to cart) and a **compact** size (about six products per row at 1280 px). Without settings, everything renders exactly as in 0.1.0.

@@ -23,6 +23,7 @@
         >
             <mt-text color="color-text-secondary-default">
                 {{ $t('mn-recommendations.placementsTab.intro') }}
+                {{ $t('mn-recommendations.placementsTab.introBoxSettings') }}
             </mt-text>
         </mt-card>
         {% endblock %}
@@ -105,6 +106,7 @@
                     <mt-button
                         class="mn-recommendations-placements__box-settings-button"
                         variant="secondary"
+                        size="small"
                         :aria-label="$t('mn-recommendations.placementsTab.boxSettings.ariaButton', {
                             placement: placementLabel(placement),
                             salesChannel: salesChannelName(salesChannel),

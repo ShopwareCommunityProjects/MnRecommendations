@@ -86,7 +86,8 @@ export function isCellChanged(cell) {
 
 /**
  * The rows to write: cells the merchandiser changed (setup, active or box settings).
- * For placements without a sales channel switch, a chosen setup is stored as active.
+ * For placements without a sales channel switch, a chosen setup is stored as active;
+ * a change of the box settings alone keeps the stored active state.
  * Box settings are written as they are in the cell (`null` = not customised).
  */
 export function collectChanges(matrix, placements) {
@@ -99,7 +100,13 @@ export function collectChanges(matrix, placements) {
                 return;
             }
 
-            const active = placement.supportsSalesChannelSwitch ? cell.active : cell.setupId !== null;
+            // Only the box settings changed: the stored active state stays as it is.
+            const onlyBoxSettings = cell.setupId === cell.originalSetupId && cell.active === cell.originalActive;
+            let active = cell.active;
+
+            if (!placement.supportsSalesChannelSwitch) {
+                active = onlyBoxSettings ? cell.originalActive : cell.setupId !== null;
+            }
 
             changes.push({
                 id: cell.id,

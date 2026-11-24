@@ -1,6 +1,7 @@
 {
     "mn-recommendations": {
         "placementsTab": {
+            "introBoxSettings": "Unter \"Produktbox\" legst du je Verkaufskanal fest, welche Teile die Produktboxen zeigen und ob sie kompakt sind; ohne Auswahl wird die vollständige Produktbox des Shops verwendet.",
             "boxSettings": {
                 "button": "Produktbox",
                 "ariaButton": "Produktbox von {placement} in {salesChannel}",

@@ -1,6 +1,7 @@
 {
     "mn-recommendations": {
         "placementsTab": {
+            "introBoxSettings": "With \"Product box\" you choose per sales channel which parts the product boxes show and whether they are compact; without a choice the shop's full product box is used.",
             "boxSettings": {
                 "button": "Product box",
                 "ariaButton": "Product box of {placement} in {salesChannel}",

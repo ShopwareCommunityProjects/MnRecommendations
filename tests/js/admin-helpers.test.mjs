@@ -123,6 +123,22 @@ test('matrix: a placement without a sales channel switch keeps its active semant
     assert.deepEqual(validateMatrix(m, PLACEMENTS, { b: 'ruleBased' }), []);
 });
 
+test('matrix: a box-settings-only change of a placement without switch keeps the stored active state', () => {
+    // Stored inactive although a setup is set (written by another tool or an older version).
+    const m = buildMatrix(PLACEMENTS, ['sc1', 'sc2'], [
+        { id: 'row1', placement: 'thirdParty', salesChannelId: 'sc1', setupId: 'b', active: false },
+        { id: 'row2', placement: 'thirdParty', salesChannelId: 'sc2', setupId: 'b', active: false },
+    ]);
+    m.thirdParty.sc1.boxSettings = COMPACT;
+    // A setup change still recalculates active.
+    m.thirdParty.sc2.boxSettings = COMPACT;
+    m.thirdParty.sc2.setupId = 'c';
+    assert.deepEqual(collectChanges(m, PLACEMENTS), [
+        { id: 'row1', placement: 'thirdParty', salesChannelId: 'sc1', setupId: 'b', active: false, boxSettings: COMPACT },
+        { id: 'row2', placement: 'thirdParty', salesChannelId: 'sc2', setupId: 'c', active: true, boxSettings: COMPACT },
+    ]);
+});
+
 test('matrix: server violations on /boxSettings/<n> map to their cell', () => {
     const changes = [
         { placement: 'cart', salesChannelId: 'sc1' },

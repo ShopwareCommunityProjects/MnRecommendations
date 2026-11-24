@@ -85,6 +85,7 @@ Waves:
   - `tests/Integration/Regression/BoxBaselineTest.php` (new)
   - `tests/Integration/Regression/fixtures/box-baseline/*.html` (new)
   - `tests/ci/seed/box-baseline.php` (new, only if fixed data is needed; prefixed variables, `isset()` + `assert()`)
+- **Added during build (review round 1):** `.github/workflows/tests.yml` — only the v6.7.16.0 integration leg: set `MN_RECOMMENDATIONS_BOX_BASELINE_REQUIRED=1` and pin the fingerprint config before phpunit.
 - Depends on: –
 - Requirements: R5
 - Done when:
@@ -354,14 +355,15 @@ Waves:
 - Done when:
   - Every AC R1–R13 is listed in the task report with its evidence (test name, screenshot or measurement), and failures are reported with numbers.
   - The throwaway sales channel and theme plugins are removed from tier-app.
-  - The system docs reflect FEAT-0002.- **Added during build (review round 1):** `.github/workflows/tests.yml` — only the v6.7.16.0 integration leg: set `MN_RECOMMENDATIONS_BOX_BASELINE_REQUIRED=1` and pin the fingerprint config before phpunit.
+  - The system docs reflect FEAT-0002.
+- **Added during build:** the R9 proof from T12: `tests/Integration/Placement/ExamplePlacementBoxSettingsTest.php` (example plugin installed: `exampleCheckoutFinish` with compact image+name+price renders compact boxes on the finish page; skip with a clear message when the example isn't installed). T6 is merged in (query-count test `tests/Integration/CrossCutting/BoxSettingsQueryCountTest.php`, R6 click check, compile of both custom themes on a throwaway channel, the `box_settings` restore fix in `CrossCuttingTestCase`).
+- **Added during build:** remove the unused key `mn-recommendations.placementsTab.labelSetup` from `module/mn-recommendations/snippet/{en-GB,de-DE}.json` (T9 review).
+- **Changed by owner decisions:** no `measure-boxes.mjs` runs (Resolved 16; R7 reported as not measured, T3's prototype numbers as indication); no side-by-side admin screenshots that need an admin login.
 
 ## T14: Fix: setup heading shown in every language without a default-language row (added during build)
 - **Why:** found in T10 (2026-11-23): a setup created without a heading in the system default language returns `heading: null` / `translated.heading: null` in every language, although the German translation row exists. The admin's changeset drops null/'' on create, so the default row is never written. Likely also hides headings in the storefront (FEAT-0001 R26).
 - **Goal:** a heading saved in any language is read back in that language in the admin and the storefront, for new and existing setups.
 - **Owns files:** `src/Entity/Setup/**` and/or a write subscriber in `src/Core/**` (no changes to T1's BoxSettings files), a migration only if existing data needs repair, `src/Resources/config/services/setup-translation.php` (added at review), `tests/Unit/Entity/**`, `tests/Integration/Core/SetupHeadingTranslationTest.php`.
-- **Added during build:** the R9 proof from T12: `tests/Integration/Placement/ExamplePlacementBoxSettingsTest.php` (example plugin installed: `exampleCheckoutFinish` with compact image+name+price renders compact boxes on the finish page; skip with a clear message when the example isn't installed). T6 is merged in (query-count test, R6 click check, custom theme compile).
-- **Added during build:** remove the unused key `mn-recommendations.placementsTab.labelSetup` from `module/mn-recommendations/snippet/{en-GB,de-DE}.json` (T9 review).
 - **Depends on:** T10 (reported), none technically.
 - **Requirements:** FEAT-0002 R13 (texts), FEAT-0001 R26.
 - **Done when:**

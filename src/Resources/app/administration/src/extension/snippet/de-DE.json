@@ -30,6 +30,9 @@
         "category": {
             "title": "Empfehlungen",
             "description": "Dieser Kategorie zugewiesene Setups, in dieser Reihenfolge. Produkte in dieser Kategorie und ihren Unterkategorien verwenden sie, außer das Produkt oder eine Unterkategorie hat eigene."
+        },
+        "orderOrigin": {
+            "text": "Aus Empfehlung: {origin}"
         }
     }
 }

@@ -1,0 +1,24 @@
+{
+    "mn-recommendations": {
+        "statisticsChart": {
+            "title": "Over time",
+            "labelFigure": "Figure",
+            "labelSplit": "Split",
+            "figures": {
+                "impressions": "Impressions",
+                "clicks": "Clicks",
+                "addToCart": "Add to cart",
+                "orders": "Orders",
+                "revenue": "Revenue"
+            },
+            "splits": {
+                "none": "Total only",
+                "setup": "By setup",
+                "placement": "By placement"
+            },
+            "total": "Total",
+            "others": "Others",
+            "deletedName": "{name} (deleted)"
+        }
+    }
+}

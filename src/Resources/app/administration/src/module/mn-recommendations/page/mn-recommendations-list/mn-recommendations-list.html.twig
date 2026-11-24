@@ -4,7 +4,7 @@
     {% block mn_recommendations_list_search_bar %}
     <template #search-bar>
         <sw-search-bar
-            v-if="!isPlacementsView"
+            v-if="isSetupsView"
             initial-search-type="mn_recommendation_setup"
             :placeholder="$t('mn-recommendations.list.placeholderSearch')"
             :initial-search="term"
@@ -18,7 +18,7 @@
         <h2>
             {{ $t('mn-recommendations.list.textHeadline') }}
             <span
-                v-if="!isPlacementsView && !isLoading"
+                v-if="isSetupsView && !isLoading"
                 class="sw-page__smart-bar-amount"
             >
                 ({{ total }})
@@ -30,7 +30,7 @@
     {% block mn_recommendations_list_smart_bar_actions %}
     <template #smart-bar-actions>
         <mt-button
-            v-if="!isPlacementsView"
+            v-if="isSetupsView"
             v-tooltip.bottom="{
                 message: $t('sw-privileges.tooltip.warning'),
                 disabled: acl.can('mn_recommendation_setup.creator'),
@@ -46,7 +46,7 @@
         </mt-button>
 
         <sw-button-process
-            v-else
+            v-else-if="isPlacementsView"
             v-model:process-success="isPlacementsSaveSuccessful"
             v-tooltip.bottom="{
                 message: $t('sw-privileges.tooltip.warning'),
@@ -84,6 +84,13 @@
                 v-if="isPlacementsView"
                 ref="placements"
                 @loading="onPlacementsLoading"
+            />
+            {% endblock %}
+
+            {% block mn_recommendations_list_statistics %}
+            <mn-recommendations-statistics
+                v-else-if="isStatisticsView"
+                :setup-id="statisticsSetupId"
             />
             {% endblock %}
 

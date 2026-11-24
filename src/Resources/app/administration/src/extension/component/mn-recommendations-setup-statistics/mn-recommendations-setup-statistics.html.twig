@@ -1,0 +1,54 @@
+{% block mn_recommendations_setup_statistics %}
+<mt-card
+    v-if="canView"
+    class="mn-recommendations-setup-statistics"
+    position-identifier="mn-recommendations-setup-statistics"
+    :title="$t('mn-recommendations.setupStatistics.title')"
+    :subtitle="$t('mn-recommendations.setupStatistics.subtitle')"
+    :is-loading="isLoading"
+>
+    {% block mn_recommendations_setup_statistics_link %}
+    <template #headerRight>
+        <router-link
+            class="mn-recommendations-setup-statistics__link"
+            :to="statisticsRoute"
+        >
+            {{ $t('mn-recommendations.setupStatistics.link') }}
+        </router-link>
+    </template>
+    {% endblock %}
+
+    {% block mn_recommendations_setup_statistics_error %}
+    <mt-text
+        v-if="loadFailed"
+        class="mn-recommendations-setup-statistics__error"
+        color="color-text-secondary-default"
+    >
+        {{ $t('mn-recommendations.setupStatistics.loadError') }}
+    </mt-text>
+    {% endblock %}
+
+    {% block mn_recommendations_setup_statistics_figures %}
+    {# One row of labels, one row of values: the grid flows the dt elements first, then the dd elements. #}
+    <sw-description-list
+        v-else
+        class="mn-recommendations-setup-statistics__figures"
+        grid="repeat(5, minmax(0, 1fr))"
+    >
+        <dt
+            v-for="item in items"
+            :key="`label-${item.name}`"
+        >
+            {{ $t(`mn-recommendations.setupStatistics.${item.name}`) }}
+        </dt>
+        <dd
+            v-for="item in items"
+            :key="`value-${item.name}`"
+            :class="`mn-recommendations-setup-statistics__figure--${item.name}`"
+        >
+            {{ item.value }}
+        </dd>
+    </sw-description-list>
+    {% endblock %}
+</mt-card>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% block mn_recommendations_statistics %}
+<div class="mn-recommendations-statistics">
+
+    {% block mn_recommendations_statistics_filters %}
+    <mt-card
+        class="mn-recommendations-statistics__filters"
+        position-identifier="mn-recommendations-statistics-filters"
+        large
+        :title="$t('mn-recommendations.statistics.cardTitleFilters')"
+    >
+        <sw-container
+            columns="repeat(3, minmax(0, 1fr))"
+            gap="0 32px"
+        >
+            {% block mn_recommendations_statistics_filter_sales_channel %}
+            <sw-entity-single-select
+                ref="salesChannelSelect"
+                v-model:value="salesChannelId"
+                class="mn-recommendations-statistics__sales-channel"
+                entity="sales_channel"
+                :label="$t('mn-recommendations.statistics.labelSalesChannel')"
+                :placeholder="$t('mn-recommendations.statistics.placeholderAllSalesChannels')"
+                show-clearable-button
+            />
+            {% endblock %}
+
+            {% block mn_recommendations_statistics_filter_setup %}
+            <sw-entity-single-select
+                ref="setupSelect"
+                class="mn-recommendations-statistics__setup"
+                entity="mn_recommendation_setup"
+                label-property="name"
+                :value="setupId"
+                :label="$t('mn-recommendations.statistics.labelSetup')"
+                :placeholder="$t('mn-recommendations.statistics.placeholderAllSetups')"
+                show-clearable-button
+                @update:value="onChangeSetup"
+            />
+            {% endblock %}
+
+            {% block mn_recommendations_statistics_filter_period %}
+            <mt-select
+                class="mn-recommendations-statistics__period"
+                name="mn-recommendations-statistics-period"
+                :label="$t('mn-recommendations.statistics.labelPeriod')"
+                :options="periodOptions"
+                :model-value="preset"
+                hide-clearable-button
+                @update:model-value="onChangePreset"
+            />
+            {% endblock %}
+        </sw-container>
+
+        {% block mn_recommendations_statistics_filter_custom %}
+        <sw-container
+            v-if="preset === 'custom'"
+            columns="repeat(3, minmax(0, 1fr))"
+            gap="0 32px"
+        >
+            <span />
+
+            <mt-datepicker
+                v-model="customFrom"
+                class="mn-recommendations-statistics__from"
+                name="mn-recommendations-statistics-from"
+                date-type="date"
+                :label="$t('mn-recommendations.statistics.labelFrom')"
+                :placeholder="$t('sw-datepicker.date.placeholder')"
+            />
+
+            <mt-datepicker
+                v-model="customTo"
+                class="mn-recommendations-statistics__to"
+                name="mn-recommendations-statistics-to"
+                date-type="date"
+                :label="$t('mn-recommendations.statistics.labelTo')"
+                :placeholder="$t('sw-datepicker.date.placeholder')"
+                :error="isCustomRangeInvalid ? { detail: $t('mn-recommendations.statistics.errorRange') } : null"
+            />
+        </sw-container>
+        {% endblock %}
+
+        {% block mn_recommendations_statistics_period_text %}
+        <mt-text
+            v-if="period"
+            class="mn-recommendations-statistics__period-text"
+            size="xs"
+            color="color-text-secondary-default"
+        >
+            {{ periodText }}
+            <template v-if="isPeriodClamped">
+                {{ $t('mn-recommendations.statistics.textPeriodClamped') }}
+            </template>
+        </mt-text>
+        {% endblock %}
+    </mt-card>
+    {% endblock %}
+
+    {% block mn_recommendations_statistics_chart %}
+    <mn-recommendations-statistics-chart
+        v-model:figure="figure"
+        v-model:split="split"
+        class="mn-recommendations-statistics__chart"
+        :series="statistics ? statistics.series : null"
+        :labels="chartLabels"
+        :currency="currency"
+        :is-loading="isLoading"
+    />
+    {% endblock %}
+
+    {% block mn_recommendations_statistics_setups %}
+    <mt-card
+        class="mn-recommendations-statistics__setups"
+        position-identifier="mn-recommendations-statistics-setups"
+        large
+        :title="$t('mn-recommendations.statistics.cardTitleSetups')"
+        :is-loading="isLoading && !statistics"
+    >
+        <template #headerRight>
+            <mt-button
+                class="mn-recommendations-statistics__export-setups"
+                variant="secondary"
+                size="small"
+                :disabled="!period || setupRows.length === 0 || undefined"
+                @click="onExport('setups')"
+            >
+                {{ $t('mn-recommendations.statistics.buttonExport') }}
+            </mt-button>
+        </template>
+
+        <template #grid>
+            {% block mn_recommendations_statistics_setups_grid %}
+            <mt-empty-state
+                v-if="!isLoading && statistics && setupRows.length === 0"
+                class="mn-recommendations-statistics__empty"
+                centered
+                icon="regular-chart-line"
+                :headline="$t('mn-recommendations.statistics.emptyHeadline')"
+                :description="$t('mn-recommendations.statistics.emptyDescription')"
+            />
+
+            <sw-data-grid
+                v-else
+                class="mn-recommendations-statistics__setups-grid"
+                identifier="mn-recommendations-statistics-setups"
+                :data-source="setupRows"
+                :columns="setupColumns"
+                item-identifier-property="key"
+                :sort-by="sorting.setups.column"
+                :sort-direction="sorting.setups.direction"
+                :is-loading="isLoading"
+                :show-selection="false"
+                :show-actions="false"
+                :allow-inline-edit="false"
+                :allow-column-edit="false"
+                :plain-appearance="true"
+                :compact-mode="true"
+                :full-page="false"
+                @column-sort="onSort('setups', $event)"
+            >
+                <template #column-label="{ item }">
+                    <router-link
+                        v-if="!item.deleted"
+                        :to="{ name: 'mn.recommendations.detail', params: { id: item.setupId } }"
+                    >
+                        {{ item.label }}
+                    </router-link>
+                    <template v-else>
+                        {{ item.label }}
+                        <mt-badge class="mn-recommendations-statistics__deleted">
+                            {{ $t('mn-recommendations.statistics.deleted') }}
+                        </mt-badge>
+                    </template>
+                </template>
+
+                <template
+                    v-for="column in setupColumns.slice(1)"
+                    :key="column.property"
+                    #[`column-${column.property}`]="{ item }"
+                >
+                    {{ cell(item, column.property) }}
+                </template>
+            </sw-data-grid>
+
+            {% endblock %}
+        </template>
+    </mt-card>
+    {% endblock %}
+
+    {% block mn_recommendations_statistics_placements %}
+    <mt-card
+        class="mn-recommendations-statistics__placements"
+        position-identifier="mn-recommendations-statistics-placements"
+        large
+        :title="$t('mn-recommendations.statistics.cardTitlePlacements')"
+        :is-loading="isLoading && !statistics"
+    >
+        <template #headerRight>
+            <mt-button
+                class="mn-recommendations-statistics__export-placements"
+                variant="secondary"
+                size="small"
+                :disabled="!period || placementRows.length === 0 || undefined"
+                @click="onExport('placements')"
+            >
+                {{ $t('mn-recommendations.statistics.buttonExport') }}
+            </mt-button>
+        </template>
+
+        <template #grid>
+            {% block mn_recommendations_statistics_placements_grid %}
+            <mt-empty-state
+                v-if="!isLoading && statistics && placementRows.length === 0"
+                class="mn-recommendations-statistics__empty"
+                centered
+                icon="regular-chart-line"
+                :headline="$t('mn-recommendations.statistics.emptyHeadline')"
+                :description="$t('mn-recommendations.statistics.emptyDescription')"
+            />
+
+            <sw-data-grid
+                v-else
+                class="mn-recommendations-statistics__placements-grid"
+                identifier="mn-recommendations-statistics-placements"
+                :data-source="placementRows"
+                :columns="placementColumns"
+                item-identifier-property="key"
+                :sort-by="sorting.placements.column"
+                :sort-direction="sorting.placements.direction"
+                :is-loading="isLoading"
+                :show-selection="false"
+                :show-actions="false"
+                :allow-inline-edit="false"
+                :allow-column-edit="false"
+                :plain-appearance="true"
+                :compact-mode="true"
+                :full-page="false"
+                @column-sort="onSort('placements', $event)"
+            >
+                <template
+                    v-for="column in placementColumns"
+                    :key="column.property"
+                    #[`column-${column.property}`]="{ item }"
+                >
+                    {{ cell(item, column.property) }}
+                </template>
+            </sw-data-grid>
+
+            {% endblock %}
+        </template>
+    </mt-card>
+    {% endblock %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% block mn_recommendations_statistics_chart %}
+<mt-card
+    class="mn-recommendations-statistics-chart"
+    position-identifier="mn-recommendations-statistics-chart"
+    large
+    :title="$t('mn-recommendations.statisticsChart.title')"
+    :is-loading="isLoading"
+>
+    {% block mn_recommendations_statistics_chart_header %}
+    <template #headerRight>
+        <div class="mn-recommendations-statistics-chart__header-right">
+            <mt-select
+                class="mn-recommendations-statistics-chart__figure"
+                name="mn-recommendations-statistics-chart-figure"
+                small
+                :aria-label="$t('mn-recommendations.statisticsChart.labelFigure')"
+                :options="figureOptions"
+                :model-value="figure"
+                hide-clearable-button
+                @update:model-value="onChangeFigure"
+            />
+
+            <mt-select
+                class="mn-recommendations-statistics-chart__split"
+                name="mn-recommendations-statistics-chart-split"
+                small
+                :aria-label="$t('mn-recommendations.statisticsChart.labelSplit')"
+                :options="splitOptions"
+                :model-value="split"
+                hide-clearable-button
+                @update:model-value="onChangeSplit"
+            />
+        </div>
+    </template>
+    {% endblock %}
+
+    {% block mn_recommendations_statistics_chart_chart %}
+    <sw-chart
+        v-if="hasData"
+        class="mn-recommendations-statistics-chart__chart"
+        type="line"
+        :series="chartSeries"
+        :options="chartOptions"
+        :height="320"
+    />
+    {% endblock %}
+</mt-card>
+{% endblock %}

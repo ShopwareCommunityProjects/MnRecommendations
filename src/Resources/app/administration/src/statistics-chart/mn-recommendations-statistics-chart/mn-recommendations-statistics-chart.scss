@@ -1,0 +1,12 @@
+// The figure and split selects side by side in the card header, without the
+// bottom space of form fields (as core sw-chart-card's range select).
+.mn-recommendations-statistics-chart__header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-size-16);
+
+    .mt-field,
+    .sw-field {
+        margin-bottom: 0;
+    }
+}

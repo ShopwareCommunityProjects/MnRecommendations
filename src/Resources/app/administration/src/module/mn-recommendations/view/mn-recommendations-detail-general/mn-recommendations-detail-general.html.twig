@@ -103,5 +103,13 @@
         {% endblock %}
     </mt-card>
     {% endblock %}
+
+    {% block mn_recommendations_detail_general_statistics %}
+    {# FEAT-0004 R18: saved setups only; the card checks mn_recommendation_statistics:read itself and loads nothing without it. #}
+    <mn-recommendations-setup-statistics
+        v-if="setup.id && !setup.isNew()"
+        :setup-id="setup.id"
+    />
+    {% endblock %}
 </div>
 {% endblock %}

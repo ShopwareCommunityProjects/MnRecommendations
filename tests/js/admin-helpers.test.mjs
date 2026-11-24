@@ -229,6 +229,11 @@ test('acl: the module viewer may read the registry endpoints, core roles get rea
     const viewer = byKey.mn_recommendation_setup.roles.viewer.privileges;
     assert.ok(viewer.includes('mn_recommendation_setup:read'));
     assert.ok(viewer.includes('mn_recommendation_placement_setting:read'));
+    // FEAT-0004 R20: the viewer role sees the statistics; the core roles don't
+    assert.ok(viewer.includes('mn_recommendation_statistics:read'));
+    for (const key of ['cms', 'product', 'category']) {
+        assert.ok(!byKey[key].roles.viewer.privileges.includes('mn_recommendation_statistics:read'), key);
+    }
 
     // the CMS element config lists setups and types for CMS editors
     assert.deepEqual(byKey.cms.roles.viewer.privileges, setupRead);

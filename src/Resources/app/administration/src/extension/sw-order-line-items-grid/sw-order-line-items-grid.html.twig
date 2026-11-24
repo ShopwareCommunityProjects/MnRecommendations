@@ -1,0 +1,21 @@
+{#
+ Inside the product label cell, so the core v-if/v-else-if/v-else chain of the
+ cell (inline edit, product link, plain label) stays intact. The wrapper stacks
+ the label and the origin; the cell itself is a flex row.
+#}
+{% block sw_order_line_items_grid_column_payload_options %}
+<div class="mn-recommendations-order-line">
+    {% parent %}
+
+    {% block mn_recommendations_order_line_origin %}
+    <mt-text
+        v-if="mnOriginText(item)"
+        class="mn-recommendations-order-line__origin"
+        size="xs"
+        color="color-text-secondary-default"
+    >
+        {{ $t('mn-recommendations-assignment.orderOrigin.text', { origin: mnOriginText(item) }) }}
+    </mt-text>
+    {% endblock %}
+</div>
+{% endblock %}

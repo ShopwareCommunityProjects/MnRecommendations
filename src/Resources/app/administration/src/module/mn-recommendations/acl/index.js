@@ -1,7 +1,8 @@
 /*
  * Privileges of the recommendations module (Marketing > Recommendations).
  * One key, mn_recommendation_setup, covers the setups and the placements tab:
- *   viewer   sees setups and placement settings
+ *   viewer   sees setups, placement settings and the statistics (FEAT-0004 R20:
+ *            mn_recommendation_statistics:read; saved roles get it by migration)
  *   editor   changes setups and the placement settings
  *   creator  creates setups
  *   deleter  deletes setups (their product and category assignments are deleted
@@ -25,6 +26,8 @@ privileges.addPrivilegeMappingEntry({
                 'user_config:read',
                 'user_config:create',
                 'user_config:update',
+                // statistics tab, the setup's 30-day card, the origin on order lines
+                'mn_recommendation_statistics:read',
             ],
             dependencies: [],
         },

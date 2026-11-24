@@ -17,6 +17,9 @@ Written during the flow. Read by /retro and /evolve.
 | T5 | 2 (same run) | no | storefront-only attribution (admin/Store API orders skipped), clock-skew rule, one multi-row insert per order | none |
 | T6 | 2 (round 2 checked by the orchestrator) | no | extra StatisticsFixturesTrait; distinct orders aggregated in PHP instead of COUNT(DISTINCT) (T10 measures); period clamped; top-10/others server-side | none (helper trait outside owned list, accepted) |
 | T3 | 1 (approved; 3 small follow-ups applied before commit) | no | thresholds 0..1 in 0.01 steps (tall roots); page type from activeRoute; stub extended | none |
+| T7 (with T8, T9, one run) | 0 (no reviewer by sizing rule; orchestrator checked screenshots EN/DE) | no | statistics as a view of the list page; card checks the privilege itself; order origin in block sw_order_line_items_grid_column_payload_options | none |
+| T8 | 0 (same run) | no | isLoading prop | none |
+| T9 | 0 (same run) | no | see T7 | none |
 
 ## Outcome
 - Acceptance criteria met first time:

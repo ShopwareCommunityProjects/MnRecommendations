@@ -31,3 +31,6 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T3 | reviewer [LEARNING] | A viewport-relative visibility rule needs IntersectionObserver threshold steps ≤ 0.5·V/H (thresholds are fractions of the target). |
 | 2026-11-24 | T3 | reviewer [LEARNING] | A page-level tracker fed by a MutationObserver must also release removed nodes (unobserve, drop timers). |
 | 2026-11-24 | T3 | reviewer notes for T11/T12 | Safari auxclick (middle clicks may be missed); theme quick-view links without data-ajax-modal count as clicks (compatibility note); README: --json for the boolean setting. |
+| 2026-11-24 | T9 | implementer [LEARNING] | Extending a core Twig block that is one branch of a v-if/v-else-if/v-else chain must not add siblings after {% parent %}; wrap or use an inner block. |
+| 2026-11-24 | T7–T9 | implementer [LEARNING] | Admin order detail creates a draft order version on every open; cleanup must remove draft order/version rows. Locale switching in Playwright: wait after login, navigate by hash only. |
+| 2026-11-24 | T7 | orchestrator (screenshots) | Placements table still scrolls horizontally at 1440 px for long element labels ("Conversion" cut); a deleted setup with only daily rows shows "Unknown setup" (no name snapshot). Cosmetic, left for owner feedback. |

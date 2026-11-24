@@ -30,6 +30,9 @@
         "category": {
             "title": "Recommendations",
             "description": "Setups assigned to this category, in this order. Products in this category and its subcategories use them, unless the product or a subcategory has its own."
+        },
+        "orderOrigin": {
+            "text": "From recommendation: {origin}"
         }
     }
 }

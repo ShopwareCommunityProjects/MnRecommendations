@@ -6,8 +6,10 @@ const { Mixin } = Shopware;
 const { Criteria } = Shopware.Data;
 
 /**
- * Overview with the tabs "Setups" (the setups list) and "Placements"
- * (component mn-recommendations-placements). The tab follows the route.
+ * Overview with the tabs "Setups" (the setups list), "Placements"
+ * (component mn-recommendations-placements) and "Statistics" (component
+ * mn-recommendations-statistics, only with mn_recommendation_statistics:read).
+ * The tab follows the route.
  *
  * Layout follows core: smart bar as sw-promotion-v2-list (title with count, search, Add;
  * the placements Save on the placements tab), content as sw-flow-index (sw-card-view,
@@ -28,6 +30,13 @@ Shopware.Component.register('mn-recommendations-list', {
             type: String,
             required: false,
             default: 'setups',
+        },
+
+        // Route query setupId of the statistics tab.
+        statisticsSetupId: {
+            type: String,
+            required: false,
+            default: null,
         },
     },
 
@@ -59,8 +68,16 @@ Shopware.Component.register('mn-recommendations-list', {
             return this.view === 'placements';
         },
 
+        isStatisticsView() {
+            return this.view === 'statistics';
+        },
+
+        isSetupsView() {
+            return !this.isPlacementsView && !this.isStatisticsView;
+        },
+
         tabItems() {
-            return [
+            const items = [
                 {
                     label: this.$t('mn-recommendations.list.tabSetups'),
                     name: 'mn.recommendations.index',
@@ -76,6 +93,19 @@ Shopware.Component.register('mn-recommendations-list', {
                     },
                 },
             ];
+
+            // The privilege doesn't change while the page is open, so the items stay stable (LRN-0020).
+            if (this.acl.can('mn_recommendation_statistics:read')) {
+                items.push({
+                    label: this.$t('mn-recommendations.statistics.tab'),
+                    name: 'mn.recommendations.statistics',
+                    onClick: () => {
+                        void this.$router.push({ name: 'mn.recommendations.statistics' });
+                    },
+                });
+            }
+
+            return items;
         },
 
         columns() {
@@ -157,7 +187,7 @@ Shopware.Component.register('mn-recommendations-list', {
 
     methods: {
         getList() {
-            if (this.isPlacementsView) {
+            if (!this.isSetupsView) {
                 this.isLoading = false;
 
                 return Promise.resolve();

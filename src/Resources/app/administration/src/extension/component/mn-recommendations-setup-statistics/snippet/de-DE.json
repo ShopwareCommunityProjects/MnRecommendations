@@ -1,0 +1,15 @@
+{
+    "mn-recommendations": {
+        "setupStatistics": {
+            "title": "Statistiken",
+            "subtitle": "Letzte 30 Tage, alle Verkaufskanäle",
+            "link": "Statistiken öffnen",
+            "impressions": "Impressionen",
+            "clicks": "Klicks",
+            "ctr": "Klickrate",
+            "orders": "Bestellungen",
+            "revenue": "Umsatz",
+            "loadError": "Die Statistiken konnten nicht geladen werden."
+        }
+    }
+}

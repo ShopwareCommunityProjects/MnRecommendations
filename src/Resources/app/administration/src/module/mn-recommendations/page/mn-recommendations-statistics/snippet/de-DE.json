@@ -1,0 +1,53 @@
+{
+    "mn-recommendations": {
+        "statistics": {
+            "tab": "Statistiken",
+            "cardTitleFilters": "Filter",
+            "labelSalesChannel": "Verkaufskanal",
+            "placeholderAllSalesChannels": "Alle Verkaufskanäle",
+            "labelSetup": "Setup",
+            "placeholderAllSetups": "Alle Setups",
+            "labelPeriod": "Zeitraum",
+            "periods": {
+                "last7": "Letzte 7 Tage",
+                "last30": "Letzte 30 Tage",
+                "last90": "Letzte 90 Tage",
+                "custom": "Eigener Zeitraum"
+            },
+            "labelFrom": "Von",
+            "labelTo": "Bis",
+            "errorRange": "Das Enddatum darf nicht vor dem Startdatum liegen.",
+            "periodText": "Zahlen vom {from} bis {to} (Tage in UTC). Klickrate = Klicks ÷ Impressionen, Konversion = Bestellungen ÷ Klicks. Umsatz brutto in der Standardwährung, ohne stornierte Bestellungen.",
+            "textPeriodClamped": "Zahlen werden 13 Monate aufbewahrt, deshalb beginnt der Zeitraum später als gewählt.",
+            "all": "Alle",
+            "cardTitleSetups": "Setups",
+            "cardTitlePlacements": "Platzierungen",
+            "columnSetup": "Setup",
+            "columnPlacement": "Platzierung",
+            "columns": {
+                "impressions": "Impressionen",
+                "clicks": "Klicks",
+                "ctr": "Klickrate",
+                "addToCart": "In den Warenkorb",
+                "orders": "Bestellungen",
+                "revenue": "Umsatz ({currency})",
+                "conversion": "Konversion"
+            },
+            "buttonExport": "CSV exportieren",
+            "deleted": "Gelöscht",
+            "deletedName": "{name} (gelöscht)",
+            "unknownSetup": "Unbekanntes Setup",
+            "element": "Erlebniswelten-Element",
+            "pageTypes": {
+                "product": "Produktseite",
+                "category": "Kategorieseite",
+                "home": "Startseite",
+                "landing": "Landingpage",
+                "other": "Andere Seite"
+            },
+            "emptyHeadline": "Keine Zahlen für diesen Filter",
+            "emptyDescription": "Zahlen erscheinen, sobald die Erfassung für einen Verkaufskanal in den Einstellungen der Erweiterung eingeschaltet ist und Kunden Empfehlungen sehen.",
+            "notificationLoadError": "Die Statistiken konnten nicht geladen werden."
+        }
+    }
+}

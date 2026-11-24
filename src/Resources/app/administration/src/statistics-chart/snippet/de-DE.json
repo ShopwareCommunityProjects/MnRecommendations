@@ -1,0 +1,24 @@
+{
+    "mn-recommendations": {
+        "statisticsChart": {
+            "title": "Verlauf",
+            "labelFigure": "Kennzahl",
+            "labelSplit": "Aufteilung",
+            "figures": {
+                "impressions": "Impressionen",
+                "clicks": "Klicks",
+                "addToCart": "In den Warenkorb",
+                "orders": "Bestellungen",
+                "revenue": "Umsatz"
+            },
+            "splits": {
+                "none": "Nur gesamt",
+                "setup": "Nach Setup",
+                "placement": "Nach Platzierung"
+            },
+            "total": "Gesamt",
+            "others": "Andere",
+            "deletedName": "{name} (gelöscht)"
+        }
+    }
+}

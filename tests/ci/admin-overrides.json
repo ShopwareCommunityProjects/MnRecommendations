@@ -2,5 +2,6 @@
     "sw-product-detail": { "members": ["productCriteria"] },
     "sw-product-detail-cross-selling": { "members": ["product", "isChild", "isLoading"], "blocks": ["sw_product_detail_cross_selling_items_wrapper"] },
     "sw-category-detail": { "members": ["categoryCriteria"] },
-    "sw-category-detail-products": { "members": ["category"], "blocks": ["sw_category_detail_product_assignment"] }
+    "sw-category-detail-products": { "members": ["category"], "blocks": ["sw_category_detail_product_assignment"] },
+    "sw-order-line-items-grid": { "members": ["order"], "blocks": ["sw_order_line_items_grid_column_payload_options"] }
 }

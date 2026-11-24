@@ -1,0 +1,15 @@
+{
+    "mn-recommendations": {
+        "setupStatistics": {
+            "title": "Statistics",
+            "subtitle": "Last 30 days, all sales channels",
+            "link": "Open statistics",
+            "impressions": "Impressions",
+            "clicks": "Clicks",
+            "ctr": "Click-through rate",
+            "orders": "Orders",
+            "revenue": "Revenue",
+            "loadError": "The statistics could not be loaded."
+        }
+    }
+}

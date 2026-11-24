@@ -4,7 +4,8 @@
  * sales channel). R12, R19, R22, R26, R29.
  *
  *   acl                                          privileges (mn_recommendation_setup.*)
- *   page/mn-recommendations-list                 tabs "Setups" and "Placements"
+ *   page/mn-recommendations-list                 tabs "Setups", "Placements" and "Statistics"
+ *   page/mn-recommendations-statistics           statistics tab (FEAT-0004; privilege mn_recommendation_statistics:read)
  *   page/mn-recommendations-detail               create and edit a setup (smart bar, tabs)
  *   view/mn-recommendations-detail-general       tab "General": name, type, heading, maximum, active
  *   view/mn-recommendations-detail-configuration tab "Configuration": type config, exclusions
@@ -25,6 +26,7 @@ import './acl';
 import './component/mn-recommendations-type-config-ruleBased';
 import './component/mn-recommendations-placements';
 import './page/mn-recommendations-list';
+import './page/mn-recommendations-statistics';
 import './page/mn-recommendations-detail';
 import './view/mn-recommendations-detail-general';
 import './view/mn-recommendations-detail-configuration';
@@ -88,6 +90,21 @@ Shopware.Module.register('mn-recommendations', {
             props: {
                 default() {
                     return { view: 'placements' };
+                },
+            },
+        },
+        // FEAT-0004 R14: query setupId filters to one setup (link of the setup's 30-day card).
+        statistics: {
+            component: 'mn-recommendations-list',
+            path: 'statistics',
+            meta: {
+                privilege: 'mn_recommendation_statistics:read',
+            },
+            props: {
+                default(route) {
+                    const setupId = typeof route.query.setupId === 'string' ? route.query.setupId.toLowerCase() : null;
+
+                    return { view: 'statistics', statisticsSetupId: setupId || null };
                 },
             },
         },

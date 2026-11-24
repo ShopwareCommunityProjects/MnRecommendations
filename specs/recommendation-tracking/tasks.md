@@ -10,7 +10,7 @@ Target version 0.4.0. Test shop: dockware `tier-app` (Shopware 6.7.16), plugin i
 | T2 | Counting endpoint, bot filter, daily writer, purge task | T1 | R6, R7, R8, R13, R21, R23 | done |
 | T4 | Origin cookie (JS module) and the *Statistics* consent entry | T1 | R4, R8, R9, R10, R11, R24 | done |
 | T5 | Order attribution on order placement | T1 | R4, R5, R9, R12, R23 | done |
-| T6 | Statistics reader and Admin API (tables, series, setup summary, order origins, ACL) | T1 | R5, R12, R13, R14, R15, R16, R18, R19, R20 | todo |
+| T6 | Statistics reader and Admin API (tables, series, setup summary, order origins, ACL) | T1 | R5, R12, R13, R14, R15, R16, R18, R19, R20 | done |
 | T3 | Storefront tracker: impressions, clicks, add to cart, beacons, mount block | T1, T2, T4 | R1, R2, R3, R7, R21, R22, R23 | todo |
 | T7 | Admin: statistics tab (filters, tables, CSV, route, privilege mapping) | T6 | R14, R15, R17, R20 | todo |
 | T8 | Admin: statistics chart component | T6 | R16 | todo |
@@ -213,6 +213,7 @@ T10 is the early performance measurement LRN-0013 asks for: it runs as soon as t
   - baselines are within the drift band of docs/performance.md, or the drift is explained;
   - the beacon request time is reported;
   - the statistics API answers every filter up to 90 days, all channels and one channel, in ≤ 1 s on the seeded volume;
+  - (added at T6 review) also timed and peak memory recorded: all channels, the full 13 months (custom period), split `setup`, with attributed origin rows for about 10 % of the 50,000 orders (StatisticsReader aggregates distinct orders in PHP); and `EXPLAIN` of the origin query for "all sales channels, no setup filter" on that volume (T1's `idx_channel_ordered` can't serve it). A full scan or > 1 s is reported as a failure with the numbers, for a follow-up fix (SQL `COUNT(DISTINCT)` / an `ordered_at` index);
   - the seeded statistics are removed afterwards;
   - results are written to docs/performance.md.
   

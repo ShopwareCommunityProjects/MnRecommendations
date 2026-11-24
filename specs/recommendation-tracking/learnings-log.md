@@ -18,3 +18,9 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T5 | reviewer [LEARNING] | Server code reading browser state (cookies) on a domain event must check the request comes from the shopper's channel; admin proxy orders and Store API fire the same events with someone else's cookies. |
 | 2026-11-24 | T3/T4 | reviewer [LEARNING] | When one task delivers a pure module, the task wiring it in needs each call site in its Done when (T3 lacked startPage/record/setConsent; added). |
 | 2026-11-24 | T4/T5 | orchestrator | Second review round (admin-order attribution, clock skew, deleted setup ordering, snippet, test sizing). |
+| 2026-11-24 | T6 | implementer [LEARNING] | Test kernel env follows the shop's .env (dev in tier-app): delete var/cache/dev_*/Shopware_Core_KernelDevContainer.php* after service changes; CLAUDE.md/LRN-0016 name only the prod file (for /retro). |
+| 2026-11-24 | T6 | implementer [LEARNING] | Admin API money values need JSON_PRESERVE_ZERO_FRACTION (15.0 otherwise becomes 15). |
+| 2026-11-24 | T6 | implementer [LEARNING] | Change order states in integration tests through /api/_action/order/{id}/state/{transition}; StateMachineRegistry is not public in the test container. |
+| 2026-11-24 | T6 | reviewer [LEARNING] | Pick top-1 per group in SQL, never by fetching all rows sorted and deduplicating in PHP. |
+| 2026-11-24 | T6 | reviewer | Index for the default "all channels" origin query missing (T1 DDL); PHP-side distinct order aggregation deviates from the plan's COUNT(DISTINCT); both handed to T10 to measure. |
+| 2026-11-24 | T6 | orchestrator | Second review round (setupNames unbounded fetch, distinct-order assertions, docblock/error text, live version). |

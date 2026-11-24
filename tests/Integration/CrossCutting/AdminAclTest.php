@@ -3,6 +3,7 @@
 namespace Mn\Recommendations\Tests\Integration\CrossCutting;
 
 use Mn\Recommendations\Tests\Integration\IntegrationTestCase;
+use Mn\Recommendations\Tracking\TrackingConventions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Symfony\Component\HttpFoundation\Request;
@@ -58,29 +59,42 @@ class AdminAclTest extends IntegrationTestCase
     }
 
     /**
-     * @return iterable<string, array{string, list<string>}>
+     * @return iterable<string, array{string, string, list<string>, bool}> method, uri, privileges, whether the answer has data
      */
     public static function endpoints(): iterable
     {
-        yield 'types' => ['/api/_action/mn-recommendations/types', ['mn_recommendation_setup:read']];
-        yield 'placements' => ['/api/_action/mn-recommendations/placements', ['mn_recommendation_placement_setting:read']];
-        yield 'effective assignment' => ['/api/_action/mn-recommendations/effective-assignment/{product}', ['product:read']];
+        yield 'types' => ['GET', '/api/_action/mn-recommendations/types', ['mn_recommendation_setup:read'], true];
+        yield 'placements' => ['GET', '/api/_action/mn-recommendations/placements', ['mn_recommendation_placement_setting:read'], true];
+        yield 'effective assignment' => ['GET', '/api/_action/mn-recommendations/effective-assignment/{product}', ['product:read'], true];
+        // FEAT-0004 R20: the statistics privilege; the order origins also need order:read
+        yield 'statistics' => ['POST', '/api/_action/mn-recommendations/statistics', [TrackingConventions::PRIVILEGE], true];
+        yield 'setup statistics' => ['GET', '/api/_action/mn-recommendations/statistics/setup/{setup}', [TrackingConventions::PRIVILEGE], true];
+        yield 'order origins' => ['GET', '/api/_action/mn-recommendations/statistics/order/{order}', [TrackingConventions::PRIVILEGE, 'order:read'], false];
     }
 
     /**
      * @param list<string> $privileges
      */
     #[DataProvider('endpoints')]
-    public function testARestrictedUserNeedsThePrivilegeOfTheEndpoint(string $uri, array $privileges): void
+    public function testARestrictedUserNeedsThePrivilegeOfTheEndpoint(string $method, string $uri, array $privileges, bool $hasData): void
     {
-        $uri = str_replace('{product}', $this->anyProductId(), $uri);
+        $uri = str_replace(['{product}', '{setup}', '{order}'], [$this->anyProductId(), Uuid::randomHex(), Uuid::randomHex()], $uri);
+        $body = $method === 'POST' ? [] : null;
 
         // a user with some other privilege only
         $without = $this->userToken(['customer:read']);
-        static::json($this->request($without, 'GET', $uri), 403);
+        static::json($this->request($without, $method, $uri, $body), 403);
+
+        // every listed privilege is needed (the order origins without order:read)
+        if (\count($privileges) > 1) {
+            static::json($this->request($this->userToken([$privileges[0]]), $method, $uri, $body), 403);
+        }
 
         $with = $this->userToken($privileges);
-        static::assertNotSame([], static::json($this->request($with, 'GET', $uri)));
+        $data = static::json($this->request($with, $method, $uri, $body));
+        if ($hasData) {
+            static::assertNotSame([], $data);
+        }
     }
 
     public function testACmsEditorReadsTheSetupsForTheElementConfig(): void

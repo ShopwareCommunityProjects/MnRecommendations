@@ -27,3 +27,8 @@ Written during the flow. Read by /retro and /evolve.
 - Acceptance criteria needing rework:
 - Total escalations to user:
 - agent-stack plugin version: 1.0.0 (git 5d5c15c)
+
+## Agent-behavior observations (for /evolve)
+- Owner, 2026-11-24: the agent split is too fine for a plugin of this size (~45 subagent runs, ~6M tokens for 13 requirements). Decide the number of agents before /build: 3–5 vertical-slice tasks for small features, reviewers only for risky parts (logic, permissions, legal price info, migrations, performance), no implementer/reviewer cycles for one-line follow-ups or doc tasks, sequential runs in a shared test shop.
+- Applied for the rest of FEAT-0002: T6 merged into T13 (one agent), T12 done by the orchestrator without a separate reviewer; T5 keeps implementer + reviewer.
+

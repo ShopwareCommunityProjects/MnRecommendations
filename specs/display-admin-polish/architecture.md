@@ -281,3 +281,4 @@ All six proposals under "Open questions" accepted as proposed:
 14. (orchestrator, applying 10 and 13) Compact hides saving percentages (also the one next to the regulation price); all prices and price lines stay visible. The reference-price label is never hidden (0 px cost, measured) — keeps 13 true by default.
 15. (owner, 2026-11-24) No full tests/perf run for FEAT-0002 (no extra queries or data); T6 does a query-count test and the R7/R6 checks instead.
 16. (owner, 2026-11-24) No visual measurement with measure-boxes.mjs (no admin login for agents). R7 is reported as 'not measured with the final SCSS'; T3's prototype measurements serve as indication.
+17. (owner, 2026-11-24) Remaining tasks: T6 is merged into T13 (one agent); T12 (docs) is done by the orchestrator without a separate reviewer; T5 keeps implementer + reviewer.

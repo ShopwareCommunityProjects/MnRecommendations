@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeTypes, normalizePlacements, label, isTypeAllowed } from '../../src/Resources/app/administration/src/module/mn-recommendations/service/registry.js';
 import { toState, fromState, isSupported, createDefaultConfig } from '../../src/Resources/app/administration/src/module/mn-recommendations/service/rule-based-config.js';
-import { buildMatrix, collectChanges, validateMatrix, setupsForPlacement } from '../../src/Resources/app/administration/src/module/mn-recommendations/service/placement-matrix.js';
+import { buildMatrix, collectChanges, validateMatrix, setupsForPlacement, isCellChanged, boxSettingsErrorsByCell } from '../../src/Resources/app/administration/src/module/mn-recommendations/service/placement-matrix.js';
 import { configErrorMessages } from '../../src/Resources/app/administration/src/module/mn-recommendations/service/config-errors.js';
 
 const PLACEMENTS = normalizePlacements([
@@ -36,7 +36,7 @@ test('placements: allowedTypes filter', () => {
 test('matrix: missing rows are inactive (autoRecentlyViewed off after install)', () => {
     const m = buildMatrix(PLACEMENTS, ['sc1', 'sc2'], []);
     for (const p of PLACEMENTS) for (const sc of ['sc1', 'sc2']) {
-        assert.deepEqual([m[p.name][sc].active, m[p.name][sc].setupId, m[p.name][sc].id], [false, null, null]);
+        assert.deepEqual([m[p.name][sc].active, m[p.name][sc].setupId, m[p.name][sc].id, m[p.name][sc].boxSettings], [false, null, null, null]);
     }
     assert.deepEqual(collectChanges(m, PLACEMENTS), []);
 });
@@ -48,10 +48,101 @@ test('matrix: changes produce one row per placement and channel, updating existi
     m.thirdParty.sc1.setupId = 'b';
     const changes = collectChanges(m, PLACEMENTS);
     assert.deepEqual(changes, [
-        { id: 'row1', placement: 'cart', salesChannelId: 'sc1', setupId: 'b', active: false },
-        { id: null, placement: 'cart', salesChannelId: 'sc2', setupId: 'b', active: true },
-        { id: null, placement: 'thirdParty', salesChannelId: 'sc1', setupId: 'b', active: true },
+        { id: 'row1', placement: 'cart', salesChannelId: 'sc1', setupId: 'b', active: false, boxSettings: null },
+        { id: null, placement: 'cart', salesChannelId: 'sc2', setupId: 'b', active: true, boxSettings: null },
+        { id: null, placement: 'thirdParty', salesChannelId: 'sc1', setupId: 'b', active: true, boxSettings: null },
     ]);
+});
+
+const COMPACT = { v: 1, size: 'compact', parts: ['image', 'name', 'price'] };
+
+test('matrix: a cell changed only in box settings is collected with boxSettings (S1 only)', () => {
+    const m = buildMatrix(PLACEMENTS, ['sc1', 'sc2'], [
+        { id: 'row1', placement: 'autoRecentlyViewed', salesChannelId: 'sc1', setupId: 'a', active: true, boxSettings: null },
+        { id: 'row2', placement: 'autoRecentlyViewed', salesChannelId: 'sc2', setupId: 'a', active: true, boxSettings: null },
+    ]);
+    assert.equal(m.autoRecentlyViewed.sc1.boxSettings, null);
+    m.autoRecentlyViewed.sc1.boxSettings = { ...COMPACT, parts: [...COMPACT.parts] };
+    assert.equal(isCellChanged(m.autoRecentlyViewed.sc1), true);
+    assert.equal(isCellChanged(m.autoRecentlyViewed.sc2), false);
+    assert.deepEqual(collectChanges(m, PLACEMENTS), [
+        { id: 'row1', placement: 'autoRecentlyViewed', salesChannelId: 'sc1', setupId: 'a', active: true, boxSettings: COMPACT },
+    ]);
+    // A cell without a row gets one with box settings, inactive, without a setup.
+    m.cart.sc2.boxSettings = COMPACT;
+    assert.deepEqual(collectChanges(m, PLACEMENTS)[0], { id: null, placement: 'cart', salesChannelId: 'sc2', setupId: null, active: false, boxSettings: COMPACT });
+    assert.deepEqual(validateMatrix(m, PLACEMENTS, {}), []);
+});
+
+test('matrix: box settings switched back to the stored value or reordered keys are not a change', () => {
+    const stored = { v: 1, size: 'compact', parts: ['image', 'name'] };
+    const m = buildMatrix(PLACEMENTS, ['sc1'], [{ id: 'row1', placement: 'cart', salesChannelId: 'sc1', setupId: 'b', active: true, boxSettings: stored }]);
+    // buildMatrix copies the stored value: editing the cell never mutates the original.
+    m.cart.sc1.boxSettings.parts.push('price');
+    assert.deepEqual(stored.parts, ['image', 'name']);
+    assert.equal(isCellChanged(m.cart.sc1), true);
+    m.cart.sc1.boxSettings = { parts: ['image', 'name'], size: 'compact', v: 1 };
+    assert.equal(isCellChanged(m.cart.sc1), false);
+    assert.deepEqual(collectChanges(m, PLACEMENTS), []);
+    // Reset to default (null) is a change written as null.
+    m.cart.sc1.boxSettings = null;
+    assert.deepEqual(collectChanges(m, PLACEMENTS), [{ id: 'row1', placement: 'cart', salesChannelId: 'sc1', setupId: 'b', active: true, boxSettings: null }]);
+});
+
+test('matrix: unchanged cells with box settings, even unreadable ones, are not rewritten and never block', () => {
+    const m = buildMatrix(PLACEMENTS, ['sc1', 'sc2'], [
+        { id: 'row1', placement: 'cart', salesChannelId: 'sc1', setupId: 'b', active: true, boxSettings: COMPACT },
+        { id: 'row2', placement: 'cart', salesChannelId: 'sc2', setupId: 'b', active: true, boxSettings: { v: 2, layout: 'grid' } },
+        { id: 'row3', placement: 'thirdParty', salesChannelId: 'sc1', setupId: 'b', active: true, boxSettings: 'broken' },
+    ]);
+    assert.deepEqual(collectChanges(m, PLACEMENTS), []);
+    assert.deepEqual(validateMatrix(m, PLACEMENTS, { b: 'ruleBased' }), []);
+});
+
+test('matrix: invalid box settings block saving', () => {
+    const m = buildMatrix(PLACEMENTS, ['sc1'], []);
+    m.cart.sc1.boxSettings = { v: 1, size: 'normal', parts: ['price'] };
+    m.thirdParty.sc1.boxSettings = { v: 1, size: 'huge', parts: ['name'] };
+    m.autoRecentlyViewed.sc1.boxSettings = COMPACT;
+    assert.deepEqual(validateMatrix(m, PLACEMENTS, {}), [
+        { placement: 'cart', salesChannelId: 'sc1', reason: 'boxSettingsInvalid' },
+        { placement: 'thirdParty', salesChannelId: 'sc1', reason: 'boxSettingsInvalid' },
+    ]);
+});
+
+test('matrix: a placement without a sales channel switch keeps its active semantics with box settings', () => {
+    const m = buildMatrix(PLACEMENTS, ['sc1', 'sc2'], [{ id: 'row9', placement: 'thirdParty', salesChannelId: 'sc1', setupId: 'b', active: true }]);
+    // Only box settings changed: still active, because a setup is chosen.
+    m.thirdParty.sc1.boxSettings = COMPACT;
+    // Box settings without a setup: stored inactive.
+    m.thirdParty.sc2.boxSettings = COMPACT;
+    assert.deepEqual(collectChanges(m, PLACEMENTS), [
+        { id: 'row9', placement: 'thirdParty', salesChannelId: 'sc1', setupId: 'b', active: true, boxSettings: COMPACT },
+        { id: null, placement: 'thirdParty', salesChannelId: 'sc2', setupId: null, active: false, boxSettings: COMPACT },
+    ]);
+    assert.deepEqual(validateMatrix(m, PLACEMENTS, { b: 'ruleBased' }), []);
+});
+
+test('matrix: server violations on /boxSettings/<n> map to their cell', () => {
+    const changes = [
+        { placement: 'cart', salesChannelId: 'sc1' },
+        { placement: 'thirdParty', salesChannelId: 'sc2' },
+    ];
+    const errors = [
+        // raw sync response pointer
+        { code: 'mn-recommendations.boxSettings.errors.nameOrImageRequired', detail: 'd', source: { pointer: '/x/0/boxSettings/0' } },
+        // pointer after the administration repository stripped the operation key
+        { code: 'mn-recommendations.boxSettings.errors.invalid', detail: 'd', source: { pointer: '1/boxSettings/0' } },
+        { code: 'mn-recommendations.boxSettings.errors.invalid', detail: 'd', source: { pointer: '1/boxSettings/1' } },
+        { code: 'other', source: { pointer: '/x/0/setupId' } },
+        { code: 'other', source: { pointer: '/x/7/boxSettings/0' } },
+        { code: 'other' },
+    ];
+    assert.deepEqual(boxSettingsErrorsByCell(errors, changes), {
+        'cart|sc1': [{ code: 'mn-recommendations.boxSettings.errors.nameOrImageRequired', detail: 'd' }],
+        'thirdParty|sc2': [{ code: 'mn-recommendations.boxSettings.errors.invalid', detail: 'd' }],
+    });
+    assert.deepEqual(boxSettingsErrorsByCell(undefined, changes), {});
 });
 
 test('matrix: untouched cells of a placement without switch are never rewritten', () => {

@@ -20,12 +20,13 @@ Rules for all tasks:
 | T6 | Perf and R7 smoke right after the storefront work | T4, T5 | R7, R6, R28 (FEAT-0001) | todo |
 | T7 | Admin: shared box-settings editor and snippet parity test | – | R1, R2, R13 | done |
 | T8 | Admin: box settings in the Shopping Experiences element | T7 | R1, R2, R3, R13 | done |
-| T9 | Admin: box settings per placement and sales channel; placements tab aligned with core | T1, T7 | R1, R2, R4, R9, R11, R12, R13 | todo |
+| T9 | Admin: box settings per placement and sales channel; placements tab aligned with core | T1, T7 | R1, R2, R4, R9, R11, R12, R13 | done |
 | T10 | Admin: setup detail page with tabs like the core promotion detail | – | R10, R11, R13 | done |
 | T11 | Admin: setups list aligned with the core list structure | T10 | R11, R12, R13 | todo |
 | T12 | Public contract docs, example plugin proof, changelog and version | T1, T4, T5, T9 | R9 | todo |
 | T13 | Final acceptance: all ACs, themes, screenshots, system docs | T6, T8, T9, T11, T12 | R1–R13 | todo |
 | T14 | Fix: setup heading shown in every language without a default-language row (FEAT-0001 R26 bug, added during build) | T10 | R13, FEAT-0001 R26 | done |
+| T15 | Custom theme A: compact recommendation boxes (separate theme repository, added during build) | T4 | R7 | todo |
 
 Waves:
 1. T1, T2, T3, T7, T10 (no shared files).
@@ -169,7 +170,7 @@ Waves:
 ## T6: Perf and R7 smoke right after the storefront work
 - Goal: catch R7 and R28 problems before the last wave (LRN-0013):
   - add compact variants to the harness;
-  - run them in prod mode against T3's baseline;
+  - first step, in an exclusive slot (no other task using tier-app): the FEAT-0001 baseline run (T3 could not run it); then run the compact cases in prod mode in the same run;
   - run `measure-boxes.mjs` for all places, viewports and themes;
   - click-check R6 in a browser.
 - Owns files:
@@ -180,7 +181,7 @@ Waves:
 - Requirements: R7, R6, R28 of FEAT-0001
 - Done when:
   - Each compact case is ≤ +100 ms over its baseline and no more than 10 ms worse than the same run's FEAT-0001 counterpart. Baselines are compared too (LRN-0009).
-  - `measure-boxes.mjs` shows ≥ 6 per row and ≤ 250 px at 1280, and ≥ 2 per row at 390, for the automatic block, cart, confirm and a full-width element in all three themes. The results are recorded in `docs/performance.md` with generic theme names.
+  - `measure-boxes.mjs` shows ≥ 6 per row and ≤ 250 px at 1280, and ≥ 2 per row at 390, for the automatic block, cart, confirm and the element (boxed and full-width section) in the default theme and custom theme B, in de-DE and en-GB; custom theme A is checked after T15 (Resolved 9). The results are recorded in `docs/performance.md` with generic theme names.
   - Clicking the price area of a box without add-to-cart opens the product page.
   - Any miss is reported back as a blocking finding against T4/T5, with numbers, before T13.
   - Perf data is removed afterwards (`seed-catalogue.php remove`).
@@ -359,6 +360,7 @@ Waves:
 - **Why:** found in T10 (2026-11-23): a setup created without a heading in the system default language returns `heading: null` / `translated.heading: null` in every language, although the German translation row exists. The admin's changeset drops null/'' on create, so the default row is never written. Likely also hides headings in the storefront (FEAT-0001 R26).
 - **Goal:** a heading saved in any language is read back in that language in the admin and the storefront, for new and existing setups.
 - **Owns files:** `src/Entity/Setup/**` and/or a write subscriber in `src/Core/**` (no changes to T1's BoxSettings files), a migration only if existing data needs repair, `src/Resources/config/services/setup-translation.php` (added at review), `tests/Unit/Entity/**`, `tests/Integration/Core/SetupHeadingTranslationTest.php`.
+- **Added during build:** remove the unused key `mn-recommendations.placementsTab.labelSetup` from `module/mn-recommendations/snippet/{en-GB,de-DE}.json` (T9 review).
 - **Depends on:** T10 (reported), none technically.
 - **Requirements:** FEAT-0002 R13 (texts), FEAT-0001 R26.
 - **Done when:**
@@ -366,4 +368,10 @@ Waves:
   - Admin API: create a setup with only a German heading; reading with German language returns it; storefront widget in a German channel shows it.
   - Existing affected setups are repaired or shown correctly (migration or read-time fallback), without changing setups that already have a default row.
   - Unit + integration tests, PHPStan level 8.
+
+## T15: Custom theme A: compact recommendation boxes (added during build, owner decision Resolved 9)
+- **Why:** T3 measured 276 px in custom theme A (dark) for compact boxes of products with a reference price: the theme's monospace price typography with letter spacing and an 18 px image margin. The owner chose to fix this in the theme.
+- **Owns files:** the dark custom theme's repository only (`../` sibling of this plugin, see the owner's notes); no files in this plugin. No theme or shop names in this plugin's repo.
+- **Depends on:** T4 (the `mn-recommendations-compact` class and compact markup exist).
+- **Done when:** inside `.mn-recommendations-compact`, the theme uses a compact-friendly price typography and no extra image margin; measured with `tests/visual/measure-boxes.mjs` in tier-app (theme on a throwaway channel, removed afterwards) in de-DE: ≤250 px for every product shape incl. reference and regulation price; the theme compiles; deployed only on the owner's explicit "deploy".
 

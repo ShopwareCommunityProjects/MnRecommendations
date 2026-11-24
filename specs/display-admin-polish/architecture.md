@@ -266,10 +266,13 @@ Corrections to `docs/system` (T13 updates them):
 ## Resolved (owner, 2026-11-23)
 All six proposals under "Open questions" accepted as proposed:
 1. Saved box settings never show the description; badges and wishlist go with the image in normal size, hidden in compact.
-2. R7 (≥6 per row at 1280 px, ≤250 px) applies to full-width places only (automatic block, cart, confirm, full-width element); not to the off-canvas cart.
+2. R7 (≥6 per row at 1280 px, ≤250 px) applies to the automatic block, the cart and confirm main column (≈763 px inner at 1280), and the element in boxed and full-width sections; not to the off-canvas cart or elements in sidebar sections. (Wording clarified after T3.)
 3. Saved settings take precedence over boxLayout/elMinWidth passed by templates, including theme or extension overrides.
 4. Element: the editor refuses switching off both name and image with a message; the Shopping Experiences save is not blocked. Placement settings are rejected on the server.
 5. Create mode shows both tabs.
 6. The setups list has no language switch.
 7. (T10 review) Open question 10: keep `mt-tabs`; the only difference to core `sw-tabs` is the active underline width.
 8. (T1 review) A placement row WITHOUT box settings leaves settings set by a RecommendationsLoadedEvent listener untouched; saved row settings always win (orchestrator decision, refines 3).
+9. (owner, 2026-11-24, after T3) Custom theme A (dark) exceeds 250 px for products with a reference price because of the theme's price typography and image margin. Fix in that theme (separate repository, task T15), not in this plugin; the plugin stays theme-neutral.
+10. (owner, 2026-11-24) Compact boxes hide the saving percentage next to the list price; the list price itself stays visible. Normal boxes keep it.
+11. (T9 review) Modals in the placements tab use `mt-modal-root`/`mt-modal` instead of `sw-modal` (sw-modal breaks on re-open with v-if); saving uses one `repository.sync()` (all-or-nothing).

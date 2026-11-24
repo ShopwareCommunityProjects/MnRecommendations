@@ -17,9 +17,14 @@
 
     <template v-else>
         {% block mn_recommendations_placements_intro %}
-        <p class="mn-recommendations-placements__intro">
-            {{ $t('mn-recommendations.placementsTab.intro') }}
-        </p>
+        <mt-card
+            class="mn-recommendations-placements__intro"
+            position-identifier="mn-recommendations-placements-intro"
+        >
+            <mt-text color="color-text-secondary-default">
+                {{ $t('mn-recommendations.placementsTab.intro') }}
+            </mt-text>
+        </mt-card>
         {% endblock %}
 
         {% block mn_recommendations_placements_card %}
@@ -32,43 +37,44 @@
             :subtitle="allowedTypesLabel(placement)"
             :is-loading="isLoading"
         >
-            <p
+            <mt-text
                 v-if="salesChannels.length === 0"
                 class="mn-recommendations-placements__no-sales-channel"
+                color="color-text-secondary-default"
             >
                 {{ $t('mn-recommendations.placementsTab.textNoSalesChannel') }}
-            </p>
+            </mt-text>
 
-            <p
+            <mt-banner
                 v-else-if="setupOptions(placement, null).length === 0"
                 class="mn-recommendations-placements__no-setup"
+                variant="info"
             >
                 {{ $t('mn-recommendations.placementsTab.textNoMatchingSetup') }}
-            </p>
+            </mt-banner>
 
             {% block mn_recommendations_placements_row %}
-            <div
+            {# One row per sales channel, fields as in core forms: the sales channel names the setup field. #}
+            <sw-container
                 v-for="salesChannel in salesChannels"
                 :key="salesChannel.id"
                 class="mn-recommendations-placements__row"
+                columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr)"
+                gap="0 32px"
+                align="end"
                 :data-placement="placement.name"
                 :data-sales-channel-id="salesChannel.id"
             >
-                <span class="mn-recommendations-placements__sales-channel">
-                    {{ salesChannel.translated?.name || salesChannel.name }}
-                </span>
-
                 {% block mn_recommendations_placements_row_setup %}
                 <mt-select
                     class="mn-recommendations-placements__setup"
                     :name="`mn-recommendations-placement-${placement.name}-${salesChannel.id}-setup`"
-                    :aria-label="$t('mn-recommendations.placementsTab.labelSetup')"
+                    :label="salesChannelName(salesChannel)"
                     :placeholder="$t('mn-recommendations.placementsTab.placeholderSetup')"
                     :options="setupOptions(placement, salesChannel.id)"
                     :model-value="cell(placement, salesChannel.id).setupId"
                     :error="cellError(placement, salesChannel.id)"
                     :disabled="!canEdit || isLoading || undefined"
-                    small
                     @update:model-value="onChangeSetup(placement, salesChannel.id, $event)"
                 />
                 {% endblock %}
@@ -85,10 +91,90 @@
                 />
                 <span v-else />
                 {% endblock %}
-            </div>
+
+                {% block mn_recommendations_placements_row_box_settings %}
+                <div class="mn-recommendations-placements__box-settings">
+                    <mt-text
+                        class="mn-recommendations-placements__box-settings-summary"
+                        size="xs"
+                        color="color-text-secondary-default"
+                    >
+                        {{ boxSettingsSummary(placement, salesChannel.id) }}
+                    </mt-text>
+
+                    <mt-button
+                        class="mn-recommendations-placements__box-settings-button"
+                        variant="secondary"
+                        :aria-label="$t('mn-recommendations.placementsTab.boxSettings.ariaButton', {
+                            placement: placementLabel(placement),
+                            salesChannel: salesChannelName(salesChannel),
+                        })"
+                        :disabled="isLoading || undefined"
+                        @click="onOpenBoxSettings(placement, salesChannel)"
+                    >
+                        {{ $t('mn-recommendations.placementsTab.boxSettings.button') }}
+                    </mt-button>
+
+                    <sw-field-error
+                        class="mn-recommendations-placements__box-settings-error"
+                        :error="boxSettingsError(placement, salesChannel.id)"
+                    />
+                </div>
+                {% endblock %}
+            </sw-container>
             {% endblock %}
         </mt-card>
         {% endblock %}
     </template>
+
+    {% block mn_recommendations_placements_box_settings_modal %}
+    {# mt-modal teleports through Vue (sw-modal moves its element to <body> itself, which breaks re-opening here). #}
+    <mt-modal-root
+        :is-open="boxSettingsModal !== null"
+        @change="onBoxSettingsModalChange"
+    >
+        <mt-modal
+            width="s"
+            :title="boxSettingsModalTitle"
+        >
+            <template #default>
+                <mn-recommendations-box-settings
+                    v-if="boxSettingsModal"
+                    :model-value="boxSettingsModal.value"
+                    :disabled="!canEdit"
+                    @update:model-value="onChangeBoxSettingsDraft"
+                />
+            </template>
+
+            <template #footer>
+                <sw-container
+                    columns="1fr auto auto"
+                    gap="0 8px"
+                >
+                    <span />
+
+                    <mt-button
+                        class="mn-recommendations-placements__box-settings-cancel"
+                        variant="secondary"
+                        @click="onCloseBoxSettings"
+                    >
+                        {{ $t('global.default.cancel') }}
+                    </mt-button>
+
+                    <mt-button
+                        v-if="canEdit"
+                        class="mn-recommendations-placements__box-settings-apply"
+                        variant="primary"
+                        :disabled="!canApplyBoxSettings || undefined"
+                        @click="onApplyBoxSettings"
+                    >
+                        {{ $t('global.default.apply') }}
+                    </mt-button>
+                    <span v-else />
+                </sw-container>
+            </template>
+        </mt-modal>
+    </mt-modal-root>
+    {% endblock %}
 </div>
 {% endblock %}

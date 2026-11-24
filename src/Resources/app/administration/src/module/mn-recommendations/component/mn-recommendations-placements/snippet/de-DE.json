@@ -1,0 +1,14 @@
+{
+    "mn-recommendations": {
+        "placementsTab": {
+            "boxSettings": {
+                "button": "Produktbox",
+                "ariaButton": "Produktbox von {placement} in {salesChannel}",
+                "modalTitle": "Produktbox: {placement}, {salesChannel}"
+            },
+            "errors": {
+                "boxSettingsInvalid": "Die Einstellungen der Produktbox sind ungültig."
+            }
+        }
+    }
+}

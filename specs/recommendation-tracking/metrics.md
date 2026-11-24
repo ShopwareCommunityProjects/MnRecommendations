@@ -1,0 +1,19 @@
+# Run metrics: FEAT-0004
+Written during the flow. Read by /retro and /evolve.
+
+## Gate edits (how much the human changed agent drafts)
+| Artifact | Lines changed | Sections changed | Main reason |
+|---|---|---|---|
+| prd.md | 1 (status only) | front matter | none; owner approved the draft unchanged (status set by the agent on owner request); after approval at architecture review: R24 added (+ AC, R11 sentence, decision log), owner request "tracking on/off per sales channel, default off" |
+| architecture.md | +12 / −8 | 7 Consent entry, 8 switch → setting, APIs, conventions, risk 4, verification, traceability, Q3/Q5 resolved | owner added R24 (tracking on/off per sales channel, default off) at review; edits made by the agent on owner request |
+| tasks.md | +13 / −11 | T1, T4, T11, T12 (+ table rows) | same: R24 |
+
+## Build
+| Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
+|---|---|---|---|---|
+
+## Outcome
+- Acceptance criteria met first time:
+- Acceptance criteria needing rework:
+- Total escalations to user:
+- agent-stack plugin version: 1.0.0 (5d5c15c)

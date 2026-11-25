@@ -17,8 +17,8 @@ Target version 0.4.0. Test shop: dockware `tier-app` (Shopware 6.7.16), plugin i
 | T9 | Admin: setup 30-day summary and order line origin | T6, T7 | R18, R19, R20 | done |
 | T10 | Performance: R22 cases and statistics read timing | T3, T5, T6 | R22, R7 (volume) | done |
 | T10b | Statistics read under 1 s: monthly totals and fewer queries (added 2026-11-25, owner) | T10 | R14–R16, R18, constraint "volume" | done |
-| T11 | Acceptance: browser and admin checks, full suites, baselines | T2–T10b | all ACs | todo |
-| T12 | Public contract docs, README, CHANGELOG, version 0.4.0 | T2–T9 | R7, R11, R20 (docs) | todo |
+| T11 | Acceptance: browser and admin checks, full suites, baselines | T2–T10b | all ACs | done |
+| T12 | Public contract docs, README, CHANGELOG, version 0.4.0 | T2–T9 | R7, R11, R20 (docs) | done |
 
 **Graph (waves):**
 - Wave 1: T1

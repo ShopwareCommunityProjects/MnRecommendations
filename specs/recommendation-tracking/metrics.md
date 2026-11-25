@@ -22,6 +22,8 @@ Written during the flow. Read by /retro and /evolve.
 | T9 | 0 (same run) | no | see T7 | none |
 | T10 | 0 (measurement task, no reviewer) | yes: statistics read > 1 s from 90 days → owner chose to speed it up (T10b) | 5th sales channel created by the seed; in-process timing | none |
 | T10b (added task) | 1 (approved; follow-ups applied) | no | rollup marker as its own table; monthly series > 92 days; STRAIGHT_JOIN | 3 test files outside owned list (consequences of the change) |
+| T11 | 0 (acceptance task, no reviewer) | no | extra bot-UA and tall-root/92-120-day checks | none |
+| T12 | 0 (done by the orchestrator, sizing rule) | no | – | none |
 
 ## Outcome
 - Acceptance criteria met first time:

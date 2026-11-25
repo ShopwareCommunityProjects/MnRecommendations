@@ -42,3 +42,6 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-25 | T10b | implementer [LEARNING] | ApexCharts category axis needs label strings as x; node tests passed, only the browser caught it. |
 | 2026-11-25 | T10b | implementer [LEARNING] | A scheduled-task handler with new side effects leaks data in existing tests that call run(); grep its callers. Perf seed removal missed the new tables (fixed by the orchestrator). |
 | 2026-11-25 | T10b | reviewer [LEARNING] | A precomputed table the read path relies on needs an initial fill on update or an upgrade note (LRN-0017 family). |
+| 2026-11-25 | T11 | implementer [LEARNING] | Playwright can't read sendBeacon Blob bodies in Chromium; capture them in the page (wrap Blob/sendBeacon + exposeBinding). |
+| 2026-11-25 | T11 | implementer [LEARNING] | tier-app's HTTP cache never hits in dev; "served from cache" browser checks need prod mode or an in-kernel test. |
+| 2026-11-25 | T11 | implementer [LEARNING] | Restricted admin users for checks: keep the role keys in the saved privileges; admin language follows the user's localeId (set via API, restore). Use instant scrolling (themes set scroll-behavior: smooth). |

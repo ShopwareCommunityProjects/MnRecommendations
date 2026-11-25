@@ -37,3 +37,8 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-24 | T10 | implementer [LEARNING] | Check opcache cache_full before perf runs; restart the FPM master with kill -USR2 (service reload does nothing in dockware); full OPcache explained a 30 % drift. |
 | 2026-11-24 | T10 | implementer [LEARNING] | Aggregate-on-read statistics over ~2 M dense daily rows exceed 1 s from 90 days (3 temp-table GROUP BYs per request); the volume check belongs in planning (LRN-0013/0029). |
 | 2026-11-24 | T10 | implementer [LEARNING] | Capture a reader's real SQL for EXPLAIN through a DBAL logging middleware instead of copying it into the harness. |
+| 2026-11-25 | T10b | implementer [LEARNING] | Large MySQL GROUP BYs: group in key order or UNION ALL small per-bucket groupings (temp-table grouping ~5 µs/row vs ~0.2 µs); measure shapes with SHOW PROFILES. |
+| 2026-11-25 | T10b | implementer [LEARNING] | Joins through order→state_machine_state need the plugin table first (STRAIGHT_JOIN), or MySQL reads every order. |
+| 2026-11-25 | T10b | implementer [LEARNING] | ApexCharts category axis needs label strings as x; node tests passed, only the browser caught it. |
+| 2026-11-25 | T10b | implementer [LEARNING] | A scheduled-task handler with new side effects leaks data in existing tests that call run(); grep its callers. Perf seed removal missed the new tables (fixed by the orchestrator). |
+| 2026-11-25 | T10b | reviewer [LEARNING] | A precomputed table the read path relies on needs an initial fill on update or an upgrade note (LRN-0017 family). |

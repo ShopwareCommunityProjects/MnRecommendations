@@ -40,14 +40,21 @@
  *   cookie and consent) and checks the attributed origin rows of each order (10 with, 0 without);
  *   `seed-catalogue.php remove` deletes those orders. track-beacon is informational (no limit).
  *
- * statistics (FEAT-0004, needs `seed-catalogue.php seed-statistics`): times the Admin API's
- *   reader (StatisticsReader::read() plus currency() and json_encode() of the response) for
- *   every filter: period 7, 30, 90 days and the full 13 months, all sales channels and one, all
- *   setups and one, series split none/setup/placement; --runs measured calls per filter after one
- *   cold call; peak memory per call (memory_reset_peak_usage()). Also the setup summary and an
- *   order's origins, and EXPLAIN / EXPLAIN ANALYZE of the reader's SQL for "all sales channels,
- *   no setup filter, 13 months" (captured through a DBAL logging middleware, so the explained
- *   statements are exactly the reader's).
+ * statistics (FEAT-0004, needs `seed-catalogue.php seed-statistics`): first runs the nightly
+ *   rollup of the monthly totals (PurgeStatisticsTaskHandler::rollUp(), timed; then once more,
+ *   which must rebuild nothing), then times the Admin API's reader (StatisticsReader::read()
+ *   plus currency() and json_encode() of the response) for every filter: period 7, 30, 90 days
+ *   and the full 13 months, all sales channels and one, all setups and one, series split
+ *   none/setup/placement; --runs measured calls per filter after one cold call; peak memory per
+ *   call (memory_reset_peak_usage()). Every filter's response is compared with the response read
+ *   from the daily totals only (the rollup markers deleted inside a transaction that is rolled
+ *   back); a difference fails the run (exit 1). Informational: the 90-day and 13-month filters
+ *   of all sales channels before any rollup (daily totals only) and with the last finished month
+ *   not rolled up yet (its first day). Also the setup summary and an order's origins, and
+ *   EXPLAIN / EXPLAIN ANALYZE of the reader's SQL for "all sales channels, no setup filter,
+ *   13 months" and "90 days, split placement" (captured through a DBAL logging middleware, so
+ *   the explained statements are exactly the reader's). --no-rollup skips the rollup (measures
+ *   the reader on whatever monthly totals exist).
  */
 
 use Doctrine\DBAL\Connection;
@@ -294,7 +301,42 @@ if ($mode === 'statistics') {
         return ['firstMs' => round($cold['ms'], 1), 'medianMs' => round($median($times), 1), 'maxMs' => round(max([0.0, ...$times]), 1), 'peakMb' => round($peak, 1), 'responseKb' => round($cold['bytes'] / 1024, 1)];
     };
 
+    // the nightly rollup of the monthly totals (FEAT-0004 T10b)
+    $handler = $container->get(Mn\Recommendations\Tracking\PurgeStatisticsTaskHandler::class);
+    assert($handler instanceof Mn\Recommendations\Tracking\PurgeStatisticsTaskHandler);
+    $rollup = null;
+    if (!isset($options['no-rollup'])) {
+        $started = hrtime(true);
+        $rebuilt = $handler->rollUp($today);
+        $firstMs = (hrtime(true) - $started) / 1e6;
+        $started = hrtime(true);
+        $rebuiltAgain = $handler->rollUp($today);
+        $againMs = (hrtime(true) - $started) / 1e6;
+        $rollup = ['rebuilt' => $rebuilt, 'ms' => round($firstMs), 'rebuiltAgain' => $rebuiltAgain, 'againMs' => round($againMs),
+            'monthlyRows' => (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_monthly_stat'),
+            'markers' => (int) $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_monthly_rollup')];
+        $log(sprintf('Rollup: %d month/channel combinations in %.0f ms (%d monthly rows, %d markers); again: %d rebuilt in %.0f ms',
+            $rebuilt, $firstMs, $rollup['monthlyRows'], $rollup['markers'], $rebuiltAgain, $againMs));
+        if ($rebuiltAgain !== 0) {
+            fwrite(STDERR, "The second rollup rebuilt combinations: not idempotent.\n");
+            exit(1);
+        }
+    }
+
+    /** The reader's response with the markers of the given months deleted (all if null), in a rolled-back transaction. */
+    $withoutMarkers = static function (callable $call, ?string $fromMonth = null) use ($connection): mixed {
+        $connection->beginTransaction();
+        try {
+            $connection->executeStatement('DELETE FROM mn_recommendation_monthly_rollup' . ($fromMonth === null ? '' : ' WHERE month >= :month'), $fromMonth === null ? [] : ['month' => $fromMonth]);
+
+            return $call();
+        } finally {
+            $connection->rollBack();
+        }
+    };
+
     $results = [];
+    $different = [];
     foreach ($periods as $periodName => $from) {
         foreach (['all channels' => null, 'one channel' => $salesChannelId] as $channelName => $channel) {
             foreach (['all setups' => null, 'one setup' => $oneSetup] as $setupName => $setup) {
@@ -304,13 +346,32 @@ if ($mode === 'statistics') {
                         ...$reader->read($channel, $setup, $from, $todayDay, 'impressions', $split),
                         'currency' => $reader->currency(),
                     ]);
-                    $results[] = ['period' => $periodName, 'channel' => $channelName, 'setup' => $setupName, 'split' => $split, ...$result];
-                    $log(sprintf('%-58s first %7.1f ms, median %7.1f ms, max %7.1f ms, peak %6.1f MB, %7.1f KB',
-                        $name, $result['firstMs'], $result['medianMs'], $result['maxMs'], $result['peakMb'], $result['responseKb']));
+                    $read = static fn (): array => $reader->read($channel, $setup, $from, $todayDay, 'impressions', $split);
+                    $identical = $read() === $withoutMarkers($read);
+                    if (!$identical) {
+                        $different[] = $name;
+                    }
+                    $results[] = ['period' => $periodName, 'channel' => $channelName, 'setup' => $setupName, 'split' => $split, ...$result, 'identicalToDailyOnly' => $identical];
+                    $log(sprintf('%-58s first %7.1f ms, median %7.1f ms, max %7.1f ms, peak %6.1f MB, %7.1f KB%s',
+                        $name, $result['firstMs'], $result['medianMs'], $result['maxMs'], $result['peakMb'], $result['responseKb'], $identical ? '' : ', DIFFERENT from daily only'));
                 }
             }
         }
     }
+    // informational: before any rollup, and on the first day of a month (the finished month not rolled up yet)
+    $lastFinished = $today->modify('first day of last month')->format('Y-m-d');
+    $beforeRollup = [];
+    foreach (['90 days' => $periods['90 days'], '13 months' => $periods['13 months']] as $periodName => $from) {
+        foreach (['none', 'setup', 'placement'] as $split) {
+            $call = static fn (): array => [...$reader->read(null, null, $from, $todayDay, 'impressions', $split), 'currency' => $reader->currency()];
+            foreach (['no monthly totals' => null, 'last finished month not rolled up' => $lastFinished] as $stateName => $fromMonth) {
+                $result = $withoutMarkers(static fn (): array => $measure($call), $fromMonth);
+                $beforeRollup[] = ['period' => $periodName, 'split' => $split, 'state' => $stateName, ...$result];
+                $log(sprintf('%-58s median %7.1f ms', sprintf('%s, all channels, all setups, split %s, %s', $periodName, $split, $stateName), $result['medianMs']));
+            }
+        }
+    }
+
     $summary = $measure(static fn (): array => $reader->setupSummary($oneSetup));
     $log(sprintf('setup summary (30 days, all channels): median %.1f ms, peak %.1f MB', $summary['medianMs'], $summary['peakMb']));
     $originOrder = $connection->fetchOne('SELECT LOWER(HEX(order_id)) FROM mn_recommendation_order_line_origin LIMIT 1');
@@ -334,12 +395,15 @@ if ($mode === 'statistics') {
     $configuration = new Doctrine\DBAL\Configuration();
     $configuration->setMiddlewares([new Doctrine\DBAL\Logging\Middleware($sqlLogger)]);
     $loggedConnection = Doctrine\DBAL\DriverManager::getConnection($connection->getParams(), $configuration);
-    (new Mn\Recommendations\Tracking\StatisticsReader($loggedConnection))->read(null, null, $earliest, $todayDay, 'impressions', 'setup');
+    $loggedReader = new Mn\Recommendations\Tracking\StatisticsReader($loggedConnection);
+    $loggedReader->read(null, null, $earliest, $todayDay, 'impressions', 'setup');
+    $loggedReader->read(null, null, $periods['90 days'], $todayDay, 'impressions', 'placement');
     $explained = [];
     foreach ($sqlLogger->records as $record) {
         $sql = (string) $record['sql'];
         $what = str_contains($sql, 'mn_recommendation_order_line_origin') && str_contains($sql, 'state_machine_state') ? 'origins'
-            : (str_contains($sql, 'mn_recommendation_daily_stat') ? 'daily totals' : null);
+            : (str_contains($sql, 'mn_recommendation_daily_stat') ? 'daily totals'
+            : (str_contains($sql, 'FROM `mn_recommendation_monthly_stat`') ? 'monthly totals' : null));
         if ($what === null) {
             continue;
         }
@@ -361,13 +425,18 @@ if ($mode === 'statistics') {
         echo $entry['analyze'] . PHP_EOL;
     }
 
-    $out = ['environment' => $environment, 'date' => date('c'), 'runs' => $runs, 'volume' => $volume, 'results' => $results,
-        'setupSummary' => $summary, 'orderOrigins' => $orderOrigins, 'explain' => $explained];
+    $out = ['environment' => $environment, 'date' => date('c'), 'runs' => $runs, 'volume' => $volume, 'rollup' => $rollup, 'results' => $results,
+        'beforeRollup' => $beforeRollup, 'setupSummary' => $summary, 'orderOrigins' => $orderOrigins, 'explain' => $explained];
     if (isset($options['json'])) {
         file_put_contents($options['json'], json_encode($out, JSON_PRETTY_PRINT));
     }
     $slowest = max(array_column($results, 'medianMs'));
     $log(sprintf('Slowest filter (median): %.1f ms', $slowest));
+    if ($different !== []) {
+        $log('DIFFERENT from the daily totals only: ' . implode('; ', $different));
+        exit(1);
+    }
+    $log('Every filter is identical to the response from the daily totals only.');
     exit(0);
 }
 

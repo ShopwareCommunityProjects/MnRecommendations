@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FIGURES, MAX_GROUPS, chartSeries, dayTimestamp, groupName } from '../../src/Resources/app/administration/src/statistics-chart/statistics-chart.js';
+import { FIGURES, MAX_GROUPS, chartSeries, dayTimestamp, granularity, groupName, monthLabel, xAxisOptions } from '../../src/Resources/app/administration/src/statistics-chart/statistics-chart.js';
 
 const DAYS = ['2026-11-22', '2026-11-23', '2026-11-24'];
 
@@ -89,4 +89,21 @@ test('days without data are 0, also with missing or short value lists', () => {
     assert.deepEqual(ys(lines[0]), [5, 0, 0]);
     assert.deepEqual(ys(lines[1]), [0, 0, 0]);
     assert.deepEqual(chartSeries(null, 'impressions', 'none', NAMES), []);
+});
+
+test('a series per month (periods longer than 92 days): one category per month, labelled in the user\'s locale', () => {
+    const months = ['2025-11-01', '2025-12-01', '2026-01-01'];
+    const series = { granularity: 'month', days: months, total: values(1), groups: [], others: null };
+
+    assert.equal(granularity(series), 'month');
+    assert.equal(granularity({ days: DAYS }), 'day', 'a missing granularity is per day');
+
+    const [line] = chartSeries(series, 'impressions', 'none', NAMES, 'en-GB');
+    assert.deepEqual(line.data, [{ x: 'Nov 2025', y: 1 }, { x: 'Dec 2025', y: 2 }, { x: 'Jan 2026', y: 3 }]);
+    assert.equal(xAxisOptions('month').xaxis.type, 'category');
+    assert.equal(monthLabel(dayTimestamp('2026-03-01'), 'de-DE'), 'März 2026');
+
+    // per day unchanged: UTC day timestamps on a datetime axis
+    assert.deepEqual(chartSeries({ days: DAYS, total: values(1) }, 'impressions', 'none', NAMES)[0].data.map((point) => point.x), DAYS.map(dayTimestamp));
+    assert.equal(xAxisOptions('day').xaxis.type, 'datetime');
 });

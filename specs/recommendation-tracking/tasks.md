@@ -16,7 +16,8 @@ Target version 0.4.0. Test shop: dockware `tier-app` (Shopware 6.7.16), plugin i
 | T8 | Admin: statistics chart component | T6 | R16 | done |
 | T9 | Admin: setup 30-day summary and order line origin | T6, T7 | R18, R19, R20 | done |
 | T10 | Performance: R22 cases and statistics read timing | T3, T5, T6 | R22, R7 (volume) | done |
-| T11 | Acceptance: browser and admin checks, full suites, baselines | T2–T10 | all ACs | todo |
+| T10b | Statistics read under 1 s: monthly totals and fewer queries (added 2026-11-25, owner) | T10 | R14–R16, R18, constraint "volume" | done |
+| T11 | Acceptance: browser and admin checks, full suites, baselines | T2–T10b | all ACs | todo |
 | T12 | Public contract docs, README, CHANGELOG, version 0.4.0 | T2–T9 | R7, R11, R20 (docs) | todo |
 
 **Graph (waves):**
@@ -218,6 +219,15 @@ T10 is the early performance measurement LRN-0013 asks for: it runs as soon as t
   - results are written to docs/performance.md.
   
   If a case fails, the task stops and reports to the orchestrator; no fix belongs in this task.
+
+## T10b: Statistics read under 1 s: monthly totals and fewer queries
+- Goal: every statistics filter up to 13 months, all and one sales channel, any split, answers in ≤ 1 s on T10's seed (1.98 M daily rows), without changing the API response (T6 contract) or the figures.
+- Why: T10 measured 1.2 s (90 days, all channels, split) up to 5.9 s (13 months); the time is spent in three temp-table GROUP BYs over the daily table. Owner decision 2026-11-25: speed it up before acceptance.
+- Owns files: a new migration for the monthly table `mn_recommendation_monthly_stat` (same dimensions as the daily table with `month` = first day of the month instead of `day`, same counters; FK sales channel CASCADE, no FK on setup; key with `sales_channel_id` usable for one-channel reads) and, if useful, an extra index on the daily table and an `ordered_at` index on the origin table; `src/MnRecommendations.php` (`TABLES`); `src/Tracking/PurgeStatisticsTaskHandler.php` (nightly: rebuild the monthly rows of finished months that are missing or changed — idempotent, from the daily table; purge monthly rows older than the retention cutoff's month; the partially kept oldest month is read from daily rows only); `src/Tracking/StatisticsReader.php` (split the period into: leading partial month and trailing partial month from daily rows, full months in between from monthly rows when they exist, else daily; one grouped query for the setup and placement tables instead of two where possible; the series stays per day for periods up to 92 days; for longer periods it is per month (additive response field `series.granularity: "day"|"month"`, `days` then holds the first day of each month, partial first/last months included) — everything else in the response stays identical);
+  `src/Resources/app/administration/src/statistics-chart/` (labels by month when `granularity` is `month`, JS test), `src/Controller/Admin/StatisticsController.php` (docblock: `granularity`); `tests/Integration/Foundation/FoundationTest.php` (new FK); tests: one integration test proving monthly + daily mix gives exactly the same response as daily-only for a period crossing month boundaries and the retention cutoff month, and that late-arriving beacons for a finished month are included after the nightly run (until then they are read from daily: the reader must use monthly rows only for months whose rollup is complete, e.g. a rollup marker per month/channel); `tests/perf/measure.php` statistics mode (rerun); `docs/performance.md`.
+- Depends on: T10
+- Requirements: R14–R16, R18 (unchanged figures), architecture "Constraints: volume"
+- Done when: T10's statistics mode on the same seed shows every filter (7, 30, 90 days, 13 months; all and one channel; split none, setup, placement) at ≤ 1 s median, results written to docs/performance.md; the equality integration test passes; full unit and integration suites, PHPStan pass; FoundationTest updated; the seed is removed afterwards.
 
 ## T11: Acceptance: browser and admin checks, full suites, baselines
 - Goal: verify every AC on the agreed layer, including the browser-only parts, and the cross-task conventions (LRN-0012).

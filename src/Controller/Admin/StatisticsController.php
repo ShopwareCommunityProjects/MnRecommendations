@@ -42,13 +42,17 @@ use Symfony\Component\Routing\Attribute\Route;
  *                  "impressions", "clicks", "addToCart", "orders", "revenue"}, ...],
  *      "placements": [{"key", "placement", "pageType", "impressions", "clicks", "addToCart", "orders", "revenue"}, ...],
  *      "series": {"figure", "split",
- *                 "days": ["Y-m-d", ...],                  every day of the period, ascending
+ *                 "granularity": "day"|"month",           "month" for periods longer than 92 days
+ *                 "days": ["Y-m-d", ...],                  every day of the period, ascending; for "month"
+ *                                                          the first day of every month of the period
+ *                                                          (the partial first and last months included)
  *                 "total": Values,
  *                 "groups": [{"key", "setupId": string|null, "name": string|null, "deleted": bool,
  *                             "placement": string|null, "pageType": string|null, "values": Values}, ...],
  *                 "others": Values|null}}
  *     Values = {"impressions": [int per day], "clicks": [...], "addToCart": [...], "orders": [...], "revenue": [float per day]},
- *     aligned with "days" (days without data are 0).
+ *     aligned with "days" (days without data are 0); for "month" one value per month, summed over
+ *     the month's days within the period. The tables don't depend on the granularity.
  *   setups: one row per setup with any figure in the period, sorted by
  *   impressions (descending). A deleted setup has "deleted": true and the
  *   name it had when an attributed order was placed, else null.
@@ -61,9 +65,9 @@ use Symfony\Component\Routing\Attribute\Route;
  *   split "placement" groups with placement/pageType (setupId null, deleted
  *   false), "key" as in the tables. At most 10 groups, ranked by the sum of
  *   "figure" over the period; the remaining groups are summed up in "others"
- *   (null when there are none). Orders count distinct orders per day and
- *   group, so a group's orders may add up to more than the total.
- *   Revenue is rounded per day in the series and per group in the tables,
+ *   (null when there are none). Orders count distinct orders per day (or
+ *   month) and group, so a group's orders may add up to more than the total.
+ *   Revenue is rounded per day (or month) in the series and per group in the tables,
  *   so sums of rounded values can differ from a total by a few cents.
  *
  * GET /api/_action/mn-recommendations/statistics/setup/{setupId}

@@ -169,6 +169,9 @@ There is no new PHP extension point and no change to existing public classes or 
 | Mount options `{url, pageType}` | above | T3 | T11 |
 | Config key `MnRecommendations.config.trackingEnabled`, its labels (EN/DE) and default false | section 8 | T1 | T4 (consent gating), T11 (browser, admin) |
 
+### 9. Monthly totals for long periods (added 2026-11-25 after T10, owner decision)
+T10 measured the aggregate-on-read statistics at 1.2–5.9 s for 90 days to 13 months on the worst-case volume. A table `mn_recommendation_monthly_stat`, filled nightly for finished months from the daily rows (idempotent, with a completeness marker per month), lets the reader combine full months from monthly rows with partial months from daily rows. The API response and the figures stay identical. See T10b.
+
 ## Alternatives considered
 - **Server-side counting while rendering** (count the impression when the box is rendered): breaks with the HTTP cache (R21), can't measure visibility (R1) and adds DB writes to page requests (R22). Rejected.
 - **A per-root JS plugin** (`PluginManager.register(..., '.mn-recommendations')`): this relies on every loader calling `initializePlugins` afterwards. Third-party loaders may not do so, and it creates one observer per root. Rejected for a single page-level tracker with a `MutationObserver`.

@@ -1,6 +1,6 @@
 import template from './mn-recommendations-statistics-chart.html.twig';
 import './mn-recommendations-statistics-chart.scss';
-import { FIGURES, SPLITS, chartSeries, groupName } from '../statistics-chart';
+import { FIGURES, SPLITS, chartSeries, granularity, groupName, xAxisOptions } from '../statistics-chart';
 
 // Distinct line colours: the total in the core chart colour, then one per group and "others".
 const COLORS = [
@@ -13,7 +13,8 @@ const COLORS = [
  * setup or placement (top 10 plus "others", ranked by the server). Card with the
  * figure and split selects in the header like core sw-chart-card, chart by core sw-chart.
  *
- * Props: series (the API's "series" object, or null while loading), figure, split,
+ * Props: series (the API's "series" object, or null while loading; per day, or per month for
+ * periods longer than 92 days: labels by month), figure, split,
  * labels ({ <setup id or placement key>: label }), currency ({ isoCode, decimals } of the
  * default currency), isLoading. Emits update:figure and update:split; the parent
  * reloads the series, because the server ranks the groups by the figure.
@@ -85,7 +86,11 @@ Shopware.Component.register('mn-recommendations-statistics-chart', {
                 total: this.$t('mn-recommendations.statisticsChart.total'),
                 others: this.$t('mn-recommendations.statisticsChart.others'),
                 group: (group) => groupName(group, this.labels, (name) => this.$t('mn-recommendations.statisticsChart.deletedName', { name })),
-            });
+            }, this.locale);
+        },
+
+        locale() {
+            return Shopware.Store.get('session').currentLocale || 'en-GB';
         },
 
         hasData() {
@@ -103,21 +108,21 @@ Shopware.Component.register('mn-recommendations-statistics-chart', {
                     : String(Math.round(number));
             };
 
+            // per day for periods up to 92 days, per month for longer ones (series.granularity)
+            const axis = xAxisOptions(granularity(this.series));
+
             return {
                 colors: COLORS,
                 stroke: { colors: COLORS },
                 legend: { show: this.split !== 'none', position: 'bottom' },
-                xaxis: {
-                    type: 'datetime',
-                    labels: { datetimeUTC: true },
-                },
+                xaxis: axis.xaxis,
                 yaxis: {
                     min: 0,
                     forceNiceScale: true,
                     labels: { formatter: format },
                 },
                 tooltip: {
-                    x: { format: 'dd MMM yyyy' },
+                    x: axis.tooltipX,
                     y: { formatter: format },
                 },
             };

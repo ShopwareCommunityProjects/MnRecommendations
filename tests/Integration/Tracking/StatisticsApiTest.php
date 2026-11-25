@@ -61,10 +61,10 @@ class StatisticsApiTest extends IntegrationTestCase
 
         $series = $body['series'];
         static::assertIsArray($series);
-        static::assertSame(['figure', 'split', 'days', 'total', 'groups', 'others'], array_keys($series));
-        static::assertSame(['orders', 'placement'], [$series['figure'], $series['split']]);
+        static::assertSame(['figure', 'split', 'granularity', 'days', 'total', 'groups', 'others'], array_keys($series));
+        static::assertSame(['orders', 'placement', 'month'], [$series['figure'], $series['split'], $series['granularity']], '13 months: a series per month');
         static::assertIsArray($series['days']);
-        $yesterday = array_search($today->modify('-1 day')->format('Y-m-d'), $series['days'], true);
+        $yesterday = array_search($today->modify('-1 day')->format('Y-m-01'), $series['days'], true);
         static::assertIsInt($yesterday);
         static::assertIsArray($series['groups']);
         static::assertCount(1, $series['groups']);

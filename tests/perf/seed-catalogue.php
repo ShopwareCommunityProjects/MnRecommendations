@@ -179,11 +179,13 @@ $removeStatistics = static function () use ($connection, $repository, $context, 
     $setupIds = array_map('strval', $connection->fetchFirstColumn("SELECT id FROM mn_recommendation_setup WHERE name LIKE 'MNPERF %'"));
     if ($setupIds !== []) {
         $log('Deleting the daily totals and order line origins of the perf setups');
-        foreach (['mn_recommendation_daily_stat', 'mn_recommendation_order_line_origin'] as $table) {
+        foreach (['mn_recommendation_daily_stat', 'mn_recommendation_monthly_stat', 'mn_recommendation_order_line_origin'] as $table) {
             do {
                 $deleted = $connection->executeStatement('DELETE FROM ' . $table . ' WHERE setup_id IN (:ids) LIMIT 20000', ['ids' => $setupIds], ['ids' => ArrayParameterType::BINARY]);
             } while ($deleted > 0);
         }
+        // rollup markers describe the removed rows; dropping them makes the next nightly run rebuild from what is left
+        $connection->executeStatement('DELETE FROM mn_recommendation_monthly_rollup');
     }
     $statSetups = array_map('strval', $connection->fetchFirstColumn("SELECT LOWER(HEX(id)) FROM mn_recommendation_setup WHERE name LIKE 'MNPERF stat setup %'"));
     if ($statSetups !== []) {

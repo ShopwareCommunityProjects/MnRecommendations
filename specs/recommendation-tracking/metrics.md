@@ -20,7 +20,8 @@ Written during the flow. Read by /retro and /evolve.
 | T7 (with T8, T9, one run) | 0 (no reviewer by sizing rule; orchestrator checked screenshots EN/DE) | no | statistics as a view of the list page; card checks the privilege itself; order origin in block sw_order_line_items_grid_column_payload_options | none |
 | T8 | 0 (same run) | no | isLoading prop | none |
 | T9 | 0 (same run) | no | see T7 | none |
-| T10 | 0 (measurement task, no reviewer) | pending owner decision (statistics read > 1 s from 90 days, all channels) | 5th sales channel created by the seed; in-process timing | none |
+| T10 | 0 (measurement task, no reviewer) | yes: statistics read > 1 s from 90 days → owner chose to speed it up (T10b) | 5th sales channel created by the seed; in-process timing | none |
+| T10b (added task) | 1 (approved; follow-ups applied) | no | rollup marker as its own table; monthly series > 92 days; STRAIGHT_JOIN | 3 test files outside owned list (consequences of the change) |
 
 ## Outcome
 - Acceptance criteria met first time:

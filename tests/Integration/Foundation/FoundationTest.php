@@ -60,6 +60,8 @@ class FoundationTest extends IntegrationTestCase
             'mn_recommendation_category_assignment.setup_id -> mn_recommendation_setup CASCADE',
             'mn_recommendation_co_purchase.sales_channel_id -> sales_channel CASCADE',
             'mn_recommendation_daily_stat.sales_channel_id -> sales_channel CASCADE',
+            'mn_recommendation_monthly_rollup.sales_channel_id -> sales_channel CASCADE',
+            'mn_recommendation_monthly_stat.sales_channel_id -> sales_channel CASCADE',
             'mn_recommendation_order_line_origin.order_line_item_id -> order_line_item CASCADE',
             'mn_recommendation_order_line_origin.order_line_item_version_id -> order_line_item CASCADE',
             'mn_recommendation_placement_setting.sales_channel_id -> sales_channel CASCADE',

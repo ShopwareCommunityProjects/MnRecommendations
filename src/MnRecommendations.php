@@ -17,6 +17,8 @@ class MnRecommendations extends Plugin
     public const TABLES = [
         'mn_recommendation_order_line_origin',
         'mn_recommendation_daily_stat',
+        'mn_recommendation_monthly_rollup',
+        'mn_recommendation_monthly_stat',
         'mn_recommendation_co_purchase',
         'mn_recommendation_recently_viewed',
         'mn_recommendation_placement_setting',

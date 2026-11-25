@@ -2,7 +2,7 @@
 
 R28: a page with one recommendation placement may take at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. R29 adds the automatic recently-viewed block, which appears on most pages.
 
-Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end. FEAT-0004 (recommendation statistics) was measured on 2026-11-24: see [FEAT-0004](#feat-0004-recommendation-statistics-r22-and-the-statistics-read).
+Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end. FEAT-0004 (recommendation statistics) was measured on 2026-11-24, the statistics read again on 2026-11-25 after the monthly totals (T10b): see [FEAT-0004](#feat-0004-recommendation-statistics-r22-and-the-statistics-read).
 
 ## Result
 
@@ -295,7 +295,40 @@ All 18 FEAT-0001 cases ran in each run, before the FEAT-0004 cases; their deltas
 
 **Before measuring, check that the OPcache isn't full** (`opcache_get_status(false)['cache_full']` from a PHP-FPM request), and restart the PHP-FPM master after switching `APP_ENV`.
 
-### Statistics read: not met for large unfiltered periods (follow-up)
+### Statistics read after T10b: met (every filter ≤ 1 s)
+
+Measured on 2026-11-25 (FEAT-0004 T10b), same shop, same seed (`seed-statistics`: 1,975,000 daily total rows, 100 setups × 10 placements × 5 sales channels × 395 days; 10,000 origins of 5,000 orders), `APP_ENV=prod`, `measure.php statistics --runs=5`: median of 5 calls after a first call, in-process, as in T10 below.
+
+What changed (T10b):
+
+- **Monthly totals.** The nightly task (`mn_recommendations.purge_statistics`) now also sums up the daily totals of every finished month of the retention window into `mn_recommendation_monthly_stat`, per month and sales channel, and writes a marker with the fingerprint of the daily rows used (row count and counter sums) into `mn_recommendation_monthly_rollup`. Every run compares all fingerprints and rebuilds only missing or changed months (idempotent). A month is rolled up from the second day after it ended on; the daily writer stamps events with the day they arrive, so after that no beacon can still add to it. Monthly rows and markers of months that aren't kept completely are purged with the daily totals.
+- **The reader** reads both tables from one grouped read per month, setup, placement and page type: complete months from the monthly totals where a marker exists for the sales channel, everything else (the partial first and last month, the partially kept oldest month, months or sales channels not rolled up yet) from the daily totals. Periods of up to 92 days keep a series per day (one more read of the daily totals, grouped in primary-key order where possible); longer periods get a series per month (`series.granularity`, additive). The daily reads are one `UNION ALL` statement of small groupings per month (or, for the series split by placement, per day): MySQL groups many small parts much faster than one large grouping with the day or month in the key (0.22 s instead of 0.74 s for 90 days × 5,000 rows).
+- **Orders and revenue** still come from the origins at read time (cancellations, R5). The query now starts from the origins in the period (new index `idx_ordered`, `STRAIGHT_JOIN`) instead of from every order of the shop (MySQL underestimated the orders per state): 7 days 1.3 ms instead of 25 ms, and its cost no longer grows with the shop's order count.
+- New indexes: `idx_channel_day` on the daily totals (the rollup per sales channel), `idx_ordered` on the origins. `plugin:update` with the seed (2 M daily rows) took 11 s.
+
+| Period | Sales channels | Setups | Split none | Split setup | Split placement | T10 (none / setup / placement) | Peak memory |
+|---|---|---|---:|---:|---:|---|---:|
+| 7 days | all | all | 32 | 37 | 43 | 73 / 87 / 85 | 0.6 MB |
+| 7 days | one | all | 18 | 19 | 16 | 45 / 49 / 48 | 0.6 MB |
+| 7 days | all / one | one | 1 / 1 | 1 / 1 | 2 / 1 | 2 / 1 … 2 / 1 | 0.1 MB |
+| 30 days | all | all | 131 | 154 | 182 | 218 / 342 / 349 | 1.9 MB |
+| 30 days | one | all | 75 | 81 | 69 | 107 / 124 / 120 | 1.9 MB |
+| 30 days | all / one | one | 4 / 2 | 4 / 2 | 6 / 4 | 30 / 2 … 31 / 3 | 0.2 MB |
+| 90 days | all | all | 215 | 284 | 362 | 597 / **1,174** / **1,232** | 5.7 MB |
+| 90 days | one | all | 142 | 161 | 123 | 276 / 326 / 313 | 5.7 MB |
+| 90 days | all / one | one | 9 / 5 | 10 / 4 | 17 / 10 | 39 / 6 … 42 / 8 | 0.6 MB |
+| 13 months | all | all | 197 | 203 | 207 | **2,591** / **5,517** / **5,865** | 5.4 MB |
+| 13 months | one | all | 95 | 99 | 96 | **1,420** / **1,951** / **1,989** | 5.4 MB |
+| 13 months | all / one | one | 6 / 4 | 6 / 4 | 6 / 4 | 94 / 19 … 98 / 25 | 0.6 MB |
+
+Times in ms (median). Slowest filter: 362 ms (90 days, all sales channels, split by placement). Setup summary (R18): 1.9 ms (T10: 31 ms). An order's origins: 0.1 ms.
+
+- **Same figures:** `measure.php` compares every filter's response with the response from the daily totals only (the markers deleted in a rolled-back transaction): all 48 identical. The integration test `MonthlyStatisticsTest` proves the same for periods crossing month boundaries and the partially kept oldest month, and that a late beacon for a finished month is read from the daily totals until the month is rolled up, and is part of its monthly totals afterwards.
+- **Rollup:** the first run built 60 month/sales-channel combinations (12 complete months × 5 sales channels, 60,000 monthly rows) in 5.4 s; a second run rebuilt nothing in 2.3 s (the fingerprint read over 13 months of daily totals). It reads the daily totals with plain consistent reads (no locks) and replaces each month and sales channel in its own short transaction.
+- **Before the nightly run** (informational, all sales channels, all setups): without any monthly totals (right after `plugin:update`, until the first nightly run) 13 months take 1.25–1.28 s and 90 days 384–536 ms; on the first day of a month (the finished month not rolled up yet) 13 months take 272–284 ms and 90 days 301–451 ms.
+- `EXPLAIN` (13 months, all sales channels): two daily parts (the partial first and last month, 52,568 and 236,892 estimated rows, `range` on the primary key, small temporary tables) and one read of the monthly totals (60,000 rows); the origins are read first (10,000 rows, a full scan because the period covers all of them; `idx_ordered` for shorter periods) with `eq_ref` lookups of their orders and states.
+
+### Statistics read before T10b (T10, 2026-11-24): not met for large unfiltered periods
 
 `measure.php statistics` on the volume of the PRD (100 setups × 10 placements × 5 sales channels × 395 days = 1,975,004 daily total rows, dense: every combination has a row every day) and order line origins for 10 % of the 50,000 orders (11,160 rows, 5,116 orders). Times of `StatisticsReader::read()` + `currency()` + JSON encoding, in-process (the Admin API adds HTTP and authentication); median of 5 calls after a first call (the first calls were at most 86 ms slower than the median, in the 2.6 s case: the InnoDB buffer pool of 128 MB was warm enough).
 
@@ -322,11 +355,13 @@ Times in ms; peak memory is the highest of the row. Setup summary (R18, 30 days,
 - **The origin query is not a full scan of the origin table** (`EXPLAIN ANALYZE`, all sales channels, no setup, 13 months): MySQL starts from the order states (26 not `cancelled`), reads every order in those states through `order`'s `idx.state_index` (48,681 index lookups, covering) and looks up each order's origins by `idx_order`; 52 ms in total. `idx_channel_ordered` and `idx_setup_ordered` are not used. Its cost depends on the number of orders in the shop, not on the period or the number of attributed orders, so it grows linearly with the order count (about 1 ms per 1,000 orders here).
 - PHP's share (distinct orders per group, the series arrays, JSON) is small: the sum of the SQL times above is the measured time within a few percent.
 
-Not fixed in this task (FEAT-0004 T10 only measures). Starting points for the follow-up: one aggregation per request instead of three (or the series derived from the table query), an index or table shape that serves "period, all sales channels" without the temporary table, and an `ordered_at` index for the origins (which would also make their cost independent of the shop's order count).
+Not fixed in T10 (it only measures); fixed in T10b, see above. Starting points T10 named for the follow-up: one aggregation per request instead of three (or the series derived from the table query), an index or table shape that serves "period, all sales channels" without the temporary table, and an `ordered_at` index for the origins (which would also make their cost independent of the shop's order count).
 
 ### Cleanup
 
-`seed-catalogue.php remove` deleted all statistics data (daily totals and origins of every perf setup, the 100 stat setups, the extra headless sales channel), the 232 orders the `order-tracking` runs placed for the perf customer, and the rest of the perf seed. Afterwards `mn_recommendation_daily_stat` and `mn_recommendation_order_line_origin` were empty, the setting was back to "not set" for the sales channel and `false` for all sales channels, and the shop back in `APP_ENV=dev`.
+T10b: after its measurement the same `remove` deleted the seed; the monthly totals the rollup had built for the perf setups in the shop's own sales channels (48,000 rows, 48 markers; those of the removed perf sales channels went with them) were deleted by hand, because `remove` didn't know the monthly tables then; since T10b's review, `remove` (and `remove-statistics`) also delete the monthly totals of the perf setups and all rollup markers (the next nightly run rebuilds the markers). Afterwards all four statistics tables were empty and `.env.local` was back to its previous (empty) content.
+
+T10: `seed-catalogue.php remove` deleted all statistics data (daily totals and origins of every perf setup, the 100 stat setups, the extra headless sales channel), the 232 orders the `order-tracking` runs placed for the perf customer, and the rest of the perf seed. Afterwards `mn_recommendation_daily_stat` and `mn_recommendation_order_line_origin` were empty, the setting was back to "not set" for the sales channel and `false` for all sales channels, and the shop back in `APP_ENV=dev`.
 
 ## Reproduce
 

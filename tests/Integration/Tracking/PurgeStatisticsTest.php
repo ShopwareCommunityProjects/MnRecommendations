@@ -41,6 +41,9 @@ class PurgeStatisticsTest extends IntegrationTestCase
                 );
                 $this->setups = [];
             }
+            // run() also rolled up the monthly totals, including this test's rows: derived data, rebuilt by the next run
+            static::connection()->executeStatement('DELETE FROM `' . PurgeStatisticsTaskHandler::TABLE_MONTHLY_ROLLUP . '`');
+            static::connection()->executeStatement('DELETE FROM `' . PurgeStatisticsTaskHandler::TABLE_MONTHLY_STAT . '`');
         } finally {
             try {
                 if ($this->orderId !== null) {
@@ -75,6 +78,58 @@ class PurgeStatisticsTest extends IntegrationTestCase
             'SELECT COUNT(*) FROM mn_recommendation_order_line_origin WHERE order_line_item_id = :id',
             ['id' => Uuid::fromHexToBytes($lineItemId)],
         ), 'the order line origin is kept (R12)');
+    }
+
+    public function testPurgesTheMonthlyTotalsOfMonthsThatAreNotKeptCompletely(): void
+    {
+        // dates long before the shop's data: these purges delete a subset of what today's purge deletes
+        $cutoffMonth = new \DateTimeImmutable('2019-02-01', new \DateTimeZone('UTC'));
+        $firstFullMonth = $cutoffMonth->modify('+1 month');
+        foreach ([$cutoffMonth, $firstFullMonth] as $month) {
+            $this->insertMonthlyTotal($month);
+        }
+        $handler = static::service(PurgeStatisticsTaskHandler::class);
+
+        // cutoff 2019-02-15: February is kept only partly, March completely
+        $handler->purge(new \DateTimeImmutable('2020-03-15', new \DateTimeZone('UTC')));
+        static::assertSame(['2019-03-01' => 2], $this->monthlyTotals(), 'the partly kept cutoff month is purged (rows and marker)');
+
+        // cutoff 2019-03-01: March is the cutoff month and kept completely
+        $handler->purge(new \DateTimeImmutable('2020-04-01', new \DateTimeZone('UTC')));
+        static::assertSame(['2019-03-01' => 2], $this->monthlyTotals(), 'a cutoff on the 1st keeps its month');
+    }
+
+    private function insertMonthlyTotal(\DateTimeImmutable $month): void
+    {
+        $setupId = Uuid::randomHex();
+        $this->setups[] = $setupId;
+        $channel = Uuid::fromHexToBytes(static::salesChannelId());
+        static::connection()->insert(PurgeStatisticsTaskHandler::TABLE_MONTHLY_STAT, [
+            'month' => $month->format('Y-m-d'), 'sales_channel_id' => $channel, 'setup_id' => Uuid::fromHexToBytes($setupId),
+            'placement' => 'cart', 'page_type' => '', 'impressions' => 3, 'clicks' => 1, 'add_to_cart' => 0,
+        ]);
+        static::connection()->insert(PurgeStatisticsTaskHandler::TABLE_MONTHLY_ROLLUP, [
+            'month' => $month->format('Y-m-d'), 'sales_channel_id' => $channel, 'daily_rows' => 1, 'impressions' => 3, 'clicks' => 1, 'add_to_cart' => 0,
+            'created_at' => '2020-01-01 00:00:00.000',
+        ]);
+    }
+
+    /**
+     * Monthly rows plus markers per month of 2019 (the test's months).
+     *
+     * @return array<string, int>
+     */
+    private function monthlyTotals(): array
+    {
+        $counts = [];
+        foreach ([PurgeStatisticsTaskHandler::TABLE_MONTHLY_STAT, PurgeStatisticsTaskHandler::TABLE_MONTHLY_ROLLUP] as $table) {
+            foreach (static::connection()->fetchAllKeyValue('SELECT `month`, COUNT(*) FROM `' . $table . '` WHERE `month` < :end GROUP BY `month`', ['end' => '2020-01-01']) as $month => $count) {
+                $counts[(string) $month] = ($counts[(string) $month] ?? 0) + (int) $count;
+            }
+        }
+        ksort($counts);
+
+        return $counts;
     }
 
     private function insertDailyRow(\DateTimeImmutable $day): string

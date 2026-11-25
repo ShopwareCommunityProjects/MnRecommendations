@@ -21,6 +21,7 @@ It is also a foundation: other extensions add their own recommendation types and
 - **Configurable product boxes**: per element, and per placement and sales channel, choose which parts a box shows (image, name, price, rating, variant characteristics, add to cart) and a **compact** size that fits about six products in a row, for example for *Recently viewed* above the footer. Without a choice, the shop's full product box is used, exactly as before.
 - **Shop rules always hold**: never the current product, inactive products or products not visible in the sales channel; the shop's prices for the customer group and currency, texts in the sales channel's language, and Shopware's product boxes with the usual add to cart.
 - **Fast and cache-friendly**: recommendations that are the same for every shopper are part of the cached page; shopper-specific ones are loaded after the page, and not at all without consent. *Customers also bought* is precomputed daily.
+- **Statistics** (off until switched on per sales channel): impressions, clicks, add to cart, orders and revenue per setup and per placement, with click-through and conversion rates, a chart over time and CSV export in the *Statistics* tab; a 30-day summary on each setup; order lines show which recommendation they came from.
 - **English and German** administration and storefront texts.
 - **Built to be extended**: own recommendation types and placements through service tags, events and Twig blocks, covered by a [compatibility policy](docs/compatibility.md). See [Extending](#extending) and the [example plugin](examples/MnRecommendationsExample).
 
@@ -122,6 +123,17 @@ The role privileges *Recommendations* (*Settings > Users & permissions*): *Viewe
 
 Roles saved before the plugin was installed keep their old privileges until they are saved again: open each role and save it, so users with product, category or Shopping Experiences roles can use the new cards and the element.
 
+### Statistics
+
+Switch counting on in *Extensions > My extensions > Recommendations > Configure* (*Count recommendation statistics*), for all sales channels or per sales channel. It is off after installation and after updating. Then open *Marketing > Recommendations > Statistics*: filter by sales channel, setup and period (7, 30, 90 days or a custom range), compare setups and placements, switch the chart's figure and split, and export the tables as CSV. Days are counted in UTC; revenue is the gross value of the attributed order lines in the default currency, without cancelled orders.
+
+- **What is counted:** an impression when at least half of a recommendation has been visible for 1 second (once per page view; a slider counts once; in tabs only the tab shown); a click on a recommended product; an add to cart from a recommendation's product box; an order line whose product (any variant) the shopper clicked or added from a recommendation earlier in the same visit, or within 7 days with consent. The most recent recommendation wins. Bots and previews are not counted; orders created in the administration or through the Store API are not attributed.
+- **Privacy:** the counts are anonymous daily totals per setup, placement and sales channel, without customer, session, IP or device data. To link a purchase to a click, the browser keeps a small first-party cookie `mn-recommendation-origins` for the visit; with the consent entry *Recommendation statistics* (cookie group *Statistics*, offered only where counting is on) it is kept for 7 days. Withdrawing consent deletes it. Each order line stores which setup and placement it came from, as part of the order.
+- **Retention:** daily totals are deleted after 13 months by the scheduled task `mn_recommendations.purge_statistics`, which also builds monthly totals every night so long periods load fast; the origin of order lines stays with the order.
+- **Permissions:** the privilege *Statistics* (`mn_recommendation_statistics:read`) is part of the *Recommendations* viewer role; the order line origin also needs read access to orders.
+- **Switching counting on shows the cookie banner again** to shoppers of that sales channel, because a consent entry is added. Switching it off stops counting and attribution at once; cookies already in browsers expire on their own.
+- Set the setting from the command line only as a JSON boolean: `bin/console system:config:set MnRecommendations.config.trackingEnabled true --json`.
+
 ### Recently viewed and consent
 
 Recently viewed adds the option *Recently viewed products* to the cookie group *Comfort features* of the cookie consent. Without it nothing is recorded or shown. Withdrawing it deletes the shopper's list.
@@ -142,7 +154,8 @@ In shops that use the *Sales Channel Scope* plugin, limited administration users
 - *Customers also bought* counts only orders of the same sales channel and can be up to a day old. New shops and new products have no such data yet; the rule-based fallback fills the gap if the product has a rule-based setup.
 - *Rule-based* sorts by top sellers, not by the shop's default listing sorting. The price range compares the products' cheapest price: for a product with variants, the cheapest variant counts.
 - A theme that replaces the storefront block `base_esi_footer` without `{{ parent() }}` hides the automatic recently-viewed block.
-- No Store API: recommendations are rendered by the Shopware storefront.
+- No Store API: recommendations are rendered by the Shopware storefront, and statistics are only counted there.
+- Statistics: a theme that replaces `base_body_script` without `{{ parent() }}` stops counting; custom add-to-cart buttons that don't submit a form aren't counted as add to cart; a theme's quick-view link without `data-ajax-modal` or `data-bs-toggle` counts as a click. Several sales channels on one host with path prefixes share the origin cookie, so a click in one can be attributed to an order in another when both count. Middle clicks may not be counted in browsers without `auxclick`. A reverse proxy that bypasses its cache when unknown cookies are present sees more misses once `mn-recommendation-origins` exists.
 
 ## Extending
 

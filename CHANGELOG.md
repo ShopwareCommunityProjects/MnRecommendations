@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- **Recommendation statistics**: impressions, clicks, add to cart, orders and revenue per setup and per placement and sales channel, with click-through and conversion rates, in the new *Statistics* tab (filters for sales channel, setup and period up to 13 months, a chart over time, CSV export), a 30-day summary on each setup, and the origin (setup and placement) on attributed order lines. Revenue is the gross value of attributed order lines in the default currency, without cancelled orders.
+- **Off by default, per sales channel**: the setting *Count recommendation statistics* in the extension's configuration. Where it is on, the consent entry *Recommendation statistics* (cookie group *Statistics*) is offered; with consent, purchases within 7 days are attributed, otherwise only purchases in the same visit. Counts are anonymous daily totals; daily totals are kept for 13 months.
+- **New public API** (see `docs/compatibility.md`): the configuration key `MnRecommendations.config.trackingEnabled`; the privilege `mn_recommendation_statistics:read` (part of the viewer role); the Twig block `mn_recommendations_tracking_script` in `base.html.twig`; the storefront plugin `MnRecommendationTracking` on `[data-mn-recommendation-tracking]`; the consent cookie `mn-recommendation-statistics`; the rule which placements are counted.
+
+**Upgrade:** run `bin/console plugin:update MnRecommendations` (adds the statistics tables and the privilege to saved roles that have the Recommendations viewer role), build the administration (`SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 bin/build-administration.sh`, or use the release zip), then `bin/console theme:compile` and `bin/console cache:clear`. Nothing changes for shoppers until counting is switched on for a sales channel; then shoppers of that sales channel see the cookie banner again. Very long periods load faster from the first night on, when the scheduled task `mn_recommendations.purge_statistics` has built the monthly totals.
+
 ## 0.3.0
 
 - **Assigned setups as tabs**: the Shopping Experiences element with *Setups assigned to the current product* has the new option *Several setups*: *One below the other* (default, unchanged) or *As tabs*, one slider with a tab per setup in the product's order, titled by the setup's heading, in the markup and style of Shopware's cross-selling tabs. Setups without products get no tab (also shopper-specific ones such as *Recently viewed* without consent); a single remaining setup is shown as a plain slider. Fixed-setup elements never show tabs.

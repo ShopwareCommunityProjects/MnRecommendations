@@ -177,6 +177,12 @@ Merchandisers can choose per Shopping Experiences element, and per placement and
 - **Own markup:** a placement that renders its own boxes reads `result.boxSettings` (`isCompact()`, `has('price')`, …) or ignores it.
 - **Styling:** compact sliders carry the class `mn-recommendations-compact`. Theme rules for product boxes also apply to recommendation boxes; check compact boxes in your theme.
 
+## Statistics
+
+When counting is switched on for a sales channel (`MnRecommendations.config.trackingEnabled`), every recommendation in the storefront is counted, including your placements, as long as it is rendered through `recommendations.html.twig` (directly or through `placeholder.html.twig`). The statistics use the root's `data-mn-recommendation-setup` and `data-mn-recommendation-placement` attributes and each product's `data-mn-recommendation-product`, and the tracking mount in `base.html.twig` (block `mn_recommendations_tracking_script`). Your placement appears in the statistics under its name and its label snippet; it is accepted only while it is registered with the `mn.recommendations.placement` tag. Recommendations rendered with your own markup are not counted. Clicks are counted on product links, add to cart on forms submitted inside a product box. The rules for impressions, clicks and attributed orders are in [compatibility.md](compatibility.md#data).
+
+There is no PHP API for the figures in this version; the Admin API endpoints are internal.
+
 ## Using setups in your own code
 
 - `RecommendationService::recommend(RecommendationRequest, SalesChannelContext)` shows a given setup:

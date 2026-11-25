@@ -26,7 +26,8 @@ Written during the flow. Read by /retro and /evolve.
 | T12 | 0 (done by the orchestrator, sizing rule) | no | – | none |
 
 ## Outcome
-- Acceptance criteria met first time:
-- Acceptance criteria needing rework:
-- Total escalations to user:
+- Acceptance criteria met first time: all 24 met at acceptance (T11, verification.md); none failed in the browser/admin check
+- Acceptance criteria needing rework: R13 (month overflow in the purge, T1/T2 review), R4/R5 (admin and Store API orders were attributed; clock skew; deleted-setup order, T4/T5 review), R1 (thresholds for tall roots, removed roots, T3 review); the statistics-read volume target (constraint, not an AC) failed in T10 and needed the added task T10b; R24 was added after PRD approval
+- Total escalations to user: 1 (T10: statistics read > 1 s → owner chose to speed it up first); 1 scope addition by the owner at architecture review (R24)
+- Agents: 9 implementer runs (incl. review follow-ups as continuations), 5 reviewers (T1+T2, T4+T5, T6, T3, T10b), 0 escalations from 2-round limits; T12 and the docs/system update done by the orchestrator
 - agent-stack plugin version: 1.0.0 (5d5c15c)

@@ -68,7 +68,8 @@ The repo has 23 commits, all on 2026-11-23 and all of the form "recommendations-
 - The release zip excludes `tests`, `examples`, `docs/system`, but untested per learnings-log T13 ("release zip excludes untested"; the release job is not run locally, CLAUDE.md) [verified].
 - Admin override check lists only 4 components; any new `Component.override` must be added to `tests/ci/admin-overrides.json` by hand [inferred].
 - Perf results rely on a shop with 584 rules (576 stray "Tiered promotion" rules), which inflates cause 1; numbers are not portable [verified: docs/performance.md]. Perf harness is destructive and must never run in a live shop; OpenSearch not covered [verified: tests/perf/README.md].
-- **The example plugin's version constraint** must include the plugin's current 0.x minor (a caret on 0.x excludes the next minor): it is `^0.1 || ^0.2 || ^1.0` since 0.2.0 [verified].
+- **The example plugin's version constraint** must include the plugin's current 0.x minor (a caret on 0.x excludes the next minor): it is `^0.1 || ^0.2 || ^0.3 || ^0.4 || ^1.0` since 0.4.0 [verified].
+- **FEAT-0004 checks:** `tests/browser/tracking-check.mjs` (Playwright in tier-app: storefront, designer, admin incl. a viewer-only and a no-privilege user; creates and removes its own data) and `tests/perf/measure.php` modes `pages` (R22 cases `pdp-tracking`, `order-tracking`, `track-beacon`) and `statistics`; perf seed `seed-statistics`/`remove-statistics`. The integration test kernel in tier-app runs `APP_ENV=dev` (delete `var/cache/dev_*/Shopware_Core_KernelDevContainer.php*` after service changes) [verified 2026-11-25].
 - Integration job installs only to Shopware 6.7.14.0 minimum; unit job "lowest" runs PHP 8.2 only, there is no integration run on PHP 8.3/8.4 [inferred from tests.yml].
 - One core deprecation appears in the integration run (source not identified) [from brief; not verified in files].
 - Dead code: none found; no TODO/FIXME in tests (grep) [verified].

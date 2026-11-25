@@ -35,7 +35,7 @@ Renders recommendations in the shop: the Shopping Experiences element/block `mn-
 ### Events / extension points
 - Public Twig blocks, page extension `mnRecommendations`, JS plugin names, `data-mn-*` attributes, CSS hook classes and consent cookie are public API; the widget route, request attribute `mn_recommendations.recently_viewed_element`, template variable `mnAutoRecentlyViewed`, block template and all `@internal` classes are not [verified: docs/compatibility.md "Storefront", "What is not"].
 - Third parties add a placement by tagging `RecommendationPlacementInterface` and rendering `recommendations.html.twig` (uncached page) or `placeholder.html.twig` (cached page) [verified: docs/extending.md "Adding a placement"].
-- Storefront snippets: `src/Resources/snippet/mn-recommendations.{en-GB,de-DE}.json` (only `mnRecommendations.element.ariaLabel`), `mn-recommendations-cookie.*.json` (consent group texts; the group itself is registered by `src/Type/RecentlyViewed/CookieGroupSubscriber.php`, outside this module) [verified].
+- Storefront snippets: `src/Resources/snippet/mn-recommendations.{en-GB,de-DE}.json` (element and tab texts), `mn-recommendations-cookie.*.json` (consent group texts; the group itself is registered by `src/Type/RecentlyViewed/CookieGroupSubscriber.php`, outside this module) [verified].
 
 ## Product box settings (FEAT-0002)
 - Contract: `Core\BoxSettings` JSON v1 `{"v": 1, "size": "normal"|"compact", "parts": [...]}` (core.md). Two sources: the placement setting row (per placement and sales channel, attached to the result by `recommendForPlacement()`) and the element's slot config key `boxSettings`. Saved settings win over the `boxLayout`/`elMinWidth` a template passes [verified].
@@ -43,6 +43,11 @@ Renders recommendations in the shop: the Shopping Experiences element/block `mn-
 - No extra query: the placement's settings come from the existing placement-settings query (`BoxSettingsQueryCountTest`: same query count with and without compact settings on product page element, cart, off-canvas, confirm and the automatic block's widget) [verified].
 - Compact constants come from a browser prototype (T3, `specs/display-admin-polish/measurements.md`): ≥ 6 per row at 1280 px in the cart/confirm main column (763 px inner width), 9 in the automatic block, ≤ 238 px high in the default theme. Not re-measured with the final stylesheet (owner decision) [verified: docs/performance.md].
 - Shopware dependency: the `box-standard.html.twig` blocks `component_product_box_{badges,image,rating,name,variant_characteristics,description,price,action}` and the wishlist block (listed in docs/compatibility.md) [verified].
+
+## Tabs (FEAT-0007, 0.3.0) and statistics (FEAT-0004, 0.4.0)
+- JS plugins: `MnRecommendationTabs` (`[data-mn-recommendation-tabs]`, removes empty tabs, unwraps a single remaining one), `MnRecommendationWidget`, `MnRecentlyViewed`, `MnRecommendationTracking` (`[data-mn-recommendation-tracking]`) [verified: src/Resources/app/storefront/src/main.js].
+- Element slot key `presentation` (`stacked` | `tabs`, only for source `assigned`); tab blocks `element_mn_recommendations_tabs*` [verified].
+- Tracking: mount in block `mn_recommendations_tracking_script` (`base_body_script`), gated by Twig `config('MnRecommendations.config.trackingEnabled')` (which also tags cached pages); page type from core `activeRoute`. Pure modules `impressions.js` (≥ 50 % of the root, or of the viewport for roots taller than 2× viewport, for 1 s; thresholds in 0.01 steps; released when removed) and `origin-store.js` (cookie `mn-recommendation-origins`: session without consent, 7 days with; placement percent-encoded). Beacons via `sendBeacon` text/plain with `fetch` keepalive fallback; never throws or logs [verified: src/Resources/app/storefront/src/mn-recommendation-tracking/].
 
 ## HTTP-cache rules
 1. Direct render only if the type is not `isShopperSpecific()` AND the setup does not `excludeInCart`; otherwise placeholder [verified: `RecommendationsCmsElementResolver::item()`].

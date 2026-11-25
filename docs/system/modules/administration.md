@@ -35,6 +35,11 @@ The administration module gives merchandisers the UI for the plugin: a "Recommen
   - `blocks/mn-recommendations/index.js` registers the block in category `commerce` with one slot `recommendations`.
 - **Snippets**: `module/mn-recommendations/snippet`, `extension/snippet`, `cms/snippet`, and since FEAT-0002 per-component files (`box-settings/snippet`, `component/mn-recommendations-placements/snippet`) (en-GB and de-DE). Shopware 6.7's `SnippetFinder` loads every `en-GB.json`/`de-DE.json` below the plugin's administration `src` at any depth and merges them, so a component can own its snippet file. Top-level keys: `mn-recommendations`, `mn-recommendations-assignment`, `mn-recommendations-cms`, `global.error-codes`. They load without a JS build. `tests/js/snippets.test.mjs` checks that every en-GB/de-DE pair (administration and storefront) has the same keys. [verified]
 
+## Statistics (FEAT-0004, 0.4.0)
+- Tab *Statistics* as a view of the list page (route `mn.recommendations.statistics`, privilege `mn_recommendation_statistics:read`, mapped into the viewer role in `acl/index.js`): filters, setup and placement tables (`sw-data-grid`, rates computed client-side, "–" for 0 divisors), CSV export (semicolon, BOM), chart `mn-recommendations-statistics-chart` on core `sw-chart` (day series up to 92 days, month series above; month labels as category strings) [verified].
+- Setup card `mn-recommendations-setup-statistics` (30 days, own privilege check) and the order line origin (override of `sw-order-line-items-grid`, block `sw_order_line_items_grid_column_payload_options`, listed in `tests/ci/admin-overrides.json`) [verified].
+- The setting *Count recommendation statistics* is on the core plugin configuration page (`config.xml`), no own UI [verified].
+
 ## Data model
 No tables, migrations or entities of its own. It uses the entities of the PHP side: [verified] `src/Migration/Migration1795420000RecommendationTables.php`
 - `mn_recommendation_setup` and `mn_recommendation_setup_translation` (name, type, `config` JSON with `"v"`, translated heading, max products, exclusions).

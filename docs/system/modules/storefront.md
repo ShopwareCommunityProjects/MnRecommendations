@@ -113,6 +113,8 @@ Git history is short (23 commits, all 2026-11-23, one per task), so counts are s
 - No HTTP-cache behaviour was observed live; in dev `cache.app` is an array adapter, so only in-process tests prove it [verified: learnings-log T8].
 
 ## Learnings (from knowledge/)
+- LRN-0005 (seen 3): Twig `config()` tags cached pages whether a setting is on or off; in-kernel tests rendering several URLs call `twig->resetGlobals()` between requests.
+- LRN-0036: browser tracking rules (IntersectionObserver thresholds vs. viewport, release removed nodes, capture beacon bodies in Playwright, instant scrolling).
 - LRN-0005: cache tags guarding an on/off switch are set while off too; prove caching in one kernel process (raw SQL vs DAL write).
 - LRN-0011: every CMS block needs `views/storefront/block/cms-block-<name>.html.twig`, otherwise it renders nothing silently.
 - LRN-0021: stretched-link cards — every control gets its own z-index, focus ring on `::after`.

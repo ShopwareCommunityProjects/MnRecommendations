@@ -32,6 +32,8 @@ Recently viewed plumbing
 
 Wiring: src/Resources/config/services.php imports `services/*.php`, one file per area [verified]. `PriceRuleIds` is tagged `kernel.reset` [verified: rule-based.php].
 
+- **Store API (FEAT-0008):** `RecentlyViewedType` has a Store API branch (`StoreApiScope`) that reads the token's or customer's consented history through `ApiRecentlyViewedHistory` instead of the cookie; `RecentlyViewedHistory::mergeListIntoCustomer()` is shared by the storefront login merge and the Store API login; both use the global `clock` service [verified].
+
 ## Data model
 Both tables created in src/Migration/Migration1795420000RecommendationTables.php (single migration for the whole plugin) [verified].
 - `mn_recommendation_recently_viewed`: PK (customer_id, product_id), `viewed_at DATETIME(3)` UTC, indexes on (customer_id, viewed_at) and viewed_at, FK to `customer` ON DELETE CASCADE. No FK on product_id [verified].

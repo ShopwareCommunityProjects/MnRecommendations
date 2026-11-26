@@ -40,6 +40,10 @@ The administration module gives merchandisers the UI for the plugin: a "Recommen
 - Setup card `mn-recommendations-setup-statistics` (30 days, own privilege check) and the order line origin (override of `sw-order-line-items-grid`, block `sw_order_line_items_grid_column_payload_options`, listed in `tests/ci/admin-overrides.json`) [verified].
 - The setting *Count recommendation statistics* is on the core plugin configuration page (`config.xml`), no own UI [verified].
 
+## Headless sales channels (FEAT-0008, 0.5.0)
+- No administration code changed. The placements tab lists every sales channel type (headless included), and the counting switch is a normal per-channel config field; checked by `tests/browser/store-api-admin-check.mjs` (EN/DE, viewer-only user) [verified 2026-11-26].
+- Known issue (not headless-specific, follow-up): deleting a setup sets its placement rows' `setup_id` to null but leaves them active; the tab then refuses to save any change in any sales channel until that row is fixed. Test helpers (`CrossCuttingTestCase::restorePlacementSettings()`, `AutoRecentlyViewedPageTest::restoreSettings()`) can leave such a row behind after an interrupted run [verified: FEAT-0008 T9].
+
 ## Data model
 No tables, migrations or entities of its own. It uses the entities of the PHP side: [verified] `src/Migration/Migration1795420000RecommendationTables.php`
 - `mn_recommendation_setup` and `mn_recommendation_setup_translation` (name, type, `config` JSON with `"v"`, translated heading, max products, exclusions).
@@ -73,7 +77,7 @@ State kept only in the UI: the placement matrix cell with `original*` fields for
 - Build: only `SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 bin/build-administration.sh`. A full build can break the admin. [verified] CLAUDE.md
 
 ## Tests
-- JS unit tests: `tests/js/box-settings.test.mjs` (the pure box-settings logic), `tests/js/snippets.test.mjs` (en/de key parity), `tests/js/admin-helpers.test.mjs` (16 `test()` cases, including the box-settings cases of the placement matrix). They cover registry normalisation, placement filtering, matrix build, changes and validation, the ruleBased round trip, config error resolution and ACL entries (the last one stubs `globalThis.Shopware`). Run with `node --test tests/js/*.test.mjs` (57 tests passed on 2026-11-24). [verified]
+- JS unit tests: `tests/js/box-settings.test.mjs` (the pure box-settings logic), `tests/js/snippets.test.mjs` (en/de key parity), `tests/js/admin-helpers.test.mjs` (16 `test()` cases, including the box-settings cases of the placement matrix). They cover registry normalisation, placement filtering, matrix build, changes and validation, the ruleBased round trip, config error resolution and ACL entries (the last one stubs `globalThis.Shopware`). Run with `node --test tests/js/*.test.mjs` (57 tests passed on 2026-11-24; 106 across all JS test files on 2026-11-26). [verified]
 - CI check of the core override points: `php tests/ci/check-admin-overrides.php <shop>/vendor/shopware/administration/Resources/app/administration/src`. It checks that directories, `$super` members and Twig blocks still exist. [verified] `tests/ci/check-admin-overrides.php`
 - ACL against the real Admin API: `tests/Integration/CrossCutting/AdminAclTest.php` (named in a comment in the JS test; the file was not opened). [inferred]
 - Coverage impression: the pure services are covered. The pages, the assignment card, the cross-selling override, the CMS element and `type-info.js` have no automated tests; their checks were manual UI checks in the dev shop (learnings log, T10 to T12). [verified] by listing `tests/js`; manual part [inferred]

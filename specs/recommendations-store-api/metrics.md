@@ -19,6 +19,7 @@ Written during the flow. Read by /retro and /evolve.
 | T7 | 2 | no | no (example values edited for readability; order example values illustrative) | no |
 | T6 | 2 | yes (owner: R17 report limit absolute → delta) | yes: inactive setup as 'without'; extra storefront baselines; verdict re-judged on existing runs | no |
 | T8 | 2 | no | yes: test-only placement via reflection instead of the example plugin; desktop User-Agent on every request | yes (approved exception: one value in docs/store-api.md) |
+| T9 | 2 | no | yes: examples/ synced; admin check keeps aside and restores invalid rows of other channels; snapshot before keep-aside | no |
 
 ## Outcome
 - Acceptance criteria met first time:

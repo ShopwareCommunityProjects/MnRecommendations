@@ -64,3 +64,38 @@ How beacons are seen: Chromium doesn't expose the body of a `sendBeacon` Blob to
 
 - Safari and Firefox (Chromium only): Safari doesn't fire `auxclick` for every middle click, so middle clicks may be missed there; the middle-click rule is covered by `tests/js/tracking.test.mjs`.
 - Attribution over days (2, 6, 8 days), foreign currencies, cancellations and retention: integration tests (`tests/Integration/Tracking/`), which can set the clock and the data.
+
+# Administration check: headless sales channels (FEAT-0008 R15)
+
+`store-api-admin-check.mjs` checks that placements, their setups and box settings, and the counting switch can be set for a headless (Store API) sales channel in the administration as for a storefront, and that the Store API then follows those settings. Results of the FEAT-0008 acceptance run: `specs/recommendations-store-api/verification.md`.
+
+Only for a test shop: it writes through the Admin API and refuses any shop host and any `DATABASE_URL` host other than `localhost`, `127.0.0.1` or `::1`.
+
+## Requirements
+
+- `playwright-core` with Chromium (in the dev container in `/var/www/e2e`; elsewhere `PLAYWRIGHT_CORE=<dir>`), the plugin's administration assets built, `mysql` on the path (to delete the check's statistics rows and carts).
+- An administration user with full rights in `ADMIN_USER`, `ADMIN_PASSWORD` (`docker exec --env-file`; never on a command line).
+- A storefront sales channel with the domain `--shop-url` (default `http://localhost`): the headless channel copies its language, currency, payment, shipping, country, customer group and navigation.
+- The shop for itself (LRN-0003): the check saves the placements tab, switches counting for its own channel and changes the agent user's interface language for a moment.
+
+## Run
+
+```bash
+docker exec --env-file ~/.config/<admin env file> -u www-data <container> sh -c '
+  cd /var/www/html/custom/plugins/MnRecommendations
+  node tests/browser/store-api-admin-check.mjs run --out=/tmp/mn-store-api-admin-check'
+```
+
+`run` creates its data, runs the checks, and always deletes the data again; `teardown` does the cleanup alone after an aborted run. **Pass `teardown` the same `--out` as the aborted run**: the rows kept aside (below) are restored from `<out>/kept-placement-rows.json`, and `teardown` warns when it finds no such file. Each check prints `PASS` or `FAIL` with its details, informational findings print `INFO`; `results.json` (`checks` and `info`) and the screenshots go to `--out`. A run takes about 2 minutes.
+
+| Step | What it checks |
+|---|---|
+| setup | creates (fixed ids) the headless channel `MN-API-CHECK headless` with English and German, a manufacturer with 3 products visible only there, and the `ruleBased` setup `MN-API-CHECK setup` (same manufacturer) with an English and a German heading |
+| Store API before | product 1 in a guest cart; `GET /store-api/mn-recommendations/placement/cart`: no products, `setupId` null, `countingEnabled` false |
+| agent user, English | the placements tab has a row for the headless channel in every placement card, with setup select, active switch and box settings button. In the `cart` card it chooses the setup, switches the row on, sets compact boxes without price in the box settings modal and saves; the saved row is read back through the Admin API. On the plugin configuration it selects the headless channel, unlinks the inheritance, switches *Count recommendation statistics* on and saves; the channel's value is `true`, the value for all sales channels unchanged |
+| agent user, German | the same rows, the saved setup and the German box summary; the counting switch shown on (*Empfehlungsstatistiken erfassen*) |
+| Store API after | the cart placement returns the setup, products 2 and 3 (not the cart product), compact boxes without price, `countingEnabled: true`, the English heading, and the German one with `sw-language-id`; a report of 1 impression and 1 click gives `204` and shows in the statistics of the headless channel |
+| after the teardown | every placement row of the other sales channels equals the snapshot taken before rows were kept aside (id, placement, sales channel, setup, active, box settings); the agent user's interface language is the one it had before the run |
+| viewer-only user | a role with the administration's privileges for `mn_recommendation_setup.viewer` and a user, both created for the check and deleted again; in English and German the headless rows are shown with the saved setup, every select and switch disabled, Save disabled, and the box settings modal read only without Apply. The plugin configuration is recorded for information (the viewer role doesn't open it, as for every extension's configuration) |
+
+**Rows that block the tab's Save.** The placements tab saves all cells at once and refuses while any cell is active without a setup (a row whose setup was deleted keeps `active` and loses its setup). Such rows of other sales channels are kept aside for the check and restored exactly afterwards (the check prints them as `INFO`; `kept-placement-rows.json` in `--out` lets `teardown` restore them after an aborted run). After the restore the check compares all placement rows outside its channel with the snapshot and fails on any difference.

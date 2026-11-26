@@ -25,7 +25,7 @@ After a service change, delete `var/cache/{dev,prod}_*/Shopware_Core_Kernel{Dev,
 | T6 | Performance: Store API cases (R17) | T2, T3, T4, T5 | R17 | done |
 | T7 | Developer guide, public contract docs, OpenAPI descriptions, version 0.5.0 | T2, T3, T4, T5 | R12, R16, R19 (also docs for R1–R14) | done |
 | T8 | Guide check and OpenAPI test | T7 | R16, R20 | done |
-| T9 | Acceptance: full suites, baselines, raw-byte proof, admin check (R15), verification | T6, T8 | all ACs, mainly R15, R21 | todo |
+| T9 | Acceptance: full suites, baselines, raw-byte proof, admin check (R15), verification | T6, T8 | all ACs, mainly R15, R21 | done |
 
 **Graph (waves):**
 - **Wave 1:** T1.

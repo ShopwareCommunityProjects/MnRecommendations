@@ -63,3 +63,10 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-26 | T8 | implementer surprise | The PHPStan config is phpstan.neon.dist; a wrapper config with its own tmpDir must include the .dist file. |
 | 2026-11-26 | T8 | reviewer [LEARNING] | A contract check comparing responses is vacuous for fire-and-forget (always 204) routes; each such example needs a side-effect assertion, and the check must be proven to fail by renaming a request field too. |
 | 2026-11-26 | T8 | second review round | Round 2 after vacuous 204 examples (request-field rename passed), values unchecked, marker count not independent. |
+| 2026-11-26 | T9 | implementer surprise | Deleting a setup nulls its placement rows' setup id but leaves them active; the placements tab then refuses to save anything in any channel (existing behaviour, not headless-specific; follow-up). Keep-aside test helpers can write this state back. |
+| 2026-11-26 | T9 | implementer surprise | Shopware stores created_at in UTC while the DB time zone is CET; compare in UTC before attributing data to a run. tier-app container has Node 22, not 24. |
+| 2026-11-26 | T9 | learning candidate | Admin browser checks that save shared matrices must keep aside and restore invalid rows they don't own before saving. |
+| 2026-11-26 | T9 | reviewer [LEARNING] | A check that cannot fail must not count as a pass; report informational entries separately. |
+| 2026-11-26 | T9 | reviewer [LEARNING] | Restore helpers must not write back a state the product treats as invalid (CrossCuttingTestCase::restorePlacementSettings restores active rows without a setup). |
+| 2026-11-26 | T9 | second review round | Round 2 after locale not restored, unfailable checks counted as passes, no proof other channels' rows were untouched. tracking-check.mjs (FEAT-0004) has the same locale bug (follow-up). |
+| 2026-11-26 | T9 | reviewer [LEARNING] | Browser checks that change a shared user's settings must read the original value from the real response shape, refuse to run when they can't, and assert the restore as a check. |

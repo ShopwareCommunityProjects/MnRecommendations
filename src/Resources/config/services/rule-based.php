@@ -2,10 +2,14 @@
 
 use Doctrine\DBAL\Connection;
 use Mn\Recommendations\Tags;
+use Mn\Recommendations\Type\RuleBased\CandidateSearch;
+use Mn\Recommendations\Type\RuleBased\OpenSearchUsage;
 use Mn\Recommendations\Type\RuleBased\PriceRuleIds;
 use Mn\Recommendations\Type\RuleBased\RuleBasedType;
 use Mn\Recommendations\Type\RuleBased\SourceProductLoader;
 use Shopware\Core\Content\Category\Service\CategoryBreadcrumbBuilder;
+use Shopware\Core\Content\Product\ProductDefinition;
+use Shopware\Elasticsearch\Framework\ElasticsearchHelper;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
@@ -29,7 +33,15 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(Connection::class), param('shopware.dal.max_rule_prices')])
         ->tag('kernel.reset', ['method' => 'reset']);
 
+    // core's OpenSearch switch (shopware/elasticsearch is optional: null without it) and the per-request breaker
+    $services->set(OpenSearchUsage::class)
+        ->args([service(ElasticsearchHelper::class)->nullOnInvalid(), service(ProductDefinition::class)])
+        ->tag('kernel.reset', ['method' => 'reset']);
+
+    $services->set(CandidateSearch::class)
+        ->args([service('sales_channel.product.repository'), service(PriceRuleIds::class), service(OpenSearchUsage::class), service('logger')]);
+
     $services->set(RuleBasedType::class)
-        ->args([service(SourceProductLoader::class), service('sales_channel.product.repository'), service(PriceRuleIds::class)])
+        ->args([service(SourceProductLoader::class), service(CandidateSearch::class)])
         ->tag(Tags::TYPE);
 };

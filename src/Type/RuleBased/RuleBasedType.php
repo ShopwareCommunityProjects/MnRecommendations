@@ -8,9 +8,7 @@ use Mn\Recommendations\Core\RecommendationTypeInterface;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
 use Mn\Recommendations\Type\RuleBased\Rule\PriceRangeRule;
 use Shopware\Core\Content\Product\Aggregate\ProductVisibility\ProductVisibilityDefinition;
-use Shopware\Core\Content\Product\ProductCollection;
 use Shopware\Core\Content\Product\SalesChannel\ProductAvailableFilter;
-use Shopware\Core\Framework\FrameworkException;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\Filter;
@@ -18,7 +16,6 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotEqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Grouping\FieldGrouping;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
-use Shopware\Core\System\SalesChannel\Entity\SalesChannelRepository;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 
 /**
@@ -30,6 +27,16 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * duplicates (resolved Q8). Only the first MAX_SOURCES sources are used, so
  * a large cart costs a bounded number of searches (R28).
  *
+ * Which engine serves the candidate searches (FEAT-0009): the one core uses
+ * for the storefront product search. When core's OpenSearch switch is on
+ * (SHOPWARE_ES_ENABLED), CandidateSearch runs them through core's OpenSearch
+ * searcher, so large catalogues don't load the database; otherwise they run
+ * on the database exactly as before. criteria() is the same on both paths.
+ * If OpenSearch fails and core doesn't fall back to the database, the whole
+ * result is empty. The final product load of the pipeline (ProductFilter)
+ * always stays on the database, so a stale index never shows offline,
+ * inactive, invisible or excluded out-of-stock products.
+ *
  * @internal
  */
 class RuleBasedType implements RecommendationTypeInterface
@@ -38,13 +45,12 @@ class RuleBasedType implements RecommendationTypeInterface
 
     public const MAX_SOURCES = 10;
 
-    /**
-     * @param SalesChannelRepository<ProductCollection> $productRepository
-     */
+    /** the title of every candidate search (criteria()); tests and the perf harness filter on it */
+    public const CANDIDATES_TITLE = 'mn-recommendations::rule-based::candidates';
+
     public function __construct(
         private readonly SourceProductLoader $sourceLoader,
-        private readonly SalesChannelRepository $productRepository,
-        private readonly PriceRuleIds $priceRuleIds,
+        private readonly CandidateSearch $candidateSearch,
     ) {
     }
 
@@ -93,12 +99,17 @@ class RuleBasedType implements RecommendationTypeInterface
         }
 
         $lists = [];
-        foreach ($sourceIds as $sourceId) {
-            $source = $sources[$sourceId] ?? null;
-            $filter = $source !== null ? $rules->filter($source) : null;
-            if ($filter !== null) {
-                $lists[] = $this->search($filter, $excluded, $limit, $filtersOnPrice, $context);
+        try {
+            foreach ($sourceIds as $sourceId) {
+                $source = $sources[$sourceId] ?? null;
+                $filter = $source !== null ? $rules->filter($source) : null;
+                if ($filter !== null) {
+                    $lists[] = $this->search($filter, $excluded, $limit, $filtersOnPrice, $context);
+                }
             }
+        } catch (CandidateSearchUnavailable) {
+            // OpenSearch failed without core's fallback (core logged it): the placement shows nothing (FEAT-0009 R6)
+            return Candidates::empty();
         }
 
         return new Candidates(self::interleave($lists, $limit));
@@ -143,66 +154,13 @@ class RuleBasedType implements RecommendationTypeInterface
      *
      * @param list<string> $excluded
      *
+     * @throws CandidateSearchUnavailable
+     *
      * @return list<string>
      */
     private function search(Filter $rules, array $excluded, int $limit, bool $filtersOnPrice, SalesChannelContext $context): array
     {
-        $criteria = self::criteria($rules, $excluded, $limit, $context);
-        $found = $filtersOnPrice
-            ? $this->searchIdsWithPriceRules($criteria, $context)
-            : $this->productRepository->searchIds($criteria, $context)->getIds();
-
-        $ids = [];
-        foreach ($found as $id) {
-            if (\is_string($id)) {
-                $ids[] = $id;
-            }
-        }
-
-        return $ids;
-    }
-
-    /**
-     * Runs the candidate search with the context's rule ids narrowed to those
-     * that can carry product prices (PriceRuleIds), and restores the
-     * original rule ids afterwards, also when the search throws (R28). The
-     * result is the same as without narrowing: the other rule ids only add
-     * terms to the cheapest-price COALESCE that are always NULL.
-     *
-     * Only used for setups with a `priceRange` rule (the only rule filtering
-     * on cheapestPrice); other setups search with the context unchanged.
-     * For `priceRange` setups, event listeners and subscribers that run
-     * during this search (criteria and search events of the product
-     * repository) see the reduced rule ids. With locked rules
-     * (Context::lockRules()) the search runs un-narrowed.
-     *
-     * @return array<mixed> the ids of IdSearchResult::getIds()
-     */
-    private function searchIdsWithPriceRules(Criteria $criteria, SalesChannelContext $context): array
-    {
-        $shopwareContext = $context->getContext();
-        $original = $shopwareContext->getRuleIds();
-        $narrowed = $this->priceRuleIds->narrow($original);
-
-        $changed = false;
-        if ($narrowed !== $original) {
-            try {
-                $shopwareContext->setRuleIds($narrowed);
-                $changed = true;
-            } catch (FrameworkException $exception) {
-                if ($exception->getErrorCode() !== 'FRAMEWORK__CONTEXT_RULES_LOCKED') {
-                    throw $exception;
-                }
-            }
-        }
-
-        try {
-            return $this->productRepository->searchIds($criteria, $context)->getIds();
-        } finally {
-            if ($changed) {
-                $shopwareContext->setRuleIds($original);
-            }
-        }
+        return $this->candidateSearch->searchIds(self::criteria($rules, $excluded, $limit, $context), $filtersOnPrice, $context);
     }
 
     /**
@@ -211,7 +169,7 @@ class RuleBasedType implements RecommendationTypeInterface
     public static function criteria(Filter $rules, array $excluded, int $limit, SalesChannelContext $context): Criteria
     {
         $criteria = new Criteria();
-        $criteria->setTitle('mn-recommendations::rule-based::candidates');
+        $criteria->setTitle(self::CANDIDATES_TITLE);
         $criteria->setLimit($limit);
         $criteria->addFilter(new ProductAvailableFilter($context->getSalesChannelId(), ProductVisibilityDefinition::VISIBILITY_ALL));
         $criteria->addFilter($rules);

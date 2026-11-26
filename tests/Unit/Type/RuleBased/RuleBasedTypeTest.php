@@ -5,12 +5,16 @@ namespace Mn\Recommendations\Tests\Unit\Type\RuleBased;
 use Mn\Recommendations\Core\RecommendationRequest;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
 use Doctrine\DBAL\Connection;
+use Mn\Recommendations\Type\RuleBased\CandidateSearch;
+use Mn\Recommendations\Type\RuleBased\OpenSearchUsage;
 use Mn\Recommendations\Type\RuleBased\PriceRuleIds;
 use Mn\Recommendations\Type\RuleBased\RuleBasedType;
 use Mn\Recommendations\Type\RuleBased\RuleSet;
 use Mn\Recommendations\Type\RuleBased\SourceProduct;
 use Mn\Recommendations\Type\RuleBased\SourceProductLoader;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Shopware\Core\Content\Product\ProductDefinition;
 use Shopware\Core\Content\Product\SalesChannel\ProductAvailableFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter;
@@ -24,6 +28,7 @@ use Shopware\Core\Framework\FrameworkException;
 use Shopware\Core\System\SalesChannel\Entity\SalesChannelRepository;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\Test\Generator;
+use Shopware\Elasticsearch\Framework\ElasticsearchHelper;
 
 /**
  * The rule-based type: one search per source, interleaved round-robin and
@@ -49,6 +54,12 @@ class RuleBasedTypeTest extends TestCase
     private array $priceRules = [];
 
     private bool $searchFails = false;
+
+    /** the search for this manufacturer throws */
+    private ?string $failingManufacturer = null;
+
+    /** core's OpenSearch switch is on (ElasticsearchHelper::allowSearch()) */
+    private bool $openSearch = false;
 
     private int $priceRuleQueries = 0;
 
@@ -228,6 +239,24 @@ class RuleBasedTypeTest extends TestCase
         static::assertSame(0, $this->priceRuleQueries, 'the price rule ids aren\'t even loaded');
     }
 
+    public function testWhenOpenSearchFailsForOneSourceThePlacementIsEmpty(): void
+    {
+        // FEAT-0009 R6: core threw (no fallback), so no partial list from the sources searched before
+        $this->openSearch = true;
+        $this->failingManufacturer = 'm-b';
+        $type = $this->type(
+            ['m-a' => ['a1', 'a2'], 'm-b' => ['b1'], 'm-c' => ['c1']],
+            [self::SOURCE_A => 'm-a', self::SOURCE_B => 'm-b', self::SOURCE_C => 'm-c'],
+        );
+        $request = (new RecommendationRequest('setup', 'cart'))->withSourceProductIds([self::SOURCE_A, self::SOURCE_B, self::SOURCE_C]);
+
+        $candidates = $type->getCandidates($request, $this->setupEntity(), 24, $this->context);
+
+        static::assertTrue($candidates->isEmpty());
+        static::assertCount(2, $this->searches, 'the third source isn\'t searched after the failure');
+        static::assertTrue($this->searches[0]->hasState(Criteria::STATE_ELASTICSEARCH_AWARE), 'precondition: the OpenSearch path');
+    }
+
     public function testInterleave(): void
     {
         static::assertSame([], RuleBasedType::interleave([], 5));
@@ -266,6 +295,9 @@ class RuleBasedTypeTest extends TestCase
             \assert($rules instanceof MultiFilter);
             $manufacturer = $rules->getQueries()[0];
             \assert($manufacturer instanceof EqualsFilter);
+            if ($manufacturer->getValue() === $this->failingManufacturer) {
+                throw new \RuntimeException('OpenSearch failed');
+            }
             $ids = \array_slice($resultsByManufacturer[(string) $manufacturer->getValue()] ?? [], 0, (int) $criteria->getLimit());
 
             $data = [];
@@ -273,7 +305,12 @@ class RuleBasedTypeTest extends TestCase
                 $data[$id] = ['primaryKey' => $id, 'data' => []];
             }
 
-            return new IdSearchResult(\count($ids), $data, $criteria, $context->getContext());
+            $result = new IdSearchResult(\count($ids), $data, $criteria, $context->getContext());
+            if ($criteria->hasState(Criteria::STATE_ELASTICSEARCH_AWARE)) {
+                $result->addState(CandidateSearch::OPENSEARCH_RESULT_STATE);
+            }
+
+            return $result;
         });
 
         $connection = $this->createStub(Connection::class);
@@ -283,7 +320,10 @@ class RuleBasedTypeTest extends TestCase
             return $this->priceRules;
         });
 
-        return new RuleBasedType($loader, $repository, new PriceRuleIds($connection, 100));
+        $helper = $this->createStub(ElasticsearchHelper::class);
+        $helper->method('allowSearch')->willReturnCallback(fn ($definition, $context, Criteria $criteria): bool => $this->openSearch && $criteria->hasState(Criteria::STATE_ELASTICSEARCH_AWARE));
+
+        return new RuleBasedType($loader, new CandidateSearch($repository, new PriceRuleIds($connection, 100), new OpenSearchUsage($helper, new ProductDefinition()), new NullLogger()));
     }
 
     /**

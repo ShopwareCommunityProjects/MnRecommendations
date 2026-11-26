@@ -11,6 +11,7 @@ Written during the flow. Read by /retro and /evolve.
 ## Build
 | Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
 |---|---|---|---|---|
+| T1 | 1 (APPROVED; 2 non-blocking findings applied after approval: warning log on no-fallback failure, result-state pin test) | no | minor: `OpenSearchUsage` takes `ProductDefinition`; extra unit case for narrowing on both paths; plugin now logs one warning per request (architecture changed) | no |
 
 ## Outcome
 - Acceptance criteria met first time:

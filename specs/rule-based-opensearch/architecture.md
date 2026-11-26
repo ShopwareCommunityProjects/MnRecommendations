@@ -97,7 +97,7 @@ Flow for each source search:
    - The breaker is **open, `noFallback`**: throw `CandidateSearchUnavailable` without calling OpenSearch.
    - `OpenSearchUsage` takes `?ElasticsearchHelper` (`nullOnInvalid`), because `shopware/elasticsearch` is an optional package. Without it, `allows()` is always false.
 
-`CandidateSearchUnavailable` (internal exception) is caught in `RuleBasedType::getCandidates()`, which then returns `Candidates::empty()` for the whole request. One failed source empties the placement (R6: "the placement shows no recommendations"). Core has already logged the error at `critical`; the plugin adds no log of its own. Because of the breaker, later placements in the same request (also-bought fallback, a second element) are empty at once.
+`CandidateSearchUnavailable` (internal exception) is caught in `RuleBasedType::getCandidates()`, which then returns `Candidates::empty()` for the whole request. One failed source empties the placement (R6: "the placement shows no recommendations"). Core logs errors inside its own searcher at `critical`; the plugin logs once per request at `warning` when the breaker opens without fallback (exception class and message), because the catch also covers criteria/result listeners and core's database fallback, which core doesn't log (changed during build, T1 review). Because of the breaker, later placements in the same request (also-bought fallback, a second element) are empty at once.
 
 ### 2. `RuleBasedType` changes
 - The constructor takes `SourceProductLoader` and `CandidateSearch`, in place of the repository and `PriceRuleIds`. `search()` delegates to `CandidateSearch`.
@@ -273,3 +273,6 @@ Each question has a proposed answer. Questions 1, 3 and 7 block tasks (see tasks
 - Q3 (R4 "offline"): accepted as proposed.
 - Q7 (test environment): a) binlogs purged by the owner; leftover perf rows removed by the cancelled measurement's cleanup; b) VM resized by the orchestrator on the owner's request (the Docker VM is Colima, not Docker Desktop: disk 30 → 64 GB, memory 4 → 8 GB, CPUs kept at 2 so measurements stay comparable with docs/performance.md); c) OpenSearch container `mn-opensearch` approved, switched on only inside locked slots.
 - Q2, Q4, Q5, Q6, Q8, Q9, Q10, Q11, Q12: accepted as proposed ("accept all"). Q5 applied to the PRD (R1 no longer lists "above the footer").
+
+## Changes during build
+- T1: the plugin logs one warning per request when the breaker opens without fallback (review finding: the `\Throwable` catch also covers listener and fallback errors). Locked-rule contexts with more than 100 rules are a documented R3 non-parity case (core never locks rules); T4 treats it as known, T6 documents it. `OpenSearchTestCase` (T2) resets `OpenSearchUsage` between tests.

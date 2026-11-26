@@ -14,6 +14,7 @@ Written during the flow. Read by /retro and /evolve.
 | T1 | 1 (APPROVED; 2 non-blocking findings applied after approval: warning log on no-fallback failure, result-state pin test) | no | minor: `OpenSearchUsage` takes `ProductDefinition`; extra unit case for narrowing on both paths; plugin now logs one warning per request (architecture changed) | no |
 | T2 | 2 | no | yes: OpenSearch in tier-app's network namespace (127.0.0.1:9200) instead of a shared network; 1 shard/0 replicas; in-process co-purchase rebuild; `services_resetter` instead of direct breaker reset | no |
 | T3 | 1 (APPROVED; 5 minor findings applied after approval: stricter census controls, proven cut-off ties, doc corrections, final --break reruns) | no | yes: census setups in memory (no DB writes); extra R8 run, price modes and guest context | no |
+| T5 | 1 (APPROVED; follow-ups applied after approval: MeterProvider restore, cache docblock, per-tab assertions — not re-run live, T8 runs the suite) | no | yes: example placement via Store API route; extra second-kernel R2 test; stricter "on" count | no |
 
 ## Outcome
 - Acceptance criteria met first time:

@@ -11,6 +11,7 @@ The [example plugin](../examples/MnRecommendationsExample) adds a type and a pla
 - [Events](#events)
 - [Twig blocks and templates](#twig-blocks-and-templates)
 - [HTTP cache](#http-cache)
+- [Store API (headless)](#store-api-headless)
 - [Built-in types](#built-in-types)
 - [Built-in placements](#built-in-placements)
 - [Sales Channel Scope](#sales-channel-scope)
@@ -238,6 +239,15 @@ The plugin invalidates its tags:
 - the "customers also bought" rebuild: `mn-recommendation-co-purchase`.
 
 A type reading data of its own must tag its `Candidates` (`withCacheTags()`) and invalidate those tags through Shopware's `CacheInvalidator` when the data changes, or its recommendations stay as they were on cached pages until the cache expires.
+
+## Store API (headless)
+
+Headless frontends get recommendations, recently viewed, consent and statistics through Store API routes under `/store-api/mn-recommendations/`, and the element's data in Store API Shopping Experiences responses. The frontend developer's guide is [store-api.md](store-api.md); the contract is in [compatibility.md](compatibility.md#store-api). For extensions this means:
+
+- **Your placement is reachable** through `/store-api/mn-recommendations/placement/<your placement name>` as soon as it is registered with the `mn.recommendations.placement` tag. Its sources are the request's `sourceProductIds` (variants are mapped to their parents), else `productId`. The merchant's settings for it (on or off, setup, box settings) apply per sales channel, also for headless sales channels. Reports for it are counted like the storefront's.
+- **The events fire for API calls too.** `RecommendationCriteriaEvent` and `RecommendationsLoadedEvent` are dispatched for every Store API recommendation. For the setup, placement and assigned routes, `RecommendationRequest::getRequest()` is the Store API request; for element items it is null, as in the storefront. Box settings a `RecommendationsLoadedEvent` listener sets appear in the Store API result where the storefront would render them.
+- **Your type gets no browser state** in Store API requests: no cookies and no storefront session. A shopper-specific type (`isShopperSpecific()` true) appears as a `deferred` item in Store API Shopping Experiences responses, and the frontend loads it per shopper through the setup route, which isn't cached.
+- The Store API route and response classes are internal; there is no PHP extension point for the routes in this version.
 
 ## Built-in types
 

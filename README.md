@@ -4,7 +4,7 @@ Product recommendations for Shopware 6.7 that merchandisers set up once and reus
 
 It is also a foundation: other extensions add their own recommendation types and placements through a documented [public API](docs/compatibility.md).
 
-**Contents:** [Features](#features) · [Requirements](#requirements) · [Installation](#installation) · [Configuration](#configuration) · [How it works](#how-it-works) · [Limitations](#limitations) · [Extending](#extending) · [Development](#development) · [Changelog](CHANGELOG.md) · [Compatibility policy](docs/compatibility.md)
+**Contents:** [Features](#features) · [Requirements](#requirements) · [Installation](#installation) · [Configuration](#configuration) · [How it works](#how-it-works) · [Headless (Store API)](#headless-store-api) · [Limitations](#limitations) · [Extending](#extending) · [Development](#development) · [Changelog](CHANGELOG.md) · [Compatibility policy](docs/compatibility.md)
 
 ## Features
 
@@ -22,6 +22,7 @@ It is also a foundation: other extensions add their own recommendation types and
 - **Shop rules always hold**: never the current product, inactive products or products not visible in the sales channel; the shop's prices for the customer group and currency, texts in the sales channel's language, and Shopware's product boxes with the usual add to cart.
 - **Fast and cache-friendly**: recommendations that are the same for every shopper are part of the cached page; shopper-specific ones are loaded after the page, and not at all without consent. *Customers also bought* is precomputed daily.
 - **Statistics** (off until switched on per sales channel): impressions, clicks, add to cart, orders and revenue per setup and per placement, with click-through and conversion rates, a chart over time and CSV export in the *Statistics* tab; a 30-day summary on each setup; order lines show which recommendation they came from.
+- **Headless shops** (Store API): every recommendation, recently viewed, consent and statistics through Store API routes, with the merchant's display settings; see [Headless (Store API)](#headless-store-api).
 - **English and German** administration and storefront texts.
 - **Built to be extended**: own recommendation types and placements through service tags, events and Twig blocks, covered by a [compatibility policy](docs/compatibility.md). See [Extending](#extending) and the [example plugin](examples/MnRecommendationsExample).
 
@@ -52,7 +53,7 @@ Use the zip of a [release](../../releases): it contains the built administration
 
 Installed from source (a git checkout), the assets aren't built: run the shop's `bin/build-administration.sh` and `bin/build-storefront.sh` (in the shop root, with the plugin active; Node needed). See [Development](#development).
 
-Uninstalling deletes the plugin's tables unless you keep the user data.
+Uninstalling deletes the plugin's tables unless you keep the user data. That includes `mn_recommendation_api_session`, which holds the Store API's consent statements, guests' recently viewed lists and the interactions used for attribution.
 
 ## Configuration
 
@@ -127,7 +128,7 @@ Roles saved before the plugin was installed keep their old privileges until they
 
 Switch counting on in *Extensions > My extensions > Recommendations > Configure* (*Count recommendation statistics*), for all sales channels or per sales channel. It is off after installation and after updating. Then open *Marketing > Recommendations > Statistics*: filter by sales channel, setup and period (7, 30, 90 days or a custom range), compare setups and placements, switch the chart's figure and split, and export the tables as CSV. Days are counted in UTC; revenue is the gross value of the attributed order lines in the default currency, without cancelled orders.
 
-- **What is counted:** an impression when at least half of a recommendation has been visible for 1 second (once per page view; a slider counts once; in tabs only the tab shown); a click on a recommended product; an add to cart from a recommendation's product box; an order line whose product (any variant) the shopper clicked or added from a recommendation earlier in the same visit, or within 7 days with consent. The most recent recommendation wins. Bots and previews are not counted; orders created in the administration or through the Store API are not attributed.
+- **What is counted:** an impression when at least half of a recommendation has been visible for 1 second (once per page view; a slider counts once; in tabs only the tab shown); a click on a recommended product; an add to cart from a recommendation's product box; an order line whose product (any variant) the shopper clicked or added from a recommendation earlier in the same visit, or within 7 days with consent. The most recent recommendation wins. Bots and previews are not counted; orders created in the administration are not attributed. Headless frontends report through the Store API, and their orders are attributed by the same rules (see [Headless (Store API)](#headless-store-api)).
 - **Privacy:** the counts are anonymous daily totals per setup, placement and sales channel, without customer, session, IP or device data. To link a purchase to a click, the browser keeps a small first-party cookie `mn-recommendation-origins` for the visit; with the consent entry *Recommendation statistics* (cookie group *Statistics*, offered only where counting is on) it is kept for 7 days. Withdrawing consent deletes it. Each order line stores which setup and placement it came from, as part of the order.
 - **Retention:** daily totals are deleted after 13 months by the scheduled task `mn_recommendations.purge_statistics`, which also builds monthly totals every night so long periods load fast; the origin of order lines stays with the order.
 - **Permissions:** the privilege *Statistics* (`mn_recommendation_statistics:read`) is part of the *Recommendations* viewer role; the order line origin also needs read access to orders.
@@ -137,6 +138,8 @@ Switch counting on in *Extensions > My extensions > Recommendations > Configure*
 ### Recently viewed and consent
 
 Recently viewed adds the option *Recently viewed products* to the cookie group *Comfort features* of the cookie consent. Without it nothing is recorded or shown. Withdrawing it deletes the shopper's list.
+
+Headless frontends don't use the cookie consent: they state the shopper's consent through the Store API (see [Headless (Store API)](#headless-store-api)).
 
 ### Sales Channel Scope
 
@@ -149,12 +152,23 @@ In shops that use the *Sales Channel Scope* plugin, limited administration users
 - *Customers also bought* reads a table that the scheduled task `mn_recommendations.co_purchase_index` rebuilds daily (`bin/console mn:recommendations:index-co-purchase` rebuilds it now). Orders count once they are placed and not cancelled, whatever the payment state.
 - Customers' recently viewed lists are deleted 30 days after the last view by the scheduled task `mn_recommendations.purge_recently_viewed`.
 
+## Headless (Store API)
+
+Shops with their own frontend on the Store API get the whole extension through Store API routes under `/store-api/mn-recommendations/`. The guide for frontend developers, with example requests and responses for each part: [docs/store-api.md](docs/store-api.md).
+
+- **Recommendations** per setup, per placement (`cart`, `offcanvasCart`, `checkout`, `autoRecentlyViewed` and placements of other extensions) and for the setups assigned to a product, as Store API product data with the setup's heading, the box settings and whether counting is on. The same products in the same order as in the storefront.
+- **Shopping Experiences:** the element's data in product, category and landing page responses contains its recommendations. Shopper-specific setups (such as recently viewed) are marked `deferred` and loaded per shopper, so these responses stay cacheable.
+- **Recently viewed:** record, read and clear. Guests keep their list with their context token; logged-in customers share one list with the storefront and across devices.
+- **Consent:** the frontend states consent for recently viewed and for statistics per context token. Without a statement, nothing is recorded and orders are attributed only in the same visit.
+- **Statistics:** where counting is on, the frontend reports impressions, clicks and add to cart; they go into the same figures as the storefront's, and Store API orders are attributed.
+- **Configuration:** headless sales channels appear in the placements tab and in the counting setting like any sales channel.
+
 ## Limitations
 
 - *Customers also bought* counts only orders of the same sales channel and can be up to a day old. New shops and new products have no such data yet; the rule-based fallback fills the gap if the product has a rule-based setup.
 - *Rule-based* sorts by top sellers, not by the shop's default listing sorting. The price range compares the products' cheapest price: for a product with variants, the cheapest variant counts.
 - A theme that replaces the storefront block `base_esi_footer` without `{{ parent() }}` hides the automatic recently-viewed block.
-- No Store API: recommendations are rendered by the Shopware storefront, and statistics are only counted there.
+- Store API: the frontend renders the recommendations and reports statistics itself, following the [guide](docs/store-api.md); the extension ships no frontend code. Shopper-specific setups in Shopping Experiences responses need a second request per shopper.
 - Statistics: a theme that replaces `base_body_script` without `{{ parent() }}` stops counting; custom add-to-cart buttons that don't submit a form aren't counted as add to cart; a theme's quick-view link without `data-ajax-modal` or `data-bs-toggle` counts as a click. Several sales channels on one host with path prefixes share the origin cookie, so a click in one can be attributed to an order in another when both count. Middle clicks may not be counted in browsers without `auxclick`. A reverse proxy that bypasses its cache when unknown cookies are present sees more misses once `mn-recommendation-origins` exists.
 
 ## Extending

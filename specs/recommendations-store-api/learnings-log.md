@@ -47,3 +47,11 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-26 | T5 | second review round | Round 2 after box-settings fallback, closeout filter, language chain, missing shopper-specific case. |
 | 2026-11-26 | T2 | reviewer [LEARNING] | A route that hides inactive/draft records must check the raw response body too, not only decoded fields. |
 | 2026-11-26 | T3 | reviewer [LEARNING] | RegisterRoute/RegisterConfirmRoute switch the request's token and context before CustomerLoginEvent; save the incoming header on kernel.request (main request only). Only a test through the register route shows it. |
+| 2026-11-26 | T7 | implementer surprise | Core's malformed-JSON 400 has errors[0].code "0" and `Cache-Control: no-cache, private`, not the plugin's no-store. |
+| 2026-11-26 | T7 | implementer surprise | The setup route returns `boxSettings: null` for a setup the element lists as deferred (route doesn't know the element); frontends use the element's layout.boxSettings. Possible API addition later. |
+| 2026-11-26 | T7 | implementer surprise | Element items don't get the request (`decide()` never calls withRequest) while the three routes do; listeners reading getRequest() differ. |
+| 2026-11-26 | T7 | learning candidate | Guide example marker formats must state that a 204 response has no body block. Capture example responses before a long exclusive shop slot starts. |
+| 2026-11-26 | T7 | reviewer [LEARNING] | A guide's general error-code rule must be checked against every route's parameter parsing; routes sharing a convention but not a helper drift apart. |
+| 2026-11-26 | T7 | reviewer [LEARNING] | Describe rate limits exactly as implemented (fixed vs. sliding window, "would exceed" vs. "has reached", which events count). |
+| 2026-11-26 | T7 | reviewer [LEARNING] | When a done-when names capabilities ("including consent, counting and attribution"), check each has its own marked example. |
+| 2026-11-26 | T7 | second review round | Round 2 after missing attribution example, wrong error code, overpromised box settings, flood-window wording. |

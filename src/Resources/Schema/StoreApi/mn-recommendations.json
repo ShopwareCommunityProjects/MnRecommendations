@@ -4,14 +4,14 @@
     "tags": [
         {
             "name": "Recommendations",
-            "description": "Product recommendations of the Recommendations extension: setups, placements, assigned setups, recently viewed, consent and statistics."
+            "description": "Product recommendations of the Recommendations extension for headless frontends: recommendations per setup, placement and assigned setups, recently viewed, consent, and statistics reports with order attribution. The Shopping Experiences element `mn-recommendations` carries its data in the CMS responses (`MnRecommendationsElement`)."
         }
     ],
     "components": {
         "schemas": {
             "MnRecommendationsRecommendation": {
                 "type": "object",
-                "description": "One recommendation result.",
+                "description": "One recommendation: a setup's products for the shopper, with what the frontend needs to display and count it. Empty `products`: show nothing.",
                 "required": [
                     "setupId",
                     "type",
@@ -28,47 +28,48 @@
                             "string",
                             "null"
                         ],
-                        "description": "Id of the setup; null when none is configured."
+                        "description": "Id of the setup; null when there is nothing to show (unknown or inactive setup, placement without a setup, empty cart)."
                     },
                     "type": {
                         "type": [
                             "string",
                             "null"
                         ],
-                        "description": "Type of the setup (`recentlyViewed`, `alsoBought`, `ruleBased` or a type of another extension)."
+                        "description": "Type of the setup (`recentlyViewed`, `alsoBought`, `ruleBased` or a type of another extension); null with `setupId` null."
                     },
                     "placement": {
                         "type": "string",
-                        "description": "Placement name; `mn-recommendations` for the setup route and element items. Report events with this value."
+                        "description": "Placement name; `mn-recommendations` for the setup route, the assigned route and element items. Report events with this value."
                     },
                     "heading": {
                         "type": [
                             "string",
                             "null"
                         ],
-                        "description": "The setup's heading in the request's language."
+                        "description": "The setup's heading in the request's language (fallback: system language); null: no heading."
                     },
                     "boxSettings": {
                         "type": [
                             "object",
                             "null"
                         ],
-                        "description": "How the product boxes look; null: not customised (full boxes).",
+                        "description": "How each product box looks (version 1). null: the merchant chose nothing; show the full product box.",
                         "properties": {
                             "v": {
                                 "type": "integer",
-                                "description": "Format version (1)."
+                                "description": "Format version, 1. Treat another version like null."
                             },
                             "size": {
                                 "type": "string",
                                 "enum": [
                                     "normal",
                                     "compact"
-                                ]
+                                ],
+                                "description": "`normal`, or `compact`: a small box (about six per row at 1280 px) without badges, wishlist button and saving percentages."
                             },
                             "parts": {
                                 "type": "array",
-                                "description": "Parts each box shows.",
+                                "description": "The parts each box shows; a missing part is not shown. Prices always come with the legally required price information.",
                                 "items": {
                                     "type": "string",
                                     "enum": [
@@ -89,7 +90,7 @@
                     },
                     "products": {
                         "type": "array",
-                        "description": "Recommended products, in order, as Store API products.",
+                        "description": "Recommended products, in order, as Store API products (like other Store API product lists; `includes` applies).",
                         "items": {
                             "$ref": "#/components/schemas/Product"
                         }
@@ -98,13 +99,14 @@
                         "type": "string",
                         "enum": [
                             "mn_recommendations_recommendation"
-                        ]
+                        ],
+                        "description": "Always `mn_recommendations_recommendation`."
                     }
                 }
             },
             "MnRecommendationsAssigned": {
                 "type": "object",
-                "description": "The setups assigned to a product.",
+                "description": "The setups assigned to a product (own, else the parent's, else the category's), each with its recommendation.",
                 "required": [
                     "productId",
                     "presentation",
@@ -124,29 +126,30 @@
                             "stacked",
                             "tabs"
                         ],
-                        "description": "Tabs or separate sliders, as configured; show a single remaining setup as a plain slider."
+                        "description": "From the first `mn-recommendations` element with source `assigned` in the product's layout, else `stacked`. Returned as configured: show a single remaining setup as a plain slider, without tabs."
                     },
                     "boxSettings": {
                         "type": [
                             "object",
                             "null"
                         ],
-                        "description": "How the product boxes look; null: not customised (full boxes).",
+                        "description": "The box settings of that element; null without one or when it has none.",
                         "properties": {
                             "v": {
                                 "type": "integer",
-                                "description": "Format version (1)."
+                                "description": "Format version, 1. Treat another version like null."
                             },
                             "size": {
                                 "type": "string",
                                 "enum": [
                                     "normal",
                                     "compact"
-                                ]
+                                ],
+                                "description": "`normal`, or `compact`: a small box (about six per row at 1280 px) without badges, wishlist button and saving percentages."
                             },
                             "parts": {
                                 "type": "array",
-                                "description": "Parts each box shows.",
+                                "description": "The parts each box shows; a missing part is not shown. Prices always come with the legally required price information.",
                                 "items": {
                                     "type": "string",
                                     "enum": [
@@ -167,7 +170,7 @@
                     },
                     "recommendations": {
                         "type": "array",
-                        "description": "Non-empty recommendations in assignment order.",
+                        "description": "Only setups with products, in assignment order; each carries the box settings the storefront would render.",
                         "items": {
                             "$ref": "#/components/schemas/MnRecommendationsRecommendation"
                         }
@@ -176,13 +179,14 @@
                         "type": "string",
                         "enum": [
                             "mn_recommendations_assigned"
-                        ]
+                        ],
+                        "description": "Always `mn_recommendations_assigned`."
                     }
                 }
             },
             "MnRecommendationsRecentlyViewed": {
                 "type": "object",
-                "description": "The shopper's recently viewed products.",
+                "description": "The shopper's recently viewed products: guests per context token, logged-in customers per customer (shared with every storefront and headless sales channel of the shop).",
                 "required": [
                     "consent",
                     "products",
@@ -195,7 +199,7 @@
                     },
                     "products": {
                         "type": "array",
-                        "description": "Newest first, at most 20.",
+                        "description": "Newest first, at most 20, kept for 30 days; without offline products and the current product's variant family.",
                         "items": {
                             "$ref": "#/components/schemas/Product"
                         }
@@ -204,13 +208,14 @@
                         "type": "string",
                         "enum": [
                             "mn_recommendations_recently_viewed"
-                        ]
+                        ],
+                        "description": "Always `mn_recommendations_recently_viewed`."
                     }
                 }
             },
             "MnRecommendationsConsent": {
                 "type": "object",
-                "description": "The consent statement of the context token.",
+                "description": "The consent statement of the context token. Without a statement both are false.",
                 "required": [
                     "recentlyViewed",
                     "statistics",
@@ -223,19 +228,20 @@
                     },
                     "statistics": {
                         "type": "boolean",
-                        "description": "Consent to attribute orders for 7 days."
+                        "description": "Consent to attribute orders for up to 7 days, also across the customer's sessions; without it only within the same visit (same context token, 24 hours)."
                     },
                     "apiAlias": {
                         "type": "string",
                         "enum": [
                             "mn_recommendations_consent"
-                        ]
+                        ],
+                        "description": "Always `mn_recommendations_consent`."
                     }
                 }
             },
             "MnRecommendationsElement": {
                 "type": "object",
-                "description": "Data of the Shopping Experiences element `mn-recommendations` in CMS responses.",
+                "description": "Data of the Shopping Experiences element `mn-recommendations` in Store API CMS responses (product, category and landing pages).",
                 "required": [
                     "source",
                     "presentation",
@@ -258,11 +264,12 @@
                         "enum": [
                             "stacked",
                             "tabs"
-                        ]
+                        ],
+                        "description": "`tabs` (only for `assigned`) or `stacked`. Show a single remaining setup as a plain slider."
                     },
                     "layout": {
                         "type": "object",
-                        "description": "Presentation options of the element.",
+                        "description": "The element's presentation options. `boxSettings`, when set, replaces `boxLayout` and `elMinWidth`.",
                         "properties": {
                             "boxLayout": {
                                 "type": "string",
@@ -270,7 +277,8 @@
                                     "standard",
                                     "image",
                                     "minimal"
-                                ]
+                                ],
+                                "description": "Box layout of the element without box settings."
                             },
                             "displayMode": {
                                 "type": "string",
@@ -278,32 +286,35 @@
                                     "standard",
                                     "cover",
                                     "contain"
-                                ]
+                                ],
+                                "description": "Image display mode."
                             },
                             "elMinWidth": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Minimum box width in the slider (CSS length)."
                             },
                             "boxSettings": {
                                 "type": [
                                     "object",
                                     "null"
                                 ],
-                                "description": "How the product boxes look; null: not customised (full boxes).",
+                                "description": "How each product box looks (version 1). null: the merchant chose nothing; show the full product box.",
                                 "properties": {
                                     "v": {
                                         "type": "integer",
-                                        "description": "Format version (1)."
+                                        "description": "Format version, 1. Treat another version like null."
                                     },
                                     "size": {
                                         "type": "string",
                                         "enum": [
                                             "normal",
                                             "compact"
-                                        ]
+                                        ],
+                                        "description": "`normal`, or `compact`: a small box (about six per row at 1280 px) without badges, wishlist button and saving percentages."
                                     },
                                     "parts": {
                                         "type": "array",
-                                        "description": "Parts each box shows.",
+                                        "description": "The parts each box shows; a missing part is not shown. Prices always come with the legally required price information.",
                                         "items": {
                                             "type": "string",
                                             "enum": [
@@ -328,19 +339,21 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/MnRecommendationsElementItem"
-                        }
+                        },
+                        "description": "One item per setup that can show something, in order."
                     },
                     "apiAlias": {
                         "type": "string",
                         "enum": [
                             "mn_recommendations_element"
-                        ]
+                        ],
+                        "description": "Always `mn_recommendations_element`."
                     }
                 }
             },
             "MnRecommendationsElementItem": {
                 "type": "object",
-                "description": "One setup of the element.",
+                "description": "One setup of the element: `direct` with its recommendation, or `deferred` to load per shopper.",
                 "required": [
                     "setupId",
                     "type",
@@ -351,16 +364,19 @@
                 ],
                 "properties": {
                     "setupId": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Id of the setup."
                     },
                     "type": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Type of the setup."
                     },
                     "heading": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "description": "The setup's heading in the request's language; null: no heading."
                     },
                     "mode": {
                         "type": "string",
@@ -368,7 +384,7 @@
                             "direct",
                             "deferred"
                         ],
-                        "description": "`direct`: `recommendation` holds the products. `deferred`: a shopper-specific setup; load it through the setup route with the page's product."
+                        "description": "`direct`: `recommendation` holds the products. `deferred`: a shopper-specific setup (recently viewed, other shopper-specific types, setups excluding products in the cart); load it through the setup route with the page's product and display it with the element's `layout.boxSettings`."
                     },
                     "recommendation": {
                         "oneOf": [
@@ -378,19 +394,21 @@
                             {
                                 "type": "null"
                             }
-                        ]
+                        ],
+                        "description": "The recommendation for `direct`, null for `deferred`."
                     },
                     "apiAlias": {
                         "type": "string",
                         "enum": [
                             "mn_recommendations_element_item"
-                        ]
+                        ],
+                        "description": "Always `mn_recommendations_element_item`."
                     }
                 }
             },
             "MnRecommendationsReportEvent": {
                 "type": "object",
-                "description": "One reported event.",
+                "description": "One reported event. Invalid events are dropped one by one.",
                 "required": [
                     "type",
                     "setupId",
@@ -403,7 +421,8 @@
                             "impression",
                             "click",
                             "addToCart"
-                        ]
+                        ],
+                        "description": "`impression`: at least half of the recommendation visible for 1 s without interruption, once per page view (slider once, visible tab only). `click`: activation of a product that leads to its product page. `addToCart`: one per add to cart from a product box, independent of the quantity."
                     },
                     "setupId": {
                         "type": "string",
@@ -473,7 +492,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "The setup's recommendation. Empty `products` for an unknown or inactive setup, an unavailable type, a type that needs a product when none is given, or a `productId` that is inactive or not visible in the sales channel.",
+                        "description": "The setup's recommendation. Empty `products` for an unknown or inactive setup (then `setupId`, `type` and `heading` are null), an unavailable type, a type that needs a product when none is given, or a `productId` that is inactive or not visible in the sales channel.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -484,7 +503,7 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/400",
-                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed id. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed `setupId` or `productId` (also an empty `productId`). `MN_RECOMMENDATIONS__INVALID_PARAMETER`: `productId` is not a string."
                     },
                     "401": {
                         "$ref": "#/components/responses/401",
@@ -522,7 +541,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "The setup's recommendation. Empty `products` for an unknown or inactive setup, an unavailable type, a type that needs a product when none is given, or a `productId` that is inactive or not visible in the sales channel.",
+                        "description": "The setup's recommendation. Empty `products` for an unknown or inactive setup (then `setupId`, `type` and `heading` are null), an unavailable type, a type that needs a product when none is given, or a `productId` that is inactive or not visible in the sales channel.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -533,7 +552,7 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/400",
-                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed id. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed `setupId` or `productId` (also an empty `productId`). `MN_RECOMMENDATIONS__INVALID_PARAMETER`: `productId` is not a string."
                     },
                     "401": {
                         "$ref": "#/components/responses/401",
@@ -570,7 +589,7 @@
                     "Recommendations"
                 ],
                 "summary": "Recommendations of a placement",
-                "description": "What a placement shows for the shopper, following the placement's settings for the sales channel (on or off, setup, box settings). `cart`, `offcanvasCart` and `checkout` use the shopper's cart as source. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "description": "What a placement shows for the shopper, following the placement's settings for the sales channel (on or off, setup, box settings). `cart`, `offcanvasCart` and `checkout` use the shopper's cart as source; `autoRecentlyViewed` takes the current product as `productId`; placements of other extensions take `sourceProductIds` (variants are mapped to their parents), else `productId`. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
                 "operationId": "readMnRecommendationsPlacementGet",
                 "parameters": [
                     {
@@ -587,7 +606,7 @@
                         "name": "productId",
                         "in": "query",
                         "required": false,
-                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended.",
+                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended. `cart`, `offcanvasCart` and `checkout` don't use it, but still validate it.",
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9a-fA-F]{32}$",
@@ -598,7 +617,7 @@
                         "name": "sourceProductIds[]",
                         "in": "query",
                         "required": false,
-                        "description": "Source products for placements of other extensions, at most 10. Ignored by `cart`, `offcanvasCart` and `checkout`, which use the shopper's cart.",
+                        "description": "Source products for placements of other extensions, at most 10. `cart`, `offcanvasCart` and `checkout` use the shopper's cart and don't use this parameter, but still validate it.",
                         "schema": {
                             "type": "array",
                             "maxItems": 10,
@@ -617,7 +636,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "The placement's recommendation with the placement's box settings. Empty `products` when the placement is off, has no setup, its setup has no products, or the shopper's cart is empty (`cart`, `offcanvasCart`, `checkout`).",
+                        "description": "The placement's recommendation, always with the placement's box settings. Empty `products` when the placement is off, has no setup, its setup is inactive or has no products, or the shopper's cart is empty (`cart`, `offcanvasCart`, `checkout`: then `setupId` is null).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -628,7 +647,7 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/400",
-                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed id. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed `productId` or entry of `sourceProductIds`. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
                     },
                     "404": {
                         "$ref": "#/components/responses/404",
@@ -650,7 +669,7 @@
                     "Recommendations"
                 ],
                 "summary": "Recommendations of a placement",
-                "description": "What a placement shows for the shopper, following the placement's settings for the sales channel (on or off, setup, box settings). `cart`, `offcanvasCart` and `checkout` use the shopper's cart as source. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "description": "What a placement shows for the shopper, following the placement's settings for the sales channel (on or off, setup, box settings). `cart`, `offcanvasCart` and `checkout` use the shopper's cart as source; `autoRecentlyViewed` takes the current product as `productId`; placements of other extensions take `sourceProductIds` (variants are mapped to their parents), else `productId`. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
                 "operationId": "readMnRecommendationsPlacement",
                 "parameters": [
                     {
@@ -669,7 +688,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "The placement's recommendation with the placement's box settings. Empty `products` when the placement is off, has no setup, its setup has no products, or the shopper's cart is empty (`cart`, `offcanvasCart`, `checkout`).",
+                        "description": "The placement's recommendation, always with the placement's box settings. Empty `products` when the placement is off, has no setup, its setup is inactive or has no products, or the shopper's cart is empty (`cart`, `offcanvasCart`, `checkout`: then `setupId` is null).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -680,7 +699,7 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/400",
-                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed id. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed `productId` or entry of `sourceProductIds`. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
                     },
                     "404": {
                         "$ref": "#/components/responses/404",
@@ -706,7 +725,7 @@
                                     "productId": {
                                         "type": "string",
                                         "pattern": "^[0-9a-fA-F]{32}$",
-                                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended."
+                                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended. `cart`, `offcanvasCart` and `checkout` don't use it, but still validate it."
                                     },
                                     "sourceProductIds": {
                                         "type": "array",
@@ -716,7 +735,7 @@
                                             "pattern": "^[0-9a-fA-F]{32}$",
                                             "description": "Id (32 hex characters; uppercase is accepted)."
                                         },
-                                        "description": "Source products for placements of other extensions, at most 10. Ignored by `cart`, `offcanvasCart` and `checkout`, which use the shopper's cart."
+                                        "description": "Source products for placements of other extensions, at most 10. `cart`, `offcanvasCart` and `checkout` use the shopper's cart and don't use this parameter, but still validate it."
                                     }
                                 }
                             }
@@ -731,7 +750,7 @@
                     "Recommendations"
                 ],
                 "summary": "Setups assigned to a product",
-                "description": "The setups assigned to a product (own assignment, else inherited from its categories), in assignment order, each with its recommendations; setups without products are left out. `presentation` and `boxSettings` come from the first `mn-recommendations` element with source `assigned` in the product's layout. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "description": "The setups assigned to a product (its own assignment, else its parent's for variants, else its categories'), in assignment order, each with its recommendations; setups without products are left out. `presentation` and `boxSettings` come from the first `mn-recommendations` element with source `assigned` in the product's layout. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
                 "operationId": "readMnRecommendationsAssignedGet",
                 "parameters": [
                     {
@@ -784,7 +803,7 @@
                     "Recommendations"
                 ],
                 "summary": "Setups assigned to a product",
-                "description": "The setups assigned to a product (own assignment, else inherited from its categories), in assignment order, each with its recommendations; setups without products are left out. `presentation` and `boxSettings` come from the first `mn-recommendations` element with source `assigned` in the product's layout. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "description": "The setups assigned to a product (its own assignment, else its parent's for variants, else its categories'), in assignment order, each with its recommendations; setups without products are left out. `presentation` and `boxSettings` come from the first `mn-recommendations` element with source `assigned` in the product's layout. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
                 "operationId": "readMnRecommendationsAssigned",
                 "parameters": [
                     {
@@ -846,7 +865,7 @@
                         "name": "productId",
                         "in": "query",
                         "required": false,
-                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended.",
+                        "description": "Id of the current product (lowercase or uppercase hex); it and its variants are left out.",
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9a-fA-F]{32}$",
@@ -870,7 +889,7 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/400",
-                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed product id."
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed or empty `productId`."
                     },
                     "401": {
                         "$ref": "#/components/responses/401",
@@ -908,7 +927,7 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/400",
-                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed product id."
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed or empty `productId`."
                     },
                     "401": {
                         "$ref": "#/components/responses/401",
@@ -930,7 +949,7 @@
                                     "productId": {
                                         "type": "string",
                                         "pattern": "^[0-9a-fA-F]{32}$",
-                                        "description": "Id of the current product, which is left out."
+                                        "description": "Id of the current product (lowercase or uppercase hex); it and its variants are left out."
                                     }
                                 }
                             }
@@ -952,7 +971,7 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "Always returned, also for invalid input or without consent: the shopper never sees an error."
+                        "description": "Always returned, also without consent."
                     },
                     "401": {
                         "$ref": "#/components/responses/401",
@@ -981,7 +1000,11 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "Always returned, also for invalid input or without consent: the shopper never sees an error."
+                        "description": "Always returned for well-formed requests, also for an invalid `productId` or without consent (then nothing is stored)."
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "Only for a body sent as `application/json` that isn't valid JSON: Shopware rejects it before the route runs."
                     },
                     "401": {
                         "$ref": "#/components/responses/401",
@@ -1003,7 +1026,7 @@
                                     "productId": {
                                         "type": "string",
                                         "pattern": "^[0-9a-fA-F]{32}$",
-                                        "description": "Id of the viewed product."
+                                        "description": "Id of the viewed product (the product shown on the page; a variant id is fine)."
                                     }
                                 },
                                 "required": [
@@ -1055,7 +1078,7 @@
                     "Recommendations"
                 ],
                 "summary": "State consent",
-                "description": "The consent statement belongs to the context token, like a browser's consent cookie: send it again after logout or with a new token; on login it moves to the new token. Without a statement both are false. An omitted key stays as it is. Withdrawing `recentlyViewed` deletes the history immediately; withdrawing `statistics` limits attribution to the same visit.",
+                "description": "States the shopper's consent for the context token, like a browser's consent cookie: send it again after logout or with a new token; on login it moves to the customer's token. An omitted key stays as it is; a body without either key changes nothing. Withdrawing `recentlyViewed` deletes the history immediately (the token's guest list and a logged-in customer's stored list); withdrawing `statistics` limits attribution to the same visit for this token.",
                 "operationId": "updateMnRecommendationsConsent",
                 "parameters": [
                     {
@@ -1075,7 +1098,7 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/400",
-                        "description": "`MN_RECOMMENDATIONS__INVALID_PARAMETER`: a value is not a boolean."
+                        "description": "`MN_RECOMMENDATIONS__INVALID_PARAMETER`: a value is not a boolean. A body sent as `application/json` that isn't valid JSON is rejected by Shopware with 400 before the route runs (core's error, not this code)."
                     },
                     "401": {
                         "$ref": "#/components/responses/401",
@@ -1115,7 +1138,7 @@
                     "Recommendations"
                 ],
                 "summary": "Report impressions, clicks and add to cart",
-                "description": "Adds the events to the recommendation statistics of the sales channel when counting is on (`countingEnabled`). At most 50 events and 16 KB per report, and 300 events per context token in 10 minutes; reports over a limit, invalid reports and reports with a crawler user agent are dropped. Clicks and add to cart with a product are remembered for attributing the shopper's orders. Server-side frontends must forward the shopper's user agent.",
+                "description": "Adds impressions, clicks and add to cart to the recommendation statistics of the sales channel when counting is on (`countingEnabled`), in the same daily totals as the storefront. At most 50 events and 16 KB per report, and 300 valid events per context token in a fixed 10-minute window that starts with the token's first counted report; a report over a limit (also one that would take the token over 300) is dropped whole, invalid events one by one, and a report without valid events stores nothing. Reports with a bot or crawler user agent are dropped: server-side frontends must forward the shopper's user agent. Clicks and add to cart are remembered with the context token to attribute the shopper's Store API orders (same token within 24 hours; 7 days with statistics consent).",
                 "operationId": "reportMnRecommendationsEvents",
                 "parameters": [
                     {
@@ -1124,7 +1147,11 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "Always returned, also for invalid input or without consent: the shopper never sees an error."
+                        "description": "Always returned for well-formed JSON and for other content types, also when the report is dropped (counting off, bot user agent, over a limit, invalid events): the shopper never sees an error."
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "Only for a body sent as `application/json` that isn't valid JSON: Shopware rejects it before the route runs."
                     },
                     "401": {
                         "$ref": "#/components/responses/401",
@@ -1148,7 +1175,8 @@
                                         "maxItems": 50,
                                         "items": {
                                             "$ref": "#/components/schemas/MnRecommendationsReportEvent"
-                                        }
+                                        },
+                                        "description": "The events, at most 50."
                                     }
                                 },
                                 "required": [

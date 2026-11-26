@@ -7,7 +7,7 @@
     "require": {
         "shopware/core": "~6.7.14",
         "shopware/storefront": "~6.7.14",
-        "mn/recommendations": "^0.1 || ^0.2 || ^0.3 || ^0.4 || ^1.0"
+        "mn/recommendations": "^0.1 || ^0.2 || ^0.3 || ^0.4 || ^0.5 || ^1.0"
     },
     "extra": {
         "shopware-plugin-class": "Mn\\RecommendationsExample\\MnRecommendationsExample",

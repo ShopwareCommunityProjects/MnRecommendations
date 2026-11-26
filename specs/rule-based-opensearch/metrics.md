@@ -16,6 +16,7 @@ Written during the flow. Read by /retro and /evolve.
 | T3 | 1 (APPROVED; 5 minor findings applied after approval: stricter census controls, proven cut-off ties, doc corrections, final --break reruns) | no | yes: census setups in memory (no DB writes); extra R8 run, price modes and guest context | no |
 | T5 | 1 (APPROVED; follow-ups applied after approval: MeterProvider restore, cache docblock, per-tab assertions — not re-run live, T8 runs the suite) | no | yes: example placement via Store API route; extra second-kernel R2 test; stricter "on" count | no |
 | T4 | 2 | no | yes: `product.sales` set via SQL on own rows (WriteProtected); current-product exclusion only through the element; rule ids set explicitly; no shared seed file | no |
+| T7 | 2 | no | yes: R8 with OpenSearch run twice; informational cases in the same runs | no |
 
 ## Outcome
 - Acceptance criteria met first time:

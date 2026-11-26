@@ -1,8 +1,8 @@
-# Performance (R28, R29; FEAT-0004 R22; FEAT-0008 R17)
+# Performance (R28, R29; FEAT-0004 R22; FEAT-0008 R17; FEAT-0009 R7, R8, R9)
 
 R28: a page with one recommendation placement may take at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. R29 adds the automatic recently-viewed block, which appears on most pages.
 
-Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end. FEAT-0004 (recommendation statistics) was measured on 2026-11-24, the statistics read again on 2026-11-25 after the monthly totals (T10b): see [FEAT-0004](#feat-0004-recommendation-statistics-r22-and-the-statistics-read). FEAT-0008 (Store API) was measured on 2026-11-26: see [FEAT-0008](#feat-0008-store-api-r17).
+Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end. FEAT-0004 (recommendation statistics) was measured on 2026-11-24, the statistics read again on 2026-11-25 after the monthly totals (T10b): see [FEAT-0004](#feat-0004-recommendation-statistics-r22-and-the-statistics-read). FEAT-0008 (Store API) was measured on 2026-11-26: see [FEAT-0008](#feat-0008-store-api-r17). FEAT-0009 (rule-based candidate search through OpenSearch) was measured on 2026-11-26 on 50,000 products with OpenSearch and again on 10,000 products without it: see [FEAT-0009](#feat-0009-rule-based-recommendations-through-opensearch-r7-r8-r9).
 
 ## Result
 
@@ -404,6 +404,142 @@ The baselines match FEAT-0004's run 3 within 3 ms, and the storefront deltas of 
 ### Cleanup
 
 `seed-catalogue.php remove` deleted the seed, the orders placed by `order-tracking` and `api-order`, and the perf customer; the measurement deleted the session rows of its tokens. Afterwards `mn_recommendation_api_session`, `mn_recommendation_daily_stat` and `mn_recommendation_order_line_origin` were empty, no `MNPERF` product or setup was left, `.env.local` was back to its previous (empty) content, and the shop back in `APP_ENV=dev` (cache cleared, PHP-FPM master restarted).
+
+## FEAT-0009: rule-based recommendations through OpenSearch (R7, R8, R9)
+
+- **R7:** while OpenSearch is in use, rule-based recommendations send no product candidate search to the database.
+- **R8:** on 50,000 products and 50,000 orders with OpenSearch on, a page with one rule-based placement (with a price-range rule) takes at most 100 ms more median server time than the same page without it: cart, off-canvas cart and confirm page (10 products, logged-in customer), product page, Store API cart placement. Tolerance (owner decision): `pass` ≤ +100 ms, `tol` ≤ +110 ms. The harness judged the R8 cases with `toleranceMs` 0 (strictly ≤ +100 ms), so its `pass` is the stricter verdict; the 10 ms tolerance was never needed.
+- **R9:** without OpenSearch nothing changes; R28 is still met on 10,000 products, and no case is more than 10 ms worse than the documented run unless baseline drift explains it.
+
+Measured on 2026-11-26 between 17:44 and 18:00 (CET; the harness logs UTC), in one exclusive slot of the test shop. The harness is `tests/perf/measure.php` as of commit `81a4028` (the file was last changed in `d045587`; the working tree was clean, and the plugin copy in the shop had the same file contents as the repository). Plugin 0.6.0.
+
+### Result: R7 and R8 met; R9's R28 part met
+
+| Requirement | Result |
+|---|---|
+| R7 (no candidate SQL with OpenSearch on) | **met**: `candidateQueries` 0 on the cart (10 products) and the product page; control with OpenSearch off: 10 and 1 |
+| R8 (≤ +100 ms on 50,000 with OpenSearch) | **met**: +65.7 to +79.1 ms on the cart paths and the Store API cart placement, +18.3 / +22.2 ms on the product page, in two runs; every case `pass`, none needed the tolerance |
+| R9 (10,000 without OpenSearch) | **R28 part met**: all 18 FEAT-0001 cases `pass`; no case more than 3.8 ms worse than the documented run. "Same results": verified in T8 (`specs/rule-based-opensearch/verification.md`) |
+
+Without OpenSearch the same 50,000-product catalogue misses R8 on every cart-path case (+201.6 to +238.3 ms, informational below): on catalogues of that size, rule-based recommendations stay within R8 because core's OpenSearch searcher serves the candidate searches.
+
+### Test shop and method
+
+- dockware test shop, Shopware 6.7.16, PHP 8.2 (PHP-FPM, OPcache 128 MB), MySQL 8.0 (`binlog_format=ROW`). Docker VM with **2 CPUs and 8 GB** memory (the VM grew from 4 to 8 GB on 2026-11-26; the CPU count stayed at 2 so the numbers compare with the sections above). 584 rules; the logged-in customer with the 10 cart products matches 226 of them.
+- **OpenSearch 2.19.4**, single node, **1 GB heap** (2 GB container limit), 1 shard, 0 replicas, on the same 2 CPUs as PHP and MySQL. Switched with `tests/opensearch/switch.sh on --no-refresh` (prod-like refresh) and `SHOPWARE_ES_THROW_EXCEPTION=1`. `es:index --no-queue` took 12.9 s (the whole `on` 22.5 s) and gave 60,181 documents, the complete product index (`seed-catalogue.php status`: `openSearch.complete: true`).
+- R8 data: `seed-catalogue.php seed --products=50000 --orders=50000` (65,000 product rows: 50,000 base products, 5,000 of them parents with 3 variants; 50,000 orders, 185,075 line items, 26,132 co-purchase pairs), in the harness's 25 leaf categories: about 2,000 base products per category, the dense case for a same-category search. Setup `MNPERF ruleBased`: same category + price ±50 %, 8 products.
+- R9 data: the default seed (10,000 base products, 13,000 rows, 50,000 orders, 185,073 line items, 40,916 co-purchase pairs: the same shape as the FEAT-0001 runs), OpenSearch off.
+- Method as in [Method](#method): N = 30 per state in 3 rounds of 10 with alternating order, 2 warm-up requests per round and state, median time to the first byte (curl inside the container), every response checked (marker present "with", absent "without"; 8 products rendered in every R8 case and every R9 case that renders products). `APP_ENV=prod` and `SHOPWARE_HTTP_CACHE_ENABLED=0` in `.env.local`; after each switch `var/cache/prod_*` deleted, `cache:clear`, PHP-FPM master restarted. The OPcache was checked from a PHP-FPM request before and after every timing run: never full, no out-of-memory restarts, at most 89.3 MB of 128 MB used.
+- R7: `--profile` (`APP_ENV=dev`, profiler), N = 2 × 1 round. `candidateQueries` counts the SQL queries titled `mn-recommendations::rule-based::candidates` (the rule-based candidate searches).
+
+### R8: 50,000 products, OpenSearch on
+
+Median server time in ms, N = 30 per state. Run 2 is the same cases again right after run 1.
+
+| Case | What | Without | With | Delta | Run 2 (without / with / delta) | R8 |
+|---|---|---:|---:|---:|---|---|
+| `cart-ruleBased` | cart, 10 products, `ruleBased` with `priceRange` | 145.6 | 224.7 | **+79.1** | 144.6 / 211.6 / **+67.0** | pass |
+| `offcanvas-ruleBased` | off-canvas cart, 10 products | 121.5 | 195.8 | **+74.2** | 120.3 / 187.1 / **+66.8** | pass |
+| `confirm-ruleBased` | confirm page, 10 products | 209.0 | 279.5 | **+70.5** | 209.5 / 277.0 / **+67.5** | pass |
+| `pdp-ruleBased-fixed` | product page, element with fixed `ruleBased` | 72.5 | 94.6 | +22.2 | 60.1 / 78.5 / +18.3 | pass |
+| `api-cart-placement` | Store API cart placement, 10 products | 91.6 | 160.4 | **+68.8** | 91.8 / 157.5 / **+65.7** | pass |
+| `cart-alsoBought-fallback` | informational: `alsoBought` falling back to `ruleBased` for 10 products | 144.4 | 218.5 | +74.1 | 144.3 / 214.2 / +69.9 | (pass) |
+| `cart-ruleBased-categoryOnly` | informational: `ruleBased` without `priceRange` | 144.1 | 207.5 | +63.4 | 144.3 / 205.3 / +61.1 | (pass) |
+
+- The largest delta is +79.1 ms, 20.9 ms below the limit. The early rough run on the same data (N = 10, two runs) gave +68.5 to +77.3 ms on the cart paths, so the margin held with N = 30.
+- The deltas are about the same as on 10,000 products with MySQL (+78.6 to +80.4 ms in the R9 run below). What a cart-path placement costs is still the 10 sequential candidate searches (now OpenSearch requests), loading the source products and the display load, and rendering 8 boxes. The price filter adds 6 to 16 ms over the category-only search (`cart-ruleBased-categoryOnly`, same runs).
+
+### R8 cases with OpenSearch off, same 50,000 catalogue (informational)
+
+| Case | Without | With | Delta | R28/R8 limit |
+|---|---:|---:|---:|---|
+| `cart-ruleBased` | 145.2 | 363.7 | +218.5 | over |
+| `offcanvas-ruleBased` | 121.0 | 330.1 | +209.1 | over |
+| `confirm-ruleBased` | 210.3 | 434.9 | +224.5 | over |
+| `pdp-ruleBased-fixed` | 60.0 | 86.3 | +26.4 | within |
+| `api-cart-placement` | 91.8 | 312.1 | +220.2 | over |
+| `cart-alsoBought-fallback` | 145.1 | 383.4 | +238.3 | over |
+| `cart-ruleBased-categoryOnly` | 145.0 | 346.6 | +201.6 | over |
+
+On MySQL each candidate search scans a category of about 2,000 base products; the profile below shows 178.9 ms of plugin SQL for the 10 searches of the cart. FEAT-0001's R28 is defined on 10,000 products, where MySQL meets it (R9).
+
+### Baselines
+
+| Request ("without") | OpenSearch on, run 1 / run 2 (50,000) | OpenSearch off (50,000) | 10,000, MySQL: R9 run | FEAT-0008 run 1 | T15b |
+|---|---:|---:|---:|---:|---:|
+| product page (`pdp-ruleBased-fixed`) | 72.5 / 60.1 | 60.0 | 59.4 | 62.0 | 79.0 |
+| cart, 10 products (`cart-ruleBased`) | 145.6 / 144.6 | 145.2 | 144.8 | 146.5 | 161.1 |
+| off-canvas, 10 products (`offcanvas-ruleBased`) | 121.5 / 120.3 | 121.0 | 120.8 | – | 133.3 |
+| confirm, 10 products (`confirm-ruleBased`) | 209.0 / 209.5 | 210.3 | 210.1 | – | 225.0 |
+| Store API cart placement (`api-cart-placement`) | 91.6 / 91.8 | 91.8 | – | 93.1 | – |
+
+- **OpenSearch on vs. off, 50,000:** within 1 % for every request except the product page. Run 1 misses the planned 10 % baseline check (72.5 vs. 60.0 ms, +21 %); run 2 meets it (60.1 ms, +0.2 %). The cause wasn't established: run 2 followed run 1 without a PHP-FPM restart, and the off run and the R9 run were also first after a restart without such an outlier (60.0 and 59.4 ms). The harness keeps no per-round data, so the run can't be broken down after the fact. The early run saw a similar spread (59 to 70 ms over three runs of N = 10). The R8 verdict doesn't depend on it: the delta was +22.2 ms in run 1 and +18.3 ms in run 2.
+- **Cart vs. 10,000:** 144.6 to 145.6 ms on 50,000 (both engines) vs. 144.8 ms on 10,000 in the same slot and 146.5 ms in FEAT-0008 run 1. The pages without a placement don't get slower with the catalogue or with OpenSearch (none of them runs core's listing or search).
+
+### R7: candidate queries (`APP_ENV=dev`, `--profile`, 50,000 products)
+
+| Case | OpenSearch | Queries without → with | Plugin queries (SQL ms) | `candidateQueries` without → with |
+|---|---|---|---|---|
+| `cart-ruleBased` | on | 114 → 185 | 10 (2.9 ms) | 0 → **0** |
+| `pdp-ruleBased-fixed` | on | 105 → 121 | 10 (2.4 ms) | 0 → **0** |
+| `cart-ruleBased` | off (control) | 114 → 195 | 20 (178.9 ms) | 0 → **10** |
+| `pdp-ruleBased-fixed` | off (control) | 105 → 122 | 11 (14.7 ms) | 0 → **1** |
+
+With OpenSearch on, the plugin's remaining 10 queries on the cart are the setup and placement-setting reads, the source load (4), the excluded-parents aggregation and the display load (3). The price rule ids query (1) also stays on MySQL but isn't counted as a plugin query. All of them stay on MySQL by design; this setup runs no option queries.
+
+### R9: 10,000 products, OpenSearch off
+
+The 18 FEAT-0001 cases, `APP_ENV=prod`, N = 30 per state. "T15b" is the documented run ([Results](#results-app_envprod-representative-after-t15b)); "Change" is this delta minus that one (positive = worse).
+
+| Case | Without | With | Delta | T15b delta | Change | R28 |
+|---|---:|---:|---:|---:|---:|---|
+| `pdp-ruleBased-fixed` | 59.4 | 77.3 | +17.9 | +17.2 | +0.7 | pass |
+| `pdp-alsoBought-fixed` | 58.8 | 79.6 | +20.8 | +21.5 | −0.7 | pass |
+| `pdp-assigned` | 59.3 | 81.7 | +22.4 | +23.5 | −1.1 | pass |
+| `pdp-variant-alsoBought` | 62.8 | 82.9 | +20.1 | +20.6 | −0.5 | pass |
+| `pdp-recentlyViewed-element` | 58.6 | 59.5 | +0.8 | +0.8 | 0.0 | pass |
+| `widget-pdp-recentlyViewed` | 16.0 ¹ | 31.0 | +15.0 | +21.9 | −6.9 | pass |
+| `cart-alsoBought` | 145.0 | 154.8 | +9.8 | +10.9 | −1.1 | pass |
+| `cart-alsoBought-fallback` | 145.0 | 228.2 | +83.2 | +79.4 | **+3.8** | pass |
+| `cart-ruleBased` | 144.8 | 223.4 | +78.6 | +78.6 | 0.0 | pass |
+| `cart-ruleBased-categoryOnly` | 145.2 | 216.4 | +71.3 | +71.7 | −0.4 | pass |
+| `offcanvas-alsoBought` | 121.1 | 131.6 | +10.5 | +10.7 | −0.2 | pass |
+| `offcanvas-ruleBased` | 120.8 | 200.5 | +79.7 | +78.7 | +1.0 | pass |
+| `offcanvas-alsoBought-1` | 91.1 | 112.9 | +21.8 | +22.3 | −0.5 | pass |
+| `confirm-alsoBought` | 210.1 | 221.0 | +10.9 | +10.4 | +0.5 | pass |
+| `confirm-ruleBased` | 210.1 | 290.5 | +80.4 | +77.7 | **+2.7** | pass |
+| `category-auto` | 78.5 | 78.5 | 0.0 | +0.2 | −0.2 | pass |
+| `pdp-auto` | 59.3 | 59.1 | −0.2 | −1.2 | +1.0 | pass |
+| `widget-auto` | 16.1 ¹ | 30.2 | +14.1 | +21.9 | −7.8 | pass |
+
+¹ Baseline: the same widget request without consent (204), as above.
+
+- Every case meets R28. The worst change is +3.8 ms (`cart-alsoBought-fallback`), within the 10 ms tolerance; the widget deltas are back at FEAT-0008's level (+14.3 ms there).
+- The baselines are 7 to 25 % faster than T15b's (product page 59.4 vs. 79.0 ms, cart 144.8 vs. 161.1 ms, confirm page 210.1 vs. 225.0 ms), which was the slow run noted under [Results](#results-app_envprod-representative-after-t15b), and within 5 % of FEAT-0008 run 1 (62.0, 146.5, 211.4 ms for the product page, cart and confirm page). So the shop was in its usual state; nothing in the deltas needed the drift as an explanation.
+- That the candidate lists themselves are unchanged without OpenSearch (R9's "same results") is checked by the integration suites with OpenSearch off (T8), not by this measurement.
+
+### Binary log and disk
+
+| | Start of slot (50,000 seed) | After the 50,000 measurements | After `remove` of the 50,000 seed | After the 10,000 seed | End (seed removed) |
+|---|---:|---:|---:|---:|---:|
+| Free disk (MySQL data directory) | 43,826 MB | 43,843 MB | 43,848 MB | 43,848 MB | **43,845 MB** |
+| Binary logs | 520,415,798 B | 531,550,887 B | 531,550,887 B | 531,550,887 B | 534,291,393 B |
+
+- `remove` of the 50,000 seed took 170 s, the 10,000 seed 66 s (co-purchase indexer 2.46 s, 40,916 pairs), both with `sql_log_bin = 0`: 0 bytes of binary log. The 14 MB the binary log grew during the slot are the measurements' own writes (sessions, carts, placement switches), which `measure.php` doesn't keep out of the binary log.
+
+### Raw results
+
+Produced by the harness version above. They live only in the test shop container's `/tmp` and in the measuring session's scratch directory, and aren't kept beyond that:
+- R8, OpenSearch on: `mn-t7-r8-on.json` (run 1), `mn-t7-r8-on-2.json` (run 2);
+- R8 cases, OpenSearch off (informational): `mn-t7-r8-off.json`;
+- R7: `mn-t7-r7-on.json`, `mn-t7-r7-off.json` (control);
+- R9: `mn-t7-r9-off.json`.
+
+Each file records `searchEngine` (`SHOPWARE_ES_ENABLED`, the throw mode, the OpenSearch version, the CPU count), the product row and order counts, and N.
+
+### Cleanup
+
+`seed-catalogue.php remove` (binlog-free) deleted the 10,000 seed after the R9 run: no `MNPERF` product, order, category, setup or layout left, and the state file gone. `switch.sh off` had already removed OpenSearch and its index after the 50,000 runs; `status` shows `state: off`. `.env.local` is back to its previous (empty) content, the shop in `APP_ENV=dev` (cache cleared, PHP-FPM master restarted), the storefront answers 200.
 
 ## Reproduce
 

@@ -1,0 +1,19 @@
+# Run metrics: FEAT-0008
+Written during the flow. Read by /retro and /evolve.
+
+## Gate edits (how much the human changed agent drafts)
+| Artifact | Lines changed | Sections changed | Main reason |
+|---|---|---|---|
+| prd.md | 1 (status line only) | none (frontmatter status) | Approved unchanged; scope was settled in the interview (owner accepted all PM proposals) |
+| architecture.md | 15 (+14/−1) | frontmatter status; Open questions (owner answers appended) | Owner accepted all 10 open questions as proposed; design unchanged |
+| tasks.md | 0 | none | Approved unchanged |
+
+## Build
+| Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
+|---|---|---|---|---|
+
+## Outcome
+- Acceptance criteria met first time:
+- Acceptance criteria needing rework:
+- Total escalations to user:
+- agent-stack plugin version: 1.0.0

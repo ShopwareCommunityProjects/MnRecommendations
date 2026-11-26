@@ -20,7 +20,12 @@
  *   baselines), and the placement's marker present "with" and absent "without", so a case that
  *   renders nothing can't pass unnoticed.
  *   --profile (APP_ENV=dev only): one more request per state, read back from the Symfony
- *   profiler: number of SQL queries, their time, and those of the plugin.
+ *   profiler: number of SQL queries, their time, and those of the plugin. candidateQueries is the
+ *   number of SQL queries titled RuleBasedType::CANDIDATES_TITLE (with the DAL's "::search-ids"
+ *   suffix; the rule-based candidate
+ *   searches; FEAT-0009 R7: 0 while OpenSearch serves them, one per source product on MySQL).
+ *   The JSON (and the first lines of the output) also record the search engine setup:
+ *   SHOPWARE_ES_ENABLED, SHOPWARE_ES_THROW_EXCEPTION, the OpenSearch version and the CPU count.
  *   The placement settings of the sales channel are set aside first (also into the state file,
  *   so `seed-catalogue.php remove` can restore them after a crash) and restored at the end.
  *
@@ -453,6 +458,37 @@ if ($mode === 'statistics') {
 }
 
 // ============================================================================================ pages
+// FEAT-0009: the search engine setup the numbers were measured with
+$candidatesTitle = defined(Mn\Recommendations\Type\RuleBased\RuleBasedType::class . '::CANDIDATES_TITLE')
+    ? (string) constant(Mn\Recommendations\Type\RuleBased\RuleBasedType::class . '::CANDIDATES_TITLE')
+    : 'mn-recommendations::rule-based::candidates'; // plugin before 0.6.0
+$cpuCount = static function (): ?int {
+    $cpuinfo = @file_get_contents('/proc/cpuinfo');
+    if (is_string($cpuinfo) && preg_match_all('/^processor\s*:/m', $cpuinfo) > 0) {
+        return (int) preg_match_all('/^processor\s*:/m', $cpuinfo);
+    }
+    $nproc = @shell_exec('nproc 2>/dev/null') ?: @shell_exec('sysctl -n hw.ncpu 2>/dev/null');
+
+    return is_string($nproc) && trim($nproc) !== '' ? (int) trim($nproc) : null;
+};
+$searchSetup = [
+    'SHOPWARE_ES_ENABLED' => getenv('SHOPWARE_ES_ENABLED') === false ? null : (string) getenv('SHOPWARE_ES_ENABLED'),
+    'SHOPWARE_ES_THROW_EXCEPTION' => getenv('SHOPWARE_ES_THROW_EXCEPTION') === false ? null : (string) getenv('SHOPWARE_ES_THROW_EXCEPTION'),
+    'openSearchVersion' => null,
+    'cpus' => $cpuCount(),
+];
+if (filter_var(getenv('SHOPWARE_ES_ENABLED') ?: '0', FILTER_VALIDATE_BOOL) && $container->has('OpenSearch\Client')) {
+    try {
+        $client = $container->get('OpenSearch\Client');
+        $info = is_object($client) && method_exists($client, 'info') ? $client->info() : null;
+        $searchSetup['openSearchVersion'] = is_array($info) && is_array($info['version'] ?? null) ? (string) ($info['version']['number'] ?? '') : null;
+    } catch (Throwable $e) {
+        $searchSetup['openSearchVersion'] = 'unreachable: ' . $e->getMessage();
+    }
+}
+$log(sprintf('Search engine: SHOPWARE_ES_ENABLED=%s, SHOPWARE_ES_THROW_EXCEPTION=%s, OpenSearch %s; %s CPUs',
+    $searchSetup['SHOPWARE_ES_ENABLED'] ?? '(unset)', $searchSetup['SHOPWARE_ES_THROW_EXCEPTION'] ?? '(unset)', $searchSetup['openSearchVersion'] ?? '-', $searchSetup['cpus'] ?? '?'));
+
 $n = max(1, (int) ($options['n'] ?? 10));
 $rounds = max(1, (int) ($options['rounds'] ?? 3));
 $baseUrl = rtrim($options['base-url'] ?? 'http://localhost', '/');
@@ -1000,9 +1036,11 @@ foreach ($cases as $name => $case) {
 /**
  * The profile of a request (APP_ENV=dev): SQL queries and their time, overall and of the plugin.
  *
- * @return array{queries: int, sqlMs: float, pluginQueries: int, pluginSqlMs: float, slowest: list<array{ms: float, sql: string}>, byTitle: array<string, int>}|null
+ * candidateQueries: the queries titled RuleBasedType::CANDIDATES_TITLE (FEAT-0009 R7).
+ *
+ * @return array{queries: int, sqlMs: float, pluginQueries: int, pluginSqlMs: float, candidateQueries: int, slowest: list<array{ms: float, sql: string}>, byTitle: array<string, int>}|null
  */
-$readProfile = static function (string $headers) use ($root): ?array {
+$readProfile = static function (string $headers) use ($root, $candidatesTitle): ?array {
     if (preg_match('/^X-Debug-Token:\s*(\S+)/mi', $headers, $match) !== 1) {
         return null;
     }
@@ -1051,6 +1089,12 @@ $readProfile = static function (string $headers) use ($root): ?array {
             'sqlMs' => round($time, 1),
             'pluginQueries' => $pluginQueries,
             'pluginSqlMs' => round($pluginTime, 1),
+            // the DAL appends the step to the title ("<title>::search-ids", "<title>::read")
+            'candidateQueries' => array_sum(array_filter(
+                $byTitle,
+                static fn (string $title): bool => $title === $candidatesTitle || str_starts_with($title, $candidatesTitle . '::'),
+                ARRAY_FILTER_USE_KEY,
+            )),
             'slowest' => array_slice($slowest, 0, 12),
             'byTitle' => $byTitle,
         ];
@@ -1149,7 +1193,8 @@ try {
             'profile' => $profiles,
         ];
         $log(sprintf('  without %.1f ms, with %.1f ms, delta %.1f ms, %d products rendered%s', $without, $with, $with - $without, (int) $rendered,
-            $profiles !== [] ? sprintf(' | queries %d -> %d (plugin %d, %.1f ms SQL)', $profiles['without']['queries'] ?? 0, $profiles['with']['queries'] ?? 0, $profiles['with']['pluginQueries'] ?? 0, $profiles['with']['pluginSqlMs'] ?? 0) : ''));
+            $profiles !== [] ? sprintf(' | queries %d -> %d (plugin %d, %.1f ms SQL; candidate queries %d -> %d)', $profiles['without']['queries'] ?? 0, $profiles['with']['queries'] ?? 0, $profiles['with']['pluginQueries'] ?? 0, $profiles['with']['pluginSqlMs'] ?? 0,
+                $profiles['without']['candidateQueries'] ?? 0, $profiles['with']['candidateQueries'] ?? 0) : ''));
     }
 } finally {
     // a failing restore must not skip the API cleanup (setup active again, session rows)
@@ -1166,6 +1211,7 @@ $summary = [
     'n' => $n * $rounds,
     'productRows' => (int) $connection->fetchOne("SELECT COUNT(*) FROM product WHERE product_number LIKE 'MNPERF-P-%'"),
     'orders' => (int) $connection->fetchOne("SELECT COUNT(*) FROM `order` WHERE order_number LIKE 'MNPERF-O-%'"),
+    'searchEngine' => $searchSetup,
     'results' => $results,
 ];
 echo PHP_EOL . sprintf("%-28s %10s %10s %10s %9s %6s\n", 'case', 'without', 'with', 'delta', 'limit', 'result');

@@ -103,6 +103,77 @@ jobs:
               working-directory: custom/plugins/MnRecommendations
               run: ../../../vendor/bin/phpunit --testsuite integration
 
+    # FEAT-0009: the integration suite with core searching products in OpenSearch. The OpenSearch
+    # suites (tests/Integration/OpenSearch) fail instead of skipping here. Written, not run yet
+    # (no remote); see CLAUDE.md.
+    integration-opensearch:
+        name: Integration tests with OpenSearch (Shopware 6.7.16)
+        runs-on: ubuntu-latest
+        services:
+            opensearch:
+                image: opensearchproject/opensearch:2.19.4
+                env:
+                    discovery.type: single-node
+                    DISABLE_SECURITY_PLUGIN: 'true'
+                    DISABLE_INSTALL_DEMO_CONFIG: 'true'
+                    OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+                ports:
+                    - 9200:9200
+                options: >-
+                    --health-cmd "curl -fs http://localhost:9200/_cluster/health"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 20
+        env:
+            SHOPWARE_ES_ENABLED: '1'
+            SHOPWARE_ES_INDEXING_ENABLED: '1'
+            OPENSEARCH_URL: http://localhost:9200
+            SHOPWARE_ES_INDEX_PREFIX: sw
+            SHOPWARE_ES_THROW_EXCEPTION: '1'
+            MN_RECOMMENDATIONS_OPENSEARCH_REQUIRED: '1'
+        steps:
+            - uses: shopware/github-actions/setup-extension@main
+              with:
+                  extensionName: MnRecommendations
+                  shopwareVersion: v6.7.16.0
+                  install: true
+                  # older releases may have known vulnerabilities; fine for a throwaway test shop
+                  allow-insecure-versions: true
+
+            # as tests/opensearch/switch.sh on: documents a test writes are searchable at once,
+            # and a single node stays green
+            - name: OpenSearch test settings
+              run: |
+                  cat > config/packages/zz_mn_opensearch_test.yaml <<'YAML'
+                  elasticsearch:
+                      refresh_after_bulk: true
+                      index_settings:
+                          number_of_shards: 1
+                          number_of_replicas: 0
+                  YAML
+                  bin/console cache:clear
+
+            - name: Example plugin (public API only)
+              run: |
+                  cp -r custom/plugins/MnRecommendations/examples/MnRecommendationsExample custom/plugins/
+                  bin/console plugin:refresh
+                  bin/console plugin:install --activate MnRecommendationsExample
+                  bin/console cache:clear
+
+            - name: Test data
+              run: php custom/plugins/MnRecommendations/tests/ci/seed.php "$PWD" >> "$GITHUB_ENV"
+
+            # after the seed: es:index creates the product index and its alias (no queue worker in CI)
+            - name: Index products in OpenSearch
+              run: |
+                  bin/console es:index --no-queue
+                  curl -fs "http://localhost:9200/_cat/aliases/sw_product?v"
+                  curl -fs "http://localhost:9200/_cat/count/sw_product?v"
+
+            - name: Integration tests
+              working-directory: custom/plugins/MnRecommendations
+              run: ../../../vendor/bin/phpunit --testsuite integration
+
     release:
         name: Release zip
         if: startsWith(github.ref, 'refs/tags/v')

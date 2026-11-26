@@ -1,4 +1,4 @@
-# Performance harness (R28, R29; FEAT-0004 R22; FEAT-0008 R17)
+# Performance harness (R28, R29; FEAT-0004 R22; FEAT-0008 R17; FEAT-0009 R7, R8)
 
 Checks that a page with one recommendation placement takes at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. FEAT-0004 adds three cases for recommendation statistics (R22: at most 10 ms with counting on) and a timing of the statistics read on about 2 million daily totals. Results and their interpretation: [`docs/performance.md`](../../docs/performance.md).
 
@@ -10,8 +10,8 @@ Run everything in the shop's container as the web server user, from the plugin d
 
 ```bash
 # 1. test data (idempotent; about 1.5 minutes in a 2-CPU dev container)
-php tests/perf/seed-catalogue.php <shop root> seed            # --products=10000 --orders=50000
-php tests/perf/seed-catalogue.php <shop root> status
+php tests/perf/seed-catalogue.php <shop root> seed            # --products=10000 --orders=50000 (no binary log, disk check: see below)
+php tests/perf/seed-catalogue.php <shop root> status          # also binary log size, free disk, OpenSearch documents vs. rows
 
 # 2. pages: N = --n × --rounds requests per state and case
 php tests/perf/measure.php <shop root> pages --n=10 --rounds=3 --json=/tmp/mn-perf-pages.json
@@ -54,7 +54,25 @@ How it is written, and why:
 - Products go through the DAL with indexing disabled; then the product indexer runs for them, without the search keyword updater (no search is measured, and it would leave dictionary rows behind that `remove` can't attribute).
 - Orders are plain DBAL multi-row inserts of `order` and `order_line_item` only: no addresses, deliveries, transactions or customers. The co-purchase indexer reads only those two tables (plus `product` and the order state), and the DAL would need minutes for 50,000 orders. Don't open these orders in the administration.
 - The co-purchase indexer runs as `mn:recommendations:index-co-purchase` at the end of the seed.
-- OpenSearch: not covered. If the shop has `SHOPWARE_ES_ENABLED=1`, run `bin/console es:index` after the seed and after `remove`.
+- OpenSearch: seed with OpenSearch off, then `tests/opensearch/switch.sh on` (it runs `es:index --no-queue`). The seed writes `product.sales` and `remove` deletes products with plain SQL, so with `SHOPWARE_ES_ENABLED=1` run `bin/console es:index --no-queue` after the seed and after `remove`; `status` then shows `openSearch.complete: true` (see [`tests/opensearch/README.md`](../opensearch/README.md)).
+
+## FEAT-0009: binary log and disk
+
+Guard: `seed`, `remove`, `seed-statistics` and `remove-statistics` refuse to run (exit 1, with the reason) unless the shop lock directory exists as the script sees it (`MN_SHOP_LOCK`, default `/tmp/mn-shop-lock`; in the dockware shop it is taken with `docker exec tier-app mkdir /tmp/mn-shop-lock`) or `MN_PERF_TEST_SHOP=1` is set (a test shop without the lock convention, for example CI). `status` always runs. `--binlog` together with `--no-binlog` exits 2.
+
+The test shop's MySQL writes a ROW binary log (`log_bin` on, `binlog_format=ROW`, 7 days). The indexers rewrite every product row several times, so the binary log of a seed is several times the data: it filled the test shop's 30 GB disk during a cancelled 100,000-product seed (13 GB of binary logs).
+
+- `seed`, `remove`, `seed-statistics` and `remove-statistics` run with `SET SESSION sql_log_bin = 0` (`--no-binlog`, the default). The co-purchase rebuild runs in the same process (no `bin/console` child) so it is covered too. No global setting changes. Without the privilege (`SUPER` or `SYSTEM_VARIABLES_ADMIN`; the dockware shop's user has it) the script prints a warning and writes the binary log; `--binlog` keeps it on deliberately. Other processes (PHP-FPM, a message consumer) still log their writes.
+- Measured on 2026-11-26 (1,000 products, 5,000 orders): `seed` + `remove` added 0 bytes of binary log; the same seed with `--binlog` added 57 MB.
+- `seed` checks the free disk space of MySQL's data directory (as this process sees it; the shop root if it can't) against an estimate for the products and orders still missing: about 90 kB per base product, 12 kB per order, 12 kB per OpenSearch document when `SHOPWARE_ES_ENABLED` is on, times 3 when the binary log is written, plus 1 GB. 50,000 products and orders: 6.1 GB. It refuses to start when the estimate exceeds the free space. `--free-disk-mb=<n>` uses n MB as the free space (to test the check: `seed --products=50000 --free-disk-mb=5000` refuses), `--no-disk-check` skips it. The per-product figures are conservative planning values; FEAT-0009 T3 records the real ones for 50,000.
+- InnoDB doesn't give the disk back after `remove`: the files keep their size and later seeds reuse the space.
+- `status` prints `binaryLogBytes` (sum of `SHOW BINARY LOGS`, `null` if off or not readable) and `freeDisk`.
+
+## FEAT-0009: OpenSearch in the measurement
+
+- `--profile` adds `candidateQueries` per state: the SQL queries titled `RuleBasedType::CANDIDATES_TITLE` (`mn-recommendations::rule-based::candidates`; the DAL adds `::search-ids`). R7: 0 while OpenSearch serves the rule-based candidate searches, one per source product on MySQL (`cart-ruleBased`: 10 "with", 0 "without"; product page: 1). Measured on 2026-11-26 on a 1,000-product seed: OpenSearch off 0 → 10, on 0 → 0.
+- The JSON's `searchEngine` and the first output line record `SHOPWARE_ES_ENABLED`, `SHOPWARE_ES_THROW_EXCEPTION`, the OpenSearch version (asked from the server when enabled) and the CPU count.
+- Switch OpenSearch with `tests/opensearch/switch.sh on --no-refresh` for timing runs (prod-like refresh), inside the shop lock; end with `off`.
 
 ## How `measure.php pages` measures
 

@@ -3,11 +3,33 @@
 /*
  * Performance test data for R28/R29 (see tests/perf/README.md). Never run it in a live shop.
  *
- *   php tests/perf/seed-catalogue.php <shop root> seed [--products=10000] [--orders=50000]
+ *   php tests/perf/seed-catalogue.php <shop root> seed [--products=10000] [--orders=50000] [--free-disk-mb=<n>] [--no-disk-check]
  *   php tests/perf/seed-catalogue.php <shop root> status
  *   php tests/perf/seed-catalogue.php <shop root> remove
  *   php tests/perf/seed-catalogue.php <shop root> seed-statistics [--stat-setups=100] [--stat-channels=5] [--stat-days=395] [--attributed=10]
  *   php tests/perf/seed-catalogue.php <shop root> remove-statistics
+ *
+ * Test shop guard: every mode except status refuses to run unless the shop lock directory exists
+ * (MN_SHOP_LOCK, default /tmp/mn-shop-lock, as seen by this process) or MN_PERF_TEST_SHOP=1 is set.
+ * --binlog together with --no-binlog exits 2.
+ *
+ * Binary log (FEAT-0009): every mode that writes runs with SET SESSION sql_log_bin = 0 (--no-binlog,
+ * the default), including the co-purchase rebuild, which runs in this process for that reason. The
+ * indexers rewrite every product row several times, and with binlog_format=ROW the binary log grows
+ * to several times the data (it filled the test shop's disk during a 100,000-product seed).
+ * Without the privilege (SUPER or SYSTEM_VARIABLES_ADMIN) it prints a warning and writes the binary
+ * log; --binlog keeps it on deliberately. No global setting is changed.
+ *
+ * Disk check (seed): before writing, the free space of MySQL's data directory (as seen from this
+ * process; the shop root if that isn't readable) is compared with an estimate for the products and
+ * orders still missing (and their OpenSearch documents when SHOPWARE_ES_ENABLED is on; times
+ * MN_PERF_BINLOG_FACTOR when the binary log is written). The seed refuses to start if the estimate
+ * exceeds the free space. --free-disk-mb=<n> uses n MB as the free space instead (to test the check),
+ * --no-disk-check skips it.
+ *
+ * status also prints the binary log size, the free disk space and, when SHOPWARE_ES_ENABLED is on,
+ * the product index's document count against the product rows core indexes (live rows with a
+ * sales channel visibility, without parents of variants), for all products and the perf products.
  *
  * seed (idempotent: creates only what is missing; run it again after an interruption):
  *   - categories "MNPERF Catalogue" > 5 groups > 25 leaves under the first storefront's navigation;
@@ -75,17 +97,51 @@ const MN_PERF_LEAVES = 25;
 const MN_PERF_VARIANT_EVERY = 10;
 const MN_PERF_VARIANTS = 3;
 const MN_PERF_CUSTOMER_EMAIL = 'mn-perf@example.com';
+// Disk estimate (bytes) per base product (with its share of variants, prices, translations,
+// categories, visibilities and indexes), per order (with about 3.7 line items), per OpenSearch
+// document, plus a fixed reserve; the binary log factor applies when the binary log is written.
+// Conservative values (50,000 products and orders: about 6 GB, the FEAT-0009 planning figure).
+// Observed on 2026-11-26: a 1,000-product / 5,000-order seed wrote 57 MB of ROW binary log, and
+// 0 bytes with sql_log_bin = 0; the table growth itself was below what free disk can resolve
+// (InnoDB reused freed pages). FEAT-0009 T3 records the real figures for 50,000.
+const MN_PERF_BYTES_PER_PRODUCT = 90_000;
+const MN_PERF_BYTES_PER_ORDER = 12_000;
+const MN_PERF_BYTES_PER_DOCUMENT = 12_000;
+const MN_PERF_DISK_RESERVE = 1_000_000_000;
+const MN_PERF_BINLOG_FACTOR = 3;
 
 $root = $argv[1] ?? '';
 $mode = $argv[2] ?? 'status';
 if ($root === '' || !is_file($root . '/vendor/autoload.php') || !in_array($mode, ['seed', 'status', 'remove', 'seed-statistics', 'remove-statistics'], true)) {
-    fwrite(STDERR, "Usage: php tests/perf/seed-catalogue.php <shop root> seed|status|remove|seed-statistics|remove-statistics [--products=10000] [--orders=50000]\n");
+    fwrite(STDERR, "Usage: php tests/perf/seed-catalogue.php <shop root> seed|status|remove|seed-statistics|remove-statistics [--products=10000] [--orders=50000] [--no-binlog|--binlog] [--free-disk-mb=<n>] [--no-disk-check]\n");
     exit(2);
 }
 $options = [];
+$flags = [];
 foreach (array_slice($argv, 3) as $argument) {
-    if (preg_match('/^--(products|orders|stat-setups|stat-channels|stat-days|attributed)=(\d+)$/', $argument, $match) === 1) {
+    if (preg_match('/^--(products|orders|stat-setups|stat-channels|stat-days|attributed|free-disk-mb)=(\d+)$/', $argument, $match) === 1) {
         $options[$match[1]] = (int) $match[2];
+    } elseif (preg_match('/^--(no-binlog|binlog|no-disk-check)$/', $argument, $match) === 1) {
+        $flags[$match[1]] = true;
+    } else {
+        fwrite(STDERR, 'Unknown option ' . $argument . PHP_EOL);
+        exit(2);
+    }
+}
+if (isset($flags['binlog'], $flags['no-binlog'])) {
+    fwrite(STDERR, "--binlog and --no-binlog contradict each other.\n");
+    exit(2);
+}
+// a test shop only: every writing mode needs the shop lock of the test slot (LRN-0003) or an explicit opt-in
+if ($mode !== 'status') {
+    $lock = getenv('MN_SHOP_LOCK') ?: '/tmp/mn-shop-lock';
+    if (!is_dir($lock) && getenv('MN_PERF_TEST_SHOP') !== '1') {
+        fwrite(STDERR, sprintf(
+            "Refusing to %s: this script writes test data (and switches the binary log off for its session) and is meant for a test shop only.\n"
+            . "Take the shop lock %s first (the slot rule for the shared test shop), or set MN_PERF_TEST_SHOP=1 in a test shop without that lock (CI). MN_SHOP_LOCK names another lock directory.\n",
+            $mode, $lock,
+        ));
+        exit(1);
     }
 }
 $productCount = $options['products'] ?? 10_000;
@@ -143,6 +199,69 @@ $console = static function (string $command) use ($root): int {
 
     return $exitCode;
 };
+// the co-purchase rebuild in this process: same connection, so it runs without binary log too
+$indexCoPurchase = static function () use ($kernel, $salesChannelId): int {
+    $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
+    $application->setAutoExit(false);
+
+    return $application->run(
+        new Symfony\Component\Console\Input\ArrayInput(['command' => IndexCoPurchaseCommand::NAME, '--sales-channel-id' => [$salesChannelId]]),
+        new Symfony\Component\Console\Output\ConsoleOutput(),
+    );
+};
+
+/** @return array{bytes: int|null, path: string} free space where MySQL keeps its data (as far as this process can see) */
+$freeDisk = static function () use ($connection, $root): array {
+    $datadir = $connection->fetchOne('SELECT @@datadir');
+    if (is_string($datadir) && $datadir !== '') {
+        $free = @disk_free_space($datadir);
+        if ($free !== false) {
+            return ['bytes' => (int) $free, 'path' => $datadir];
+        }
+    }
+    $free = @disk_free_space($root);
+
+    return ['bytes' => $free === false ? null : (int) $free, 'path' => $root . ' (MySQL data directory not visible here)'];
+};
+/** total size of the binary logs, null if the binary log is off or not readable */
+$binaryLogBytes = static function () use ($connection): ?int {
+    try {
+        if ((int) $connection->fetchOne('SELECT @@GLOBAL.log_bin') !== 1) {
+            return null;
+        }
+
+        return array_sum(array_map(static fn (array $row): int => (int) ($row['File_size'] ?? 0), $connection->fetchAllAssociative('SHOW BINARY LOGS')));
+    } catch (Throwable) {
+        return null;
+    }
+};
+$openSearchEnabled = filter_var(getenv('SHOPWARE_ES_ENABLED') ?: '0', FILTER_VALIDATE_BOOL);
+$mb = static fn (?int $bytes): string => $bytes === null ? 'unknown' : number_format($bytes / 1_000_000) . ' MB';
+
+// binary log: off for this session in every mode that writes (the default; --binlog keeps it)
+$binlogWritten = false;
+if ($mode !== 'status') {
+    $logBin = (int) $connection->fetchOne('SELECT @@GLOBAL.log_bin');
+    if ($logBin !== 1) {
+        $log('MySQL\'s binary log is off.');
+    } elseif (isset($flags['binlog'])) {
+        $binlogWritten = true;
+        $log('Writing with binary log (--binlog).');
+    } else {
+        try {
+            $connection->executeStatement('SET SESSION sql_log_bin = 0');
+            if ((int) $connection->fetchOne('SELECT @@SESSION.sql_log_bin') !== 0) {
+                throw new RuntimeException('sql_log_bin is still 1');
+            }
+            $log('Writing without binary log (SET SESSION sql_log_bin = 0).');
+        } catch (Throwable $e) {
+            $binlogWritten = true;
+            fwrite(STDERR, '[' . date('H:i:s') . '] WARNING: the binary log can\'t be switched off for this session (' . $e->getMessage() . '). '
+                . 'This needs SUPER or SYSTEM_VARIABLES_ADMIN; the writes now go to the binary log (binlog_format '
+                . (string) $connection->fetchOne('SELECT @@GLOBAL.binlog_format') . '), which needs about ' . MN_PERF_BINLOG_FACTOR . ' times the data in free disk.' . PHP_EOL);
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------------------------
 if ($mode === 'status') {
@@ -159,7 +278,44 @@ if ($mode === 'status') {
         'orderLineOrigins' => $connection->fetchOne('SELECT COUNT(*) FROM mn_recommendation_order_line_origin'),
         'perfCustomerOrders' => $connection->fetchOne('SELECT COUNT(*) FROM order_customer WHERE email = :email', ['email' => MN_PERF_CUSTOMER_EMAIL]),
         'stateFile' => is_file($stateFile),
+        'binaryLogBytes' => $binaryLogBytes(),
+        'freeDisk' => $freeDisk(),
     ];
+    if ($openSearchEnabled) {
+        // documents in the product index vs. the rows core's indexer writes: live rows with a
+        // visibility, without parents of variants unless they are displayed (the condition of
+        // ElasticsearchProductDefinition::fetchProducts() in 6.7.16)
+        $indexable = 'SELECT COUNT(*) FROM product p WHERE p.version_id = :live
+            AND (p.child_count = 0 OR p.parent_id IS NOT NULL OR JSON_EXTRACT(p.variant_listing_config, "$.displayParent") = 1)
+            AND EXISTS (SELECT 1 FROM product_visibility v WHERE v.product_id = p.visibilities AND v.product_version_id = p.version_id)';
+        $live = ['live' => Uuid::fromHexToBytes(Defaults::LIVE_VERSION)];
+        try {
+            $client = $container->get(OpenSearch\Client::class);
+            $helper = $container->get(Shopware\Elasticsearch\Framework\ElasticsearchHelper::class);
+            $definition = $container->get(Shopware\Core\Content\Product\ProductDefinition::class);
+            assert($client instanceof OpenSearch\Client && $helper instanceof Shopware\Elasticsearch\Framework\ElasticsearchHelper && $definition instanceof Shopware\Core\Content\Product\ProductDefinition);
+            $alias = $helper->getIndexName($definition);
+            $count = static function (array $body) use ($client, $alias): int {
+                $response = $client->count(['index' => $alias, 'body' => $body]);
+
+                return (int) (is_array($response) ? ($response['count'] ?? -1) : -1);
+            };
+            $documents = $count(['query' => ['match_all' => new stdClass()]]);
+            $perfDocuments = $count(['query' => ['prefix' => ['productNumber' => 'mnperf-p-']]]);
+            $rows = (int) $connection->fetchOne($indexable, $live);
+            $perfRows = (int) $connection->fetchOne($indexable . " AND p.product_number LIKE 'MNPERF-P-%'", $live);
+            $status['openSearch'] = [
+                'alias' => $alias,
+                'documents' => $documents,
+                'indexableProductRows' => $rows,
+                'perfDocuments' => $perfDocuments,
+                'perfIndexableProductRows' => $perfRows,
+                'complete' => $documents === $rows && $perfDocuments === $perfRows,
+            ];
+        } catch (Throwable $e) {
+            $status['openSearch'] = ['error' => $e->getMessage()];
+        }
+    }
     echo json_encode($status, JSON_PRETTY_PRINT) . PHP_EOL;
     exit(0);
 }
@@ -480,7 +636,7 @@ if ($mode === 'remove') {
     }
 
     $log('Rebuilding the co-purchase pairs without the perf orders');
-    $console(IndexCoPurchaseCommand::NAME . ' --sales-channel-id=' . $salesChannelId);
+    $indexCoPurchase();
 
     if (is_file($stateFile)) {
         unlink($stateFile);
@@ -535,6 +691,26 @@ if ($mode === 'remove') {
 // --------------------------------------------------------------------------------------------- seed
 $started = microtime(true);
 $liveVersion = Uuid::fromHexToBytes(Defaults::LIVE_VERSION);
+
+// disk check: only what is still missing (the seed is idempotent)
+$missingProducts = max(0, $productCount - (int) $connection->fetchOne("SELECT COUNT(*) FROM product WHERE product_number LIKE 'MNPERF-P-%' AND parent_id IS NULL"));
+$missingOrders = max(0, $orderCount - (int) $connection->fetchOne("SELECT COUNT(*) FROM `order` WHERE order_number LIKE 'MNPERF-O-%'"));
+$estimate = (int) (($missingProducts * MN_PERF_BYTES_PER_PRODUCT + $missingOrders * MN_PERF_BYTES_PER_ORDER) * ($binlogWritten ? MN_PERF_BINLOG_FACTOR : 1)
+    + ($openSearchEnabled ? $missingProducts * (1 + MN_PERF_VARIANTS / MN_PERF_VARIANT_EVERY) * MN_PERF_BYTES_PER_DOCUMENT : 0)
+    + MN_PERF_DISK_RESERVE);
+$disk = isset($options['free-disk-mb']) ? ['bytes' => $options['free-disk-mb'] * 1_000_000, 'path' => '--free-disk-mb'] : $freeDisk();
+$log(sprintf('Disk: %s free (%s); estimated need %s for %d base products and %d orders%s%s',
+    $mb($disk['bytes']), $disk['path'], $mb($estimate), $missingProducts, $missingOrders,
+    $binlogWritten ? ', with binary log' : '', $openSearchEnabled ? ', with OpenSearch documents' : ''));
+if (isset($flags['no-disk-check'])) {
+    $log('Disk check skipped (--no-disk-check).');
+} elseif ($disk['bytes'] === null) {
+    fwrite(STDERR, "Free disk space unknown; run with --no-disk-check to seed anyway.\n");
+    exit(1);
+} elseif ($estimate > $disk['bytes']) {
+    fwrite(STDERR, sprintf("Refusing to seed: the estimated need (%s) exceeds the free disk space (%s). Free disk, seed fewer products, or run with --no-binlog where permitted.\n", $mb($estimate), $mb($disk['bytes'])));
+    exit(1);
+}
 
 $channel = $connection->fetchAssociative(
     'SELECT LOWER(HEX(navigation_category_id)) AS nav, LOWER(HEX(currency_id)) AS currency, LOWER(HEX(language_id)) AS language,
@@ -975,10 +1151,11 @@ if ($existingIds('customer', [$customerId]) === []) {
 }
 
 // co-purchase pairs
-// the command as a merchant runs it; the time includes booting the console (about 0.1 s)
+// the command as a merchant runs it, in this process (binary log off for the session); the time
+// doesn't include booting a console any more (about 0.1 s before FEAT-0009)
 $log('Running ' . IndexCoPurchaseCommand::NAME . ' for the storefront channel');
 $indexStarted = microtime(true);
-if ($console(IndexCoPurchaseCommand::NAME . ' --sales-channel-id=' . $salesChannelId) !== 0) {
+if ($indexCoPurchase() !== 0) {
     throw new RuntimeException('The co-purchase indexer failed.');
 }
 $indexSeconds = microtime(true) - $indexStarted;
@@ -1026,3 +1203,9 @@ file_put_contents($stateFile, json_encode($state, JSON_PRETTY_PRINT | JSON_THROW
 chmod($stateFile, 0600);
 
 $log(sprintf('Seed done in %.0f s: %d product rows, %d orders. State: %s', microtime(true) - $started, $state['productCount'], $state['orderCount'], $stateFile));
+$log(sprintf('Binary log: session sql_log_bin = %s; binary logs now %s; free disk %s.',
+    (string) $connection->fetchOne('SELECT @@SESSION.sql_log_bin'), $mb($binaryLogBytes()), $mb($freeDisk()['bytes'])));
+if ($openSearchEnabled) {
+    // product.sales and the variant data were written with plain SQL: the documents are stale
+    $log('OpenSearch is on: run bin/console es:index --no-queue now (product.sales was written with SQL), then check `status`.');
+}

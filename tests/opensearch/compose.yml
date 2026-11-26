@@ -1,0 +1,28 @@
+# OpenSearch for the shared test shop (FEAT-0009). Started and removed by tests/opensearch/switch.sh,
+# only inside a locked shop slot; never run it next to a live shop. See tests/opensearch/README.md.
+#
+# The container joins the shop container's network namespace (network_mode "container:"), so the
+# shop reaches it at http://127.0.0.1:9200 and no port is published on the host. The shop container
+# itself is not changed (no network is attached to it). Its index lives in the container layer and
+# is removed with the container: `switch.sh on` always indexes from scratch.
+name: mn-opensearch
+
+services:
+    opensearch:
+        image: opensearchproject/opensearch:${MN_OPENSEARCH_VERSION:-2.19.4}
+        container_name: ${MN_OPENSEARCH_CONTAINER:-mn-opensearch}
+        network_mode: container:${MN_SHOP_CONTAINER:-tier-app}
+        environment:
+            discovery.type: single-node
+            # test only: no TLS, no users
+            DISABLE_SECURITY_PLUGIN: 'true'
+            DISABLE_INSTALL_DEMO_CONFIG: 'true'
+            # heap 1 GB (architecture: test environment); the limit leaves room for off-heap memory
+            OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+            bootstrap.memory_lock: 'false'
+        ulimits:
+            nofile:
+                soft: 65536
+                hard: 65536
+        mem_limit: 2g
+        restart: 'no'

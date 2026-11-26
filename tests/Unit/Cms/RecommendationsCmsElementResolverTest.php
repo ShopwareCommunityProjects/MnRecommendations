@@ -14,6 +14,7 @@ use Mn\Recommendations\Core\SetupLoader;
 use Mn\Recommendations\Core\TypeRegistry;
 use Mn\Recommendations\Entity\Setup\SetupCollection;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
+use Mn\Recommendations\StoreApi\ResultPresenter;
 use Mn\Recommendations\Tests\Unit\Assignment\StaticAssignmentSource;
 use Mn\Recommendations\Tests\Unit\Core\Double\FakeType;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -381,7 +382,8 @@ class RecommendationsCmsElementResolverTest extends TestCase
             new FakeType('ruleBased', requiresSource: true),
         ]);
 
-        return new RecommendationsCmsElementResolver($service, $setupLoader, $types, new AssignmentResolver($source), $tagCollector);
+        // the Store API branch is covered by tests/Integration/StoreApi/CmsElementTest
+        return new RecommendationsCmsElementResolver($service, $setupLoader, $types, new AssignmentResolver($source), $tagCollector, $this->createMock(ResultPresenter::class));
     }
 
     private function createSetup(string $type, bool $active = true, bool $excludeInCart = false, ?string $id = null): string

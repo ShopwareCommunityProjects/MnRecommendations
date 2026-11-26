@@ -14,6 +14,8 @@ Written during the flow. Read by /retro and /evolve.
 | T1 | 2 | no | yes: purge handler argument wired from store-api.php (accepted); new column `consent_stated` (accepted); clock wired to global clock | no |
 | T4 | 2 | no | yes: malformed application/json gets core's 400 (contract wording to T7); flood counter counts valid events; optional subscriber ctor args | no |
 | T3 | 2 | no | yes: storefront half of R9 via RecommendationService instead of a storefront request (accepted); T1 store extended (recordGuestView, nullable transfer customer) under orchestrator exception | yes (approved exception: T1's ApiSessionStore.php and ApiSessionStoreTest.php) |
+| T5 | 2 | no | yes: box settings on every recommendation; two lookup queries; 0.4.0 placeholder fields removed from Store API items; closeout filter | no |
+| T2 | 2 | no | yes: empty cart keeps box settings; inactive setup presented as unknown; variant sources mapped to parents | no |
 
 ## Outcome
 - Acceptance criteria met first time:

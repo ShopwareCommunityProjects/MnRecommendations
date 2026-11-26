@@ -10,6 +10,10 @@ use Mn\Recommendations\Core\RecommendationService;
 use Mn\Recommendations\Core\SetupLoader;
 use Mn\Recommendations\Core\TypeRegistry;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
+use Mn\Recommendations\StoreApi\ResultPresenter;
+use Mn\Recommendations\StoreApi\StoreApiScope;
+use Mn\Recommendations\StoreApi\Struct\ElementItemStruct;
+use Mn\Recommendations\StoreApi\Struct\ElementStruct;
 use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotEntity;
 use Shopware\Core\Content\Cms\DataResolver\CriteriaCollection;
 use Shopware\Core\Content\Cms\DataResolver\Element\AbstractCmsElementResolver;
@@ -48,6 +52,14 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * RECENTLY_VIEWED_ATTRIBUTE, so the automatic recently-viewed block doesn't
  * appear on the same page (R29).
  *
+ * Store API CMS responses (StoreApiScope, FEAT-0008 R4): the slot data is an
+ * ElementStruct instead of RecommendationsElementData. Placeholders become
+ * `deferred` items without products (loaded per shopper through the setup
+ * route, so the cached response stays the same for every shopper), direct
+ * results become `direct` items with a RecommendationStruct (products as
+ * Store API products, the element's box settings). Both branches take the
+ * same decisions (decide()); the storefront output is unchanged.
+ *
  * @internal
  */
 class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
@@ -75,6 +87,7 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
         private readonly TypeRegistry $types,
         private readonly AssignmentResolver $assignments,
         private readonly CacheTagCollector $cacheTagCollector,
+        private readonly ResultPresenter $presenter,
     ) {
     }
 
@@ -115,9 +128,10 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
             $setupIds = $setupId !== null && Uuid::isValid($setupId) ? [$setupId] : [];
         }
 
+        $storeApi = StoreApiScope::isStoreApiRequest($resolverContext->getRequest());
         $items = [];
         foreach ($this->setupLoader->loadMany($setupIds, $context) as $setup) {
-            $item = $this->item($setup, $product, $context);
+            $item = $storeApi ? $this->storeApiItem($setup, $product, $layout, $context) : $this->item($setup, $product, $context);
             if ($item === null) {
                 continue;
             }
@@ -127,6 +141,20 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
             }
         }
 
+        if ($storeApi) {
+            /** @var list<ElementItemStruct> $items */
+            $slot->setData(new ElementStruct(
+                $source === self::SOURCE_ASSIGNED ? self::SOURCE_ASSIGNED : self::SOURCE_FIXED,
+                $presentation,
+                $layout,
+                $this->presenter->countingEnabled($context),
+                $items,
+            ));
+
+            return;
+        }
+
+        /** @var list<RecommendationsElementItem> $items */
         $slot->setData(new RecommendationsElementData($items, $layout, $presentation));
     }
 
@@ -172,7 +200,23 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
         return $heading !== null && $heading !== '' ? $heading : null;
     }
 
-    private function item(SetupEntity $setup, ?ProductEntity $product, SalesChannelContext $context): ?RecommendationsElementItem
+    /**
+     * The element's decision for one setup, shared by the storefront and Store
+     * API branches and the assigned-setups Store API route:
+     * - null: show nothing (inactive setup, unknown or unavailable type, or a
+     *   type that needs a source product without one);
+     * - `deferred` true: shopper-specific (type, or exclude in cart); the
+     *   storefront renders a placeholder, the Store API a `deferred` item;
+     * - otherwise the result of `request` is shown directly.
+     *
+     * The request has the current product and, for variants, the parent as
+     * source (resolved Q4). Adds the setup's cache tag.
+     *
+     * @internal
+     *
+     * @return array{deferred: bool, request: RecommendationRequest}|null
+     */
+    public function decide(SetupEntity $setup, ?ProductEntity $product, SalesChannelContext $context): ?array
     {
         // the decision below depends on the setup (active, type, exclusions)
         $this->cacheTagCollector->addTag(RecommendationCacheInvalidator::setupTag($setup->getId()));
@@ -188,31 +232,67 @@ class RecommendationsCmsElementResolver extends AbstractCmsElementResolver
             return null;
         }
 
-        $productId = $product?->getId();
-        $parentId = $product?->getParentId();
+        $request = new RecommendationRequest($setup->getId(), self::PLACEMENT);
+        if ($product !== null) {
+            // variants: the parent is the source (resolved Q4), the variant the current product
+            $request = $request->withCurrentProductId($product->getId())->withSourceProductIds([$product->getParentId() ?? $product->getId()]);
+        }
 
-        if ($type->isShopperSpecific() || $setup->getExcludeInCart()) {
+        return ['deferred' => $type->isShopperSpecific() || $setup->getExcludeInCart(), 'request' => $request];
+    }
+
+    private function item(SetupEntity $setup, ?ProductEntity $product, SalesChannelContext $context): ?RecommendationsElementItem
+    {
+        $decision = $this->decide($setup, $product, $context);
+        if ($decision === null) {
+            return null;
+        }
+
+        if ($decision['deferred']) {
             return RecommendationsElementItem::placeholder(
                 $setup->getId(),
                 $setup->getType(),
-                $productId,
-                $parentId,
+                $product?->getId(),
+                $product?->getParentId(),
                 $setup->getType() === self::RECENTLY_VIEWED_TYPE ? self::RECENTLY_VIEWED_CONSENT_COOKIE : null,
                 $this->heading($setup),
             );
         }
 
-        $request = new RecommendationRequest($setup->getId(), self::PLACEMENT);
-        if ($productId !== null) {
-            // variants: the parent is the source (resolved Q4), the variant the current product
-            $request = $request->withCurrentProductId($productId)->withSourceProductIds([$parentId ?? $productId]);
-        }
-
-        $result = $this->recommendations->recommend($request, $context);
+        $result = $this->recommendations->recommend($decision['request'], $context);
         if ($result->isEmpty()) {
             return null;
         }
 
         return RecommendationsElementItem::direct($result, $setup->getId(), $setup->getType());
+    }
+
+    /**
+     * The Store API item: `deferred` without products, or `direct` with the
+     * result and the box settings the storefront renders: the element's, else
+     * those of the result (set by a RecommendationsLoadedEvent listener).
+     */
+    private function storeApiItem(SetupEntity $setup, ?ProductEntity $product, LayoutOptions $layout, SalesChannelContext $context): ?ElementItemStruct
+    {
+        $decision = $this->decide($setup, $product, $context);
+        if ($decision === null) {
+            return null;
+        }
+
+        if ($decision['deferred']) {
+            return ElementItemStruct::deferred($setup->getId(), $setup->getType(), $this->heading($setup));
+        }
+
+        $result = $this->recommendations->recommend($decision['request'], $context);
+        if ($result->isEmpty()) {
+            return null;
+        }
+
+        return ElementItemStruct::direct(
+            $setup->getId(),
+            $setup->getType(),
+            // the element's settings, else those a listener set (as the template's `boxSettings ?? result.boxSettings`, ADR-0012)
+            $this->presenter->present($result->withBoxSettings($layout->boxSettings ?? $result->getBoxSettings()), $context),
+        );
     }
 }

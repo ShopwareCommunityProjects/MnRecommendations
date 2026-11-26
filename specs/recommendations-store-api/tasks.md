@@ -18,10 +18,10 @@ After a service change, delete `var/cache/{dev,prod}_*/Shopware_Core_Kernel{Dev,
 | ID | Title | Depends on | Requirements | Status |
 |---|---|---|---|---|
 | T1 | Foundation: conventions, structs, presenter, session table and store, exception, OpenAPI fragment, test trait, purge | – | R1–R10, R12–R16 (shared parts) | done |
-| T2 | Setup and placement routes | T1 | R1, R2, R5, R6, R7, R12, R15, R18 | todo |
+| T2 | Setup and placement routes | T1 | R1, R2, R5, R6, R7, R12, R15, R18 | done |
 | T3 | Recently viewed and consent through the Store API | T1 | R7, R8, R9, R10, R13 (login transfer), R21 | done |
 | T4 | Statistics reports and Store API order attribution | T1 | R10 (attribution part), R11, R13, R14, R15, R21 | done |
-| T5 | Assigned-setups route and the element in Store API CMS responses | T1 | R3, R4, R5, R6, R7, R18, R21 | todo |
+| T5 | Assigned-setups route and the element in Store API CMS responses | T1 | R3, R4, R5, R6, R7, R18, R21 | done |
 | T6 | Performance: Store API cases (R17) | T2, T3, T4, T5 | R17 | todo |
 | T7 | Developer guide, public contract docs, OpenAPI descriptions, version 0.5.0 | T2, T3, T4, T5 | R12, R16, R19 (also docs for R1–R14) | todo |
 | T8 | Guide check and OpenAPI test | T7 | R16, R20 | todo |

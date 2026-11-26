@@ -18,6 +18,7 @@ Written during the flow. Read by /retro and /evolve.
 | T2 | 2 | no | yes: empty cart keeps box settings; inactive setup presented as unknown; variant sources mapped to parents | no |
 | T7 | 2 | no | no (example values edited for readability; order example values illustrative) | no |
 | T6 | 2 | yes (owner: R17 report limit absolute → delta) | yes: inactive setup as 'without'; extra storefront baselines; verdict re-judged on existing runs | no |
+| T8 | 2 | no | yes: test-only placement via reflection instead of the example plugin; desktop User-Agent on every request | yes (approved exception: one value in docs/store-api.md) |
 
 ## Outcome
 - Acceptance criteria met first time:

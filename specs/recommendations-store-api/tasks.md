@@ -24,7 +24,7 @@ After a service change, delete `var/cache/{dev,prod}_*/Shopware_Core_Kernel{Dev,
 | T5 | Assigned-setups route and the element in Store API CMS responses | T1 | R3, R4, R5, R6, R7, R18, R21 | done |
 | T6 | Performance: Store API cases (R17) | T2, T3, T4, T5 | R17 | done |
 | T7 | Developer guide, public contract docs, OpenAPI descriptions, version 0.5.0 | T2, T3, T4, T5 | R12, R16, R19 (also docs for R1–R14) | done |
-| T8 | Guide check and OpenAPI test | T7 | R16, R20 | todo |
+| T8 | Guide check and OpenAPI test | T7 | R16, R20 | done |
 | T9 | Acceptance: full suites, baselines, raw-byte proof, admin check (R15), verification | T6, T8 | all ACs, mainly R15, R21 | todo |
 
 **Graph (waves):**
@@ -285,3 +285,5 @@ No task in waves 2 to 4 edits a T1 file. A task that needs a convention changed 
 
 ## Added to T9 during build (orchestrator)
 - Run `ExamplePlacementStoreApiTest` and `ExamplePlacementTrackingTest` un-skipped with the example plugin installed in tier-app (remove it afterwards), proving the example placement part of R2.
+- Note from T8's review: `AutoRecentlyViewedPageTest` failed twice when it ran first in a random-order process right after `cache:clear` and the seed, and passed on re-run with the same seed. Watch for it in the full random-order runs; report it if it recurs.
+- Sync `src tests docs` (the guide check reads docs/).

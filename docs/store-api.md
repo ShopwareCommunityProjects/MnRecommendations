@@ -553,7 +553,7 @@ sw-context-token: {{contextToken}}
 ```json
 {
     "recentlyViewed": false,
-    "statistics": false,
+    "statistics": true,
     "apiAlias": "mn_recommendations_consent"
 }
 ```

@@ -59,3 +59,7 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-26 | T6 | implementer surprise | After route changes, CLI `cache:clear` doesn't reset PHP-FPM's prod router cache in a dev shop; delete `var/cache/prod_*`, clear, restart the FPM master (extends LRN-0016). `pgrep -f "php-fpm: master"` inside `sh -c` matches the shell itself. |
 | 2026-11-26 | T6 | reviewer [LEARNING] | When a requirement changes after a measurement, re-run the edited harness or record in the results doc which harness version produced the raw files. |
 | 2026-11-26 | T6 | second review round | Round 2 after docs/raw verdict mismatch (harness changed after the run), cleanup ordering, unsourced floor numbers. |
+| 2026-11-26 | T8 | implementer surprise | Integration tests reading repo files outside src/tests (docs/store-api.md, docs/compatibility.md) need `docs` synced into the shop; the standard sync copies only src and tests. |
+| 2026-11-26 | T8 | implementer surprise | The PHPStan config is phpstan.neon.dist; a wrapper config with its own tmpDir must include the .dist file. |
+| 2026-11-26 | T8 | reviewer [LEARNING] | A contract check comparing responses is vacuous for fire-and-forget (always 204) routes; each such example needs a side-effect assertion, and the check must be proven to fail by renaming a request field too. |
+| 2026-11-26 | T8 | second review round | Round 2 after vacuous 204 examples (request-field rename passed), values unchecked, marker count not independent. |

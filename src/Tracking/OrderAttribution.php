@@ -30,6 +30,10 @@ use Shopware\Core\Framework\Uuid\Uuid;
  *   orders plus the line's calculated taxes, tax-free orders as is; the
  *   order's currency factor is stored next to it.
  *
+ * Store API orders (FEAT-0008 R13) use attributeEntries() with the entries
+ * of the API session and the server's timestamps; the rules from the
+ * second point on are the same.
+ *
  * Exceptions are left to the caller (OrderAttributionSubscriber).
  *
  * @internal
@@ -57,12 +61,31 @@ class OrderAttribution
 
         $window = $consent ? TrackingConventions::CONSENT_WINDOW_SECONDS : TrackingConventions::VISIT_BACKSTOP_SECONDS;
         $lastSeen = $origins['lastSeen'];
-        $entries = array_values(array_filter(
+
+        // the age on the shopper's own clock (lastSeen and ts both come from it); the server's clock follows in attributeEntries()
+        return $this->attributeEntries($order, array_values(array_filter(
             $origins['entries'],
-            // the age on the shopper's own clock (lastSeen and ts both come from it), and on the server's as a second limit
-            fn (array $entry): bool => $entry['ts'] <= $lastSeen
-                && $lastSeen - $entry['ts'] <= $window
-                && $now->getTimestamp() - $entry['ts'] <= $window
+            static fn (array $entry): bool => $entry['ts'] <= $lastSeen && $lastSeen - $entry['ts'] <= $window,
+        )), $window, $now);
+    }
+
+    /**
+     * Attributes the order's lines to the given interaction entries (any
+     * order; `ts` in unix seconds): entries older than $windowSeconds on
+     * the server's clock (now - ts), of unknown placements or of setups
+     * that don't exist are ignored; the newest matching entry per line wins.
+     * Used for the origin cookie (attribute()) and for the Store API session
+     * (FEAT-0008 R13).
+     *
+     * @param list<OriginEntry> $entries
+     *
+     * @return int the number of attributed lines
+     */
+    public function attributeEntries(OrderEntity $order, array $entries, int $windowSeconds, \DateTimeImmutable $now): int
+    {
+        $entries = array_values(array_filter(
+            $entries,
+            fn (array $entry): bool => $now->getTimestamp() - $entry['ts'] <= $windowSeconds
                 && ($entry['placement'] === TrackingConventions::ELEMENT_PLACEMENT || $this->placements->has($entry['placement'])),
         ));
         if ($entries === []) {

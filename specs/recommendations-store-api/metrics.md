@@ -12,6 +12,7 @@ Written during the flow. Read by /retro and /evolve.
 | Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
 |---|---|---|---|---|
 | T1 | 2 | no | yes: purge handler argument wired from store-api.php (accepted); new column `consent_stated` (accepted); clock wired to global clock | no |
+| T4 | 2 | no | yes: malformed application/json gets core's 400 (contract wording to T7); flood counter counts valid events; optional subscriber ctor args | no |
 
 ## Outcome
 - Acceptance criteria met first time:

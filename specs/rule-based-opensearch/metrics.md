@@ -1,0 +1,19 @@
+# Run metrics: FEAT-0009
+Written during the flow. Read by /retro and /evolve.
+
+## Gate edits (how much the human changed agent drafts)
+| Artifact | Lines changed | Sections changed | Main reason |
+|---|---|---|---|
+| prd.md | 7 (+4/−3) | frontmatter status; R1 requirement and AC; Decision log | Approved unchanged at the PRD gate; after planning, "above the footer" removed from R1 (architecture open question 5, owner accepted) |
+| architecture.md | 8 (+7/−1) | frontmatter status; "Owner answers (2026-11-26)" appended | Owner accepted all 12 open questions as proposed; Q7 test environment done (binlogs purged, Colima VM resized to 64 GB / 8 GB, OpenSearch container approved); design unchanged |
+| tasks.md | 0 | none | Approved unchanged |
+
+## Build
+| Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
+|---|---|---|---|---|
+
+## Outcome
+- Acceptance criteria met first time:
+- Acceptance criteria needing rework:
+- Total escalations to user:
+- agent-stack plugin version: 1.0.0

@@ -1,0 +1,1164 @@
+{
+    "openapi": "3.2.0",
+    "info": [],
+    "tags": [
+        {
+            "name": "Recommendations",
+            "description": "Product recommendations of the Recommendations extension: setups, placements, assigned setups, recently viewed, consent and statistics."
+        }
+    ],
+    "components": {
+        "schemas": {
+            "MnRecommendationsRecommendation": {
+                "type": "object",
+                "description": "One recommendation result.",
+                "required": [
+                    "setupId",
+                    "type",
+                    "placement",
+                    "heading",
+                    "boxSettings",
+                    "countingEnabled",
+                    "products",
+                    "apiAlias"
+                ],
+                "properties": {
+                    "setupId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Id of the setup; null when none is configured."
+                    },
+                    "type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Type of the setup (`recentlyViewed`, `alsoBought`, `ruleBased` or a type of another extension)."
+                    },
+                    "placement": {
+                        "type": "string",
+                        "description": "Placement name; `mn-recommendations` for the setup route and element items. Report events with this value."
+                    },
+                    "heading": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The setup's heading in the request's language."
+                    },
+                    "boxSettings": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "How the product boxes look; null: not customised (full boxes).",
+                        "properties": {
+                            "v": {
+                                "type": "integer",
+                                "description": "Format version (1)."
+                            },
+                            "size": {
+                                "type": "string",
+                                "enum": [
+                                    "normal",
+                                    "compact"
+                                ]
+                            },
+                            "parts": {
+                                "type": "array",
+                                "description": "Parts each box shows.",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "image",
+                                        "name",
+                                        "price",
+                                        "rating",
+                                        "variantCharacteristics",
+                                        "addToCart"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "countingEnabled": {
+                        "type": "boolean",
+                        "description": "Whether counting is on for the sales channel: report impressions, clicks and add to cart only then."
+                    },
+                    "products": {
+                        "type": "array",
+                        "description": "Recommended products, in order, as Store API products.",
+                        "items": {
+                            "$ref": "#/components/schemas/Product"
+                        }
+                    },
+                    "apiAlias": {
+                        "type": "string",
+                        "enum": [
+                            "mn_recommendations_recommendation"
+                        ]
+                    }
+                }
+            },
+            "MnRecommendationsAssigned": {
+                "type": "object",
+                "description": "The setups assigned to a product.",
+                "required": [
+                    "productId",
+                    "presentation",
+                    "boxSettings",
+                    "countingEnabled",
+                    "recommendations",
+                    "apiAlias"
+                ],
+                "properties": {
+                    "productId": {
+                        "type": "string",
+                        "description": "Id of the product."
+                    },
+                    "presentation": {
+                        "type": "string",
+                        "enum": [
+                            "stacked",
+                            "tabs"
+                        ],
+                        "description": "Tabs or separate sliders, as configured; show a single remaining setup as a plain slider."
+                    },
+                    "boxSettings": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "How the product boxes look; null: not customised (full boxes).",
+                        "properties": {
+                            "v": {
+                                "type": "integer",
+                                "description": "Format version (1)."
+                            },
+                            "size": {
+                                "type": "string",
+                                "enum": [
+                                    "normal",
+                                    "compact"
+                                ]
+                            },
+                            "parts": {
+                                "type": "array",
+                                "description": "Parts each box shows.",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "image",
+                                        "name",
+                                        "price",
+                                        "rating",
+                                        "variantCharacteristics",
+                                        "addToCart"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "countingEnabled": {
+                        "type": "boolean",
+                        "description": "Whether counting is on for the sales channel."
+                    },
+                    "recommendations": {
+                        "type": "array",
+                        "description": "Non-empty recommendations in assignment order.",
+                        "items": {
+                            "$ref": "#/components/schemas/MnRecommendationsRecommendation"
+                        }
+                    },
+                    "apiAlias": {
+                        "type": "string",
+                        "enum": [
+                            "mn_recommendations_assigned"
+                        ]
+                    }
+                }
+            },
+            "MnRecommendationsRecentlyViewed": {
+                "type": "object",
+                "description": "The shopper's recently viewed products.",
+                "required": [
+                    "consent",
+                    "products",
+                    "apiAlias"
+                ],
+                "properties": {
+                    "consent": {
+                        "type": "boolean",
+                        "description": "Whether recently-viewed consent is given; without it `products` is empty."
+                    },
+                    "products": {
+                        "type": "array",
+                        "description": "Newest first, at most 20.",
+                        "items": {
+                            "$ref": "#/components/schemas/Product"
+                        }
+                    },
+                    "apiAlias": {
+                        "type": "string",
+                        "enum": [
+                            "mn_recommendations_recently_viewed"
+                        ]
+                    }
+                }
+            },
+            "MnRecommendationsConsent": {
+                "type": "object",
+                "description": "The consent statement of the context token.",
+                "required": [
+                    "recentlyViewed",
+                    "statistics",
+                    "apiAlias"
+                ],
+                "properties": {
+                    "recentlyViewed": {
+                        "type": "boolean",
+                        "description": "Consent to remember recently viewed products."
+                    },
+                    "statistics": {
+                        "type": "boolean",
+                        "description": "Consent to attribute orders for 7 days."
+                    },
+                    "apiAlias": {
+                        "type": "string",
+                        "enum": [
+                            "mn_recommendations_consent"
+                        ]
+                    }
+                }
+            },
+            "MnRecommendationsElement": {
+                "type": "object",
+                "description": "Data of the Shopping Experiences element `mn-recommendations` in CMS responses.",
+                "required": [
+                    "source",
+                    "presentation",
+                    "layout",
+                    "countingEnabled",
+                    "items",
+                    "apiAlias"
+                ],
+                "properties": {
+                    "source": {
+                        "type": "string",
+                        "enum": [
+                            "fixed",
+                            "assigned"
+                        ],
+                        "description": "A fixed setup, or the setups assigned to the page's product."
+                    },
+                    "presentation": {
+                        "type": "string",
+                        "enum": [
+                            "stacked",
+                            "tabs"
+                        ]
+                    },
+                    "layout": {
+                        "type": "object",
+                        "description": "Presentation options of the element.",
+                        "properties": {
+                            "boxLayout": {
+                                "type": "string",
+                                "enum": [
+                                    "standard",
+                                    "image",
+                                    "minimal"
+                                ]
+                            },
+                            "displayMode": {
+                                "type": "string",
+                                "enum": [
+                                    "standard",
+                                    "cover",
+                                    "contain"
+                                ]
+                            },
+                            "elMinWidth": {
+                                "type": "string"
+                            },
+                            "boxSettings": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "description": "How the product boxes look; null: not customised (full boxes).",
+                                "properties": {
+                                    "v": {
+                                        "type": "integer",
+                                        "description": "Format version (1)."
+                                    },
+                                    "size": {
+                                        "type": "string",
+                                        "enum": [
+                                            "normal",
+                                            "compact"
+                                        ]
+                                    },
+                                    "parts": {
+                                        "type": "array",
+                                        "description": "Parts each box shows.",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "image",
+                                                "name",
+                                                "price",
+                                                "rating",
+                                                "variantCharacteristics",
+                                                "addToCart"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "countingEnabled": {
+                        "type": "boolean",
+                        "description": "Whether counting is on for the sales channel."
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MnRecommendationsElementItem"
+                        }
+                    },
+                    "apiAlias": {
+                        "type": "string",
+                        "enum": [
+                            "mn_recommendations_element"
+                        ]
+                    }
+                }
+            },
+            "MnRecommendationsElementItem": {
+                "type": "object",
+                "description": "One setup of the element.",
+                "required": [
+                    "setupId",
+                    "type",
+                    "heading",
+                    "mode",
+                    "recommendation",
+                    "apiAlias"
+                ],
+                "properties": {
+                    "setupId": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "heading": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "direct",
+                            "deferred"
+                        ],
+                        "description": "`direct`: `recommendation` holds the products. `deferred`: a shopper-specific setup; load it through the setup route with the page's product."
+                    },
+                    "recommendation": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MnRecommendationsRecommendation"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "apiAlias": {
+                        "type": "string",
+                        "enum": [
+                            "mn_recommendations_element_item"
+                        ]
+                    }
+                }
+            },
+            "MnRecommendationsReportEvent": {
+                "type": "object",
+                "description": "One reported event.",
+                "required": [
+                    "type",
+                    "setupId",
+                    "placement"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "impression",
+                            "click",
+                            "addToCart"
+                        ]
+                    },
+                    "setupId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{32}$",
+                        "description": "`setupId` of the result."
+                    },
+                    "placement": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "description": "`placement` of the result."
+                    },
+                    "pageType": {
+                        "type": "string",
+                        "enum": [
+                            "product",
+                            "category",
+                            "home",
+                            "landing",
+                            "other"
+                        ],
+                        "description": "Required for the element (`mn-recommendations`), ignored otherwise."
+                    },
+                    "productId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{32}$",
+                        "description": "Required for `click` and `addToCart`: the product clicked or added."
+                    }
+                }
+            }
+        }
+    },
+    "paths": {
+        "/mn-recommendations/setup/{setupId}": {
+            "get": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Recommendations of a setup",
+                "description": "Recommendations of one setup for a product (or without a product, for types that need none), in the request's sales channel, language, currency and customer group: the same products in the same order as the storefront element shows. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "operationId": "readMnRecommendationsSetupGet",
+                "parameters": [
+                    {
+                        "name": "setupId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id of the recommendation setup.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{32}$",
+                            "description": "Id (32 hex characters; uppercase is accepted)."
+                        }
+                    },
+                    {
+                        "name": "productId",
+                        "in": "query",
+                        "required": false,
+                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{32}$",
+                            "description": "Id (32 hex characters; uppercase is accepted)."
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The setup's recommendation. Empty `products` for an unknown or inactive setup, an unavailable type, a type that needs a product when none is given, or a `productId` that is inactive or not visible in the sales channel.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsRecommendation"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed id. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Recommendations of a setup",
+                "description": "Recommendations of one setup for a product (or without a product, for types that need none), in the request's sales channel, language, currency and customer group: the same products in the same order as the storefront element shows. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "operationId": "readMnRecommendationsSetup",
+                "parameters": [
+                    {
+                        "name": "setupId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id of the recommendation setup.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{32}$",
+                            "description": "Id (32 hex characters; uppercase is accepted)."
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The setup's recommendation. Empty `products` for an unknown or inactive setup, an unavailable type, a type that needs a product when none is given, or a `productId` that is inactive or not visible in the sales channel.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsRecommendation"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed id. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "productId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-fA-F]{32}$",
+                                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/mn-recommendations/placement/{placement}": {
+            "get": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Recommendations of a placement",
+                "description": "What a placement shows for the shopper, following the placement's settings for the sales channel (on or off, setup, box settings). `cart`, `offcanvasCart` and `checkout` use the shopper's cart as source. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "operationId": "readMnRecommendationsPlacementGet",
+                "parameters": [
+                    {
+                        "name": "placement",
+                        "in": "path",
+                        "required": true,
+                        "description": "Placement name: `cart`, `offcanvasCart`, `checkout`, `autoRecentlyViewed` or a placement registered by another extension.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "productId",
+                        "in": "query",
+                        "required": false,
+                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{32}$",
+                            "description": "Id (32 hex characters; uppercase is accepted)."
+                        }
+                    },
+                    {
+                        "name": "sourceProductIds[]",
+                        "in": "query",
+                        "required": false,
+                        "description": "Source products for placements of other extensions, at most 10. Ignored by `cart`, `offcanvasCart` and `checkout`, which use the shopper's cart.",
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 10,
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{32}$",
+                                "description": "Id (32 hex characters; uppercase is accepted)."
+                            }
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The placement's recommendation with the placement's box settings. Empty `products` when the placement is off, has no setup, its setup has no products, or the shopper's cart is empty (`cart`, `offcanvasCart`, `checkout`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsRecommendation"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed id. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404",
+                        "description": "`MN_RECOMMENDATIONS__PLACEMENT_NOT_FOUND`: the placement name is not registered."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Recommendations of a placement",
+                "description": "What a placement shows for the shopper, following the placement's settings for the sales channel (on or off, setup, box settings). `cart`, `offcanvasCart` and `checkout` use the shopper's cart as source. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "operationId": "readMnRecommendationsPlacement",
+                "parameters": [
+                    {
+                        "name": "placement",
+                        "in": "path",
+                        "required": true,
+                        "description": "Placement name: `cart`, `offcanvasCart`, `checkout`, `autoRecentlyViewed` or a placement registered by another extension.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The placement's recommendation with the placement's box settings. Empty `products` when the placement is off, has no setup, its setup has no products, or the shopper's cart is empty (`cart`, `offcanvasCart`, `checkout`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsRecommendation"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed id. `MN_RECOMMENDATIONS__INVALID_PARAMETER`: a parameter of the wrong type or more than 10 `sourceProductIds`."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404",
+                        "description": "`MN_RECOMMENDATIONS__PLACEMENT_NOT_FOUND`: the placement name is not registered."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "productId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-fA-F]{32}$",
+                                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended."
+                                    },
+                                    "sourceProductIds": {
+                                        "type": "array",
+                                        "maxItems": 10,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-fA-F]{32}$",
+                                            "description": "Id (32 hex characters; uppercase is accepted)."
+                                        },
+                                        "description": "Source products for placements of other extensions, at most 10. Ignored by `cart`, `offcanvasCart` and `checkout`, which use the shopper's cart."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/mn-recommendations/product/{productId}/assigned": {
+            "get": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Setups assigned to a product",
+                "description": "The setups assigned to a product (own assignment, else inherited from its categories), in assignment order, each with its recommendations; setups without products are left out. `presentation` and `boxSettings` come from the first `mn-recommendations` element with source `assigned` in the product's layout. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "operationId": "readMnRecommendationsAssignedGet",
+                "parameters": [
+                    {
+                        "name": "productId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id of the product.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{32}$",
+                            "description": "Id (32 hex characters; uppercase is accepted)."
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The assigned setups with their recommendations.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsAssigned"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed product id."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404",
+                        "description": "`MN_RECOMMENDATIONS__PRODUCT_NOT_FOUND`: the product is unknown, inactive or not visible in the sales channel."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Setups assigned to a product",
+                "description": "The setups assigned to a product (own assignment, else inherited from its categories), in assignment order, each with its recommendations; setups without products are left out. `presentation` and `boxSettings` come from the first `mn-recommendations` element with source `assigned` in the product's layout. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "operationId": "readMnRecommendationsAssigned",
+                "parameters": [
+                    {
+                        "name": "productId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id of the product.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{32}$",
+                            "description": "Id (32 hex characters; uppercase is accepted)."
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The assigned setups with their recommendations.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsAssigned"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed product id."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404",
+                        "description": "`MN_RECOMMENDATIONS__PRODUCT_NOT_FOUND`: the product is unknown, inactive or not visible in the sales channel."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            }
+        },
+        "/mn-recommendations/recently-viewed": {
+            "get": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Recently viewed products",
+                "description": "The shopper's recently viewed products, newest first, at most 20, without offline products and without the current product's variant family. Empty without recently-viewed consent. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "operationId": "readMnRecommendationsRecentlyViewedGet",
+                "parameters": [
+                    {
+                        "name": "productId",
+                        "in": "query",
+                        "required": false,
+                        "description": "Id of the current product (lowercase or uppercase hex). Its parent is the source of the recommendations; the product and its variants are never recommended.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{32}$",
+                            "description": "Id (32 hex characters; uppercase is accepted)."
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The shopper's recently viewed products.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsRecentlyViewed"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed product id."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Recently viewed products",
+                "description": "The shopper's recently viewed products, newest first, at most 20, without offline products and without the current product's variant family. Empty without recently-viewed consent. Responses depend on the shopper and are sent with `Cache-Control: no-store, private`; never cache them per URL.",
+                "operationId": "readMnRecommendationsRecentlyViewed",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The shopper's recently viewed products.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsRecentlyViewed"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_ID`: a malformed product id."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "productId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-fA-F]{32}$",
+                                        "description": "Id of the current product, which is left out."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Clear recently viewed products",
+                "description": "Deletes the shopper's recently viewed products: the context token's guest list and, for a logged-in customer, the customer's list. Works without consent.",
+                "operationId": "deleteMnRecommendationsRecentlyViewed",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Always returned, also for invalid input or without consent: the shopper never sees an error."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            }
+        },
+        "/mn-recommendations/recently-viewed/record": {
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Record a product view",
+                "description": "Records that the shopper viewed a product. Nothing is stored without recently-viewed consent. Guests' views belong to the context token; logged-in customers' views are stored with the customer and shared with the storefront.",
+                "operationId": "recordMnRecommendationsRecentlyViewed",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Always returned, also for invalid input or without consent: the shopper never sees an error."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "productId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-fA-F]{32}$",
+                                        "description": "Id of the viewed product."
+                                    }
+                                },
+                                "required": [
+                                    "productId"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/mn-recommendations/consent": {
+            "get": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Read the consent statement",
+                "description": "The consent statement belongs to the context token, like a browser's consent cookie: send it again after logout or with a new token; on login it moves to the new token. Without a statement both are false.",
+                "operationId": "readMnRecommendationsConsent",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The consent statement of the context token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsConsent"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "State consent",
+                "description": "The consent statement belongs to the context token, like a browser's consent cookie: send it again after logout or with a new token; on login it moves to the new token. Without a statement both are false. An omitted key stays as it is. Withdrawing `recentlyViewed` deletes the history immediately; withdrawing `statistics` limits attribution to the same visit.",
+                "operationId": "updateMnRecommendationsConsent",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The consent statement after the change.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MnRecommendationsConsent"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400",
+                        "description": "`MN_RECOMMENDATIONS__INVALID_PARAMETER`: a value is not a boolean."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "recentlyViewed": {
+                                        "type": "boolean",
+                                        "description": "Consent to remember recently viewed products."
+                                    },
+                                    "statistics": {
+                                        "type": "boolean",
+                                        "description": "Consent to attribute orders to recommendations for 7 days instead of only during the visit (24 hours, same context token)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/mn-recommendations/events": {
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Report impressions, clicks and add to cart",
+                "description": "Adds the events to the recommendation statistics of the sales channel when counting is on (`countingEnabled`). At most 50 events and 16 KB per report, and 300 events per context token in 10 minutes; reports over a limit, invalid reports and reports with a crawler user agent are dropped. Clicks and add to cart with a product are remembered for attributing the shopper's orders. Server-side frontends must forward the shopper's user agent.",
+                "operationId": "reportMnRecommendationsEvents",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/swLanguageId"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Always returned, also for invalid input or without consent: the shopper never sees an error."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401",
+                        "description": "The `sw-access-key` header is missing or invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "events": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "items": {
+                                            "$ref": "#/components/schemas/MnRecommendationsReportEvent"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "events"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

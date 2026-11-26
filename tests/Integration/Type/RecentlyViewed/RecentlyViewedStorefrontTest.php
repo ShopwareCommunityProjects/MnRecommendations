@@ -4,14 +4,17 @@ namespace Mn\Recommendations\Tests\Integration\Type\RecentlyViewed;
 
 use Mn\Recommendations\Core\RecommendationRequest;
 use Mn\Recommendations\Core\RecommendationService;
+use Mn\Recommendations\StoreApi\Session\ApiSessionStore;
 use Mn\Recommendations\Tests\Integration\IntegrationTestCase;
 use Mn\Recommendations\Type\RecentlyViewed\ConsentCookie;
 use Mn\Recommendations\Type\RecentlyViewed\DbalRecentlyViewedStore;
 use Mn\Recommendations\Type\RecentlyViewed\GuestHistoryCookie;
 use Mn\Recommendations\Type\RecentlyViewed\PurgeRecentlyViewedTaskHandler;
 use Mn\Recommendations\Type\RecentlyViewed\RecentlyViewedList;
+use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Customer\CustomerDefinition;
 use Shopware\Core\Framework\Uuid\Uuid;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -197,7 +200,7 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
         static::assertCount(20, array_unique($stored));
     }
 
-    public function testPurgeTaskDeletesRowsOlderThanThirtyDays(): void
+    public function testPurgeTaskDeletesRowsAndStoreApiSessionsOlderThanThirtyDays(): void
     {
         $old = self::nowMs() - RecentlyViewedList::MAX_AGE_MS - 86_400_000;
         foreach (['A' => $old, 'B' => self::nowMs()] as $name => $viewedAt) {
@@ -208,6 +211,15 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
             ]);
         }
 
+        // Store API sessions of the test's customer (deleted with it): one untouched for 31 days, one current
+        $oldToken = Uuid::randomHex();
+        $currentToken = Uuid::randomHex();
+        $sessions = static fn (int $ageMs): ApiSessionStore => new ApiSessionStore(static::connection(), new NullLogger(), new MockClock(
+            (\DateTimeImmutable::createFromFormat('U', (string) intdiv(self::nowMs() - $ageMs, 1000)) ?: throw new \LogicException()),
+        ));
+        $sessions(RecentlyViewedList::MAX_AGE_MS + 86_400_000)->setConsent($oldToken, static::salesChannelId(), $this->customerIdRv(), true, true);
+        $sessions(0)->setConsent($currentToken, static::salesChannelId(), $this->customerIdRv(), true, true);
+
         static::service(PurgeRecentlyViewedTaskHandler::class)->run();
 
         $remaining = static::connection()->fetchFirstColumn(
@@ -215,6 +227,12 @@ class RecentlyViewedStorefrontTest extends IntegrationTestCase
             ['customer' => Uuid::fromHexToBytes($this->customerIdRv())],
         );
         static::assertSame([self::product('B')], $remaining);
+
+        $remainingSessions = static::connection()->fetchFirstColumn(
+            'SELECT token_hash FROM ' . ApiSessionStore::TABLE . ' WHERE customer_id = :customer',
+            ['customer' => Uuid::fromHexToBytes($this->customerIdRv())],
+        );
+        static::assertSame([ApiSessionStore::hashToken($currentToken)], $remainingSessions, 'the purge task also purges the Store API sessions');
     }
 
     /**

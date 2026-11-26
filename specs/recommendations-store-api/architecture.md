@@ -475,3 +475,6 @@ All accepted as proposed:
 8. Consent per context token (resend after logout or new token, carried over on login, withdrawal unlinks the current token only): accepted; the guide explains it.
 9. Store API order attribution when counting is on: changelog note only, no opt-in.
 10. docs/system corrections: done in /build together with the docs update.
+
+### Changes during build
+- T1: `mn_recommendation_api_session` has an extra column `consent_stated TINYINT(1) NOT NULL DEFAULT 0` (set by every consent statement, also false/false). On login, consent is carried over to the new token only when the old token made a statement; then the old token's values win (a withdrawal right before login removes the target's consent). Without a statement the new token keeps its own consent. `customer_id` only with the resulting statistics consent. `originsForCustomer()` takes an optional sales channel filter. The store uses the global `clock` service.

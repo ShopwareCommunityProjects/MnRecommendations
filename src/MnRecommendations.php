@@ -21,6 +21,7 @@ class MnRecommendations extends Plugin
         'mn_recommendation_monthly_stat',
         'mn_recommendation_co_purchase',
         'mn_recommendation_recently_viewed',
+        'mn_recommendation_api_session',
         'mn_recommendation_placement_setting',
         'mn_recommendation_category_assignment',
         'mn_recommendation_product_assignment',

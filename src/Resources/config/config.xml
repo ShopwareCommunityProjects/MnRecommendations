@@ -10,8 +10,8 @@
             <name>trackingEnabled</name>
             <label>Count recommendation statistics</label>
             <label lang="de-DE">Empfehlungsstatistiken erfassen</label>
-            <helpText>Counts impressions, clicks, add to cart and orders of recommendations in this sales channel, without personal data. When on, the cookie consent also offers a recommendation entry in the group "Statistics"; orders of shoppers who accept it are attributed to recommendations for 7 days instead of only during their visit.</helpText>
-            <helpText lang="de-DE">Erfasst Impressionen, Klicks, Warenkorb-Hinzufügungen und Bestellungen von Empfehlungen in diesem Verkaufskanal, ohne personenbezogene Daten. Wenn eingeschaltet, bietet die Cookie-Einwilligung zusätzlich einen Eintrag für Empfehlungen in der Gruppe „Statistiken“ an; bei Kunden, die ihn akzeptieren, werden Bestellungen 7 Tage lang statt nur während des Besuchs zugeordnet.</helpText>
+            <helpText>Counts impressions, clicks, add to cart and orders of recommendations in this sales channel, without personal data. When on, the cookie consent also offers a recommendation entry in the group "Statistics"; orders of shoppers who accept it are attributed to recommendations for 7 days instead of only during their visit. Counting also covers the events and orders that headless frontends report and place through the Store API.</helpText>
+            <helpText lang="de-DE">Erfasst Impressionen, Klicks, Warenkorb-Hinzufügungen und Bestellungen von Empfehlungen in diesem Verkaufskanal, ohne personenbezogene Daten. Wenn eingeschaltet, bietet die Cookie-Einwilligung zusätzlich einen Eintrag für Empfehlungen in der Gruppe „Statistiken“ an; bei Kunden, die ihn akzeptieren, werden Bestellungen 7 Tage lang statt nur während des Besuchs zugeordnet. Erfasst werden auch die Ereignisse und Bestellungen, die Headless-Frontends über die Store API melden und aufgeben.</helpText>
             <defaultValue>false</defaultValue>
         </input-field>
     </card>

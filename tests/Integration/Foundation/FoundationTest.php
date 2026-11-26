@@ -55,6 +55,8 @@ class FoundationTest extends IntegrationTestCase
         sort($foreignKeys);
 
         static::assertSame([
+            'mn_recommendation_api_session.customer_id -> customer CASCADE',
+            'mn_recommendation_api_session.sales_channel_id -> sales_channel CASCADE',
             'mn_recommendation_category_assignment.category_id -> category CASCADE',
             'mn_recommendation_category_assignment.category_version_id -> category CASCADE',
             'mn_recommendation_category_assignment.setup_id -> mn_recommendation_setup CASCADE',

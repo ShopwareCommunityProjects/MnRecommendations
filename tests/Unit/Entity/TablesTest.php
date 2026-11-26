@@ -12,6 +12,7 @@ use Mn\Recommendations\Migration\Migration1795420000RecommendationTables;
 use Mn\Recommendations\Migration\Migration1795430000PlacementBoxSettings;
 use Mn\Recommendations\Migration\Migration1795450000TrackingTables;
 use Mn\Recommendations\Migration\Migration1795470000MonthlyStatistics;
+use Mn\Recommendations\Migration\Migration1795480000StoreApiSession;
 use Mn\Recommendations\MnRecommendations;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Context;
@@ -37,6 +38,7 @@ class TablesTest extends TestCase
         (new Migration1795420000RecommendationTables())->update($connection);
         (new Migration1795450000TrackingTables())->update($connection);
         (new Migration1795470000MonthlyStatistics())->update($connection);
+        (new Migration1795480000StoreApiSession())->update($connection);
 
         $created = [];
         foreach ($statements as $sql) {

@@ -2,6 +2,7 @@
 
 namespace Mn\Recommendations\Tests\Unit\Type\RecentlyViewed;
 
+use Mn\Recommendations\StoreApi\Session\ApiSessionStore;
 use Mn\Recommendations\Type\RecentlyViewed\PurgeRecentlyViewedTask;
 use Mn\Recommendations\Type\RecentlyViewed\PurgeRecentlyViewedTaskHandler;
 use Mn\Recommendations\Type\RecentlyViewed\RecentlyViewedHistory;
@@ -13,7 +14,8 @@ use Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository;
 use Symfony\Component\Clock\MockClock;
 
 /**
- * The daily purge of customers' entries older than 30 days (R3).
+ * The daily purge of customers' entries older than 30 days (R3), and of the
+ * Store API sessions (FEAT-0008; the rules are in ApiSessionStoreTest).
  */
 class PurgeRecentlyViewedTaskHandlerTest extends TestCase
 {
@@ -25,7 +27,7 @@ class PurgeRecentlyViewedTaskHandlerTest extends TestCase
         static::assertSame(86_400, PurgeRecentlyViewedTask::getDefaultInterval());
     }
 
-    public function testDeletesEntriesOlderThanThirtyDays(): void
+    public function testDeletesEntriesOlderThanThirtyDaysAndPurgesTheStoreApiSessions(): void
     {
         $store = new StaticRecentlyViewedStore();
         $store->lists['c1'] = [
@@ -34,9 +36,12 @@ class PurgeRecentlyViewedTaskHandlerTest extends TestCase
         ];
         $clock = new MockClock(\DateTimeImmutable::createFromFormat('U', (string) intdiv(self::NOW, 1000)) ?: throw new \LogicException());
 
+        $sessions = $this->createMock(ApiSessionStore::class);
+        $sessions->expects(static::once())->method('purge')->willReturn(0);
+
         /** @var StaticEntityRepository<ScheduledTaskCollection> $tasks */
         $tasks = new StaticEntityRepository([]);
-        (new PurgeRecentlyViewedTaskHandler($tasks, new NullLogger(), new RecentlyViewedHistory($store, $clock)))->run();
+        (new PurgeRecentlyViewedTaskHandler($tasks, new NullLogger(), new RecentlyViewedHistory($store, $clock), $sessions))->run();
 
         static::assertSame([md5('new')], array_keys($store->lists['c1']));
         static::assertSame(['purge:' . (self::NOW - RecentlyViewedList::MAX_AGE_MS)], $store->writes);

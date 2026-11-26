@@ -22,7 +22,7 @@ After a service change, delete `var/cache/{dev,prod}_*/Shopware_Core_Kernel{Dev,
 | T3 | Recently viewed and consent through the Store API | T1 | R7, R8, R9, R10, R13 (login transfer), R21 | done |
 | T4 | Statistics reports and Store API order attribution | T1 | R10 (attribution part), R11, R13, R14, R15, R21 | done |
 | T5 | Assigned-setups route and the element in Store API CMS responses | T1 | R3, R4, R5, R6, R7, R18, R21 | done |
-| T6 | Performance: Store API cases (R17) | T2, T3, T4, T5 | R17 | todo |
+| T6 | Performance: Store API cases (R17) | T2, T3, T4, T5 | R17 | done |
 | T7 | Developer guide, public contract docs, OpenAPI descriptions, version 0.5.0 | T2, T3, T4, T5 | R12, R16, R19 (also docs for R1–R14) | done |
 | T8 | Guide check and OpenAPI test | T7 | R16, R20 | todo |
 | T9 | Acceptance: full suites, baselines, raw-byte proof, admin check (R15), verification | T6, T8 | all ACs, mainly R15, R21 | todo |
@@ -199,7 +199,7 @@ No task in waves 2 to 4 edits a T1 file. A task that needs a convention changed 
     - `api-setup`;
     - `api-assigned`;
     - `api-order`: Store API order with 10 session origins and consent, counting off and on;
-    - `api-events`: a report of 10 events, absolute time.
+    - `api-events`: a report of 10 clicks, counting off and on (delta, owner decision 2026-11-26).
   - `tests/perf/seed-catalogue.php`: only if the cases need a headless channel or other seed data. In that case `remove` deletes its session rows too (LRN-0037).
   - `tests/perf/README.md`, `docs/performance.md` (new section "FEAT-0008").
 - **Depends on:** T2, T3, T4, T5
@@ -210,7 +210,7 @@ No task in waves 2 to 4 edits a T1 file. A task that needs a convention changed 
   - The limits hold, with a stated tolerance of 5 ms for the 10 ms limits:
     - `api-cart-placement`, `api-setup` and `api-assigned`: at most +100 ms;
     - `api-order`: at most +10 ms;
-    - `api-events`: at most 10 ms median server time.
+    - `api-events`: at most +10 ms over the same report with counting off (owner decision 2026-11-26).
   - If a case fails, T6 reports it with a profile (`--profile`) instead of tuning code it doesn't own, and the plan gets T6b.
   - The shop is back in dev mode afterwards.
 

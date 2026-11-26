@@ -1,8 +1,8 @@
-# Performance (R28, R29; FEAT-0004 R22)
+# Performance (R28, R29; FEAT-0004 R22; FEAT-0008 R17)
 
 R28: a page with one recommendation placement may take at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. R29 adds the automatic recently-viewed block, which appears on most pages.
 
-Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end. FEAT-0004 (recommendation statistics) was measured on 2026-11-24, the statistics read again on 2026-11-25 after the monthly totals (T10b): see [FEAT-0004](#feat-0004-recommendation-statistics-r22-and-the-statistics-read).
+Measured on 2026-11-23 with `tests/perf/` (how to run it: [`tests/perf/README.md`](../tests/perf/README.md)): first in T15, then again after the cart-path fixes of T15b. FEAT-0002 (product box settings) was checked with a query count instead of a new full run: see [FEAT-0002](#feat-0002-product-box-settings) at the end. FEAT-0004 (recommendation statistics) was measured on 2026-11-24, the statistics read again on 2026-11-25 after the monthly totals (T10b): see [FEAT-0004](#feat-0004-recommendation-statistics-r22-and-the-statistics-read). FEAT-0008 (Store API) was measured on 2026-11-26: see [FEAT-0008](#feat-0008-store-api-r17).
 
 ## Result
 
@@ -362,6 +362,48 @@ Not fixed in T10 (it only measures); fixed in T10b, see above. Starting points T
 T10b: after its measurement the same `remove` deleted the seed; the monthly totals the rollup had built for the perf setups in the shop's own sales channels (48,000 rows, 48 markers; those of the removed perf sales channels went with them) were deleted by hand, because `remove` didn't know the monthly tables then; since T10b's review, `remove` (and `remove-statistics`) also delete the monthly totals of the perf setups and all rollup markers (the next nightly run rebuilds the markers). Afterwards all four statistics tables were empty and `.env.local` was back to its previous (empty) content.
 
 T10: `seed-catalogue.php remove` deleted all statistics data (daily totals and origins of every perf setup, the 100 stat setups, the extra headless sales channel), the 232 orders the `order-tracking` runs placed for the perf customer, and the rest of the perf seed. Afterwards `mn_recommendation_daily_stat` and `mn_recommendation_order_line_origin` were empty, the setting was back to "not set" for the sales channel and `false` for all sales channels, and the shop back in `APP_ENV=dev`.
+
+## FEAT-0008: Store API (R17)
+
+R17: a recommendation request through the Store API (setup, placement, assigned setups) takes at most 100 ms more server time than the same Store API request returning no recommendations; a Store API order takes at most 10 ms more with attribution than without; a statistics report takes at most 10 ms more than the same report with counting off (owner decision, 2026-11-26; first planned as at most 10 ms server time in total, see below). The 10 ms limits have a stated tolerance of 5 ms (noise, LRN-0009).
+
+Measured on 2026-11-26 (FEAT-0008 T6) in the same test shop (Shopware 6.7.16, 2 CPUs, 4 GB), `APP_ENV=prod`, `SHOPWARE_HTTP_CACHE_ENABLED=0`, the perf seed (13,000 product rows, 50,000 orders), OPcache checked from a PHP-FPM request before and after each run (not full: 62 MB used before run 1, 91 MB after run 2 of 128 MB, no out-of-memory restarts; PHP-FPM master restarted after switching to prod). N = 30 per state in 3 alternating rounds of 10, after 2 warm-up requests per round and state. Server time is the time to the first byte, measured with curl inside the container. How the cases work: [`tests/perf/README.md`](../tests/perf/README.md#feat-0008-the-store-api-cases-r17).
+
+### Result: all R17 limits are met
+
+| Case | What | Without | With | Delta | Run 2 (without / with / delta) | Products | R17 |
+|---|---|---:|---:|---:|---|---:|---|
+| `api-cart-placement` | placement `cart`, logged-in customer, 10 products in the cart, `ruleBased` with `priceRange`; placement off → on | 93.1 | 171.7 | +78.7 | 93.3 / 174.4 / +81.1 | 8 | pass (≤ +100) |
+| `api-setup` | setup route, `ruleBased`, `productId`, guest; setup inactive → active | 18.2 | 36.9 | +18.7 | 17.9 / 37.9 / +20.0 | 8 | pass (≤ +100) |
+| `api-assigned` | assigned route, category assignment → `ruleBased`, layout with the "assigned" element, guest; setup inactive → active | 27.9 | 44.9 | +17.0 | 27.2 / 45.0 / +17.8 | 8 | pass (≤ +100) |
+| `api-order` | Store API order, logged-in customer, 10 products, statistics consent, 10 session origins; counting off → on (10 origin rows per order) | 327.1 | 331.0 | +3.9 | 323.6 / 324.8 / +1.2 | – | pass (≤ +10) |
+| `api-events` | report of 10 clicks (2 setups, element and cart); counting off → on | 17.0 | 20.5 | +3.5 | 15.2 / 18.9 / +3.7 | – | pass (≤ +10) |
+
+Times in ms, median of 30. Run 1 is the table, run 2 the same cases again right after it (same shop state). Every response was checked: JSON with the expected apiAlias and products "with", none "without"; every order with 10 product lines and 10 origin rows "with", 0 "without"; every report answered 204 and added its 10 clicks "with", none "without". Both prod runs ran before the owner's decision below, with the harness then judging `api-events` by its own "with" median: the raw result files record `"pass": false` for it. Afterwards only the verdict logic changed (every case judged by its delta); the measured times are the same, and the report's delta of +3.5 / +3.7 ms is within the 10 ms limit.
+
+- **Recommendation routes.** The cart placement is the slowest case, as in the storefront (`cart-ruleBased`: +80.4 ms in the same run): the 10 `priceRange` candidate searches dominate, not the Store API. The setup and assigned routes cost +17 to +20 ms, like the product page element (`pdp-ruleBased-fixed`: +20.1 ms).
+- **Order.** Attribution from the session (4 queries, 1.0 ms SQL in dev: the session read, the customer's other sessions, the setup check, one multi-row insert) is within the noise of an order placement, as `order-tracking` (+1.1 ms in the same run).
+- **Report.** The report costs +3.5 ms (run 2: +3.7 ms) over the same request with counting off, which answers 204 right away. Profile (`--profile`, `APP_ENV=dev`): 33 → 43 queries; the plugin's 6 queries take 1.2 ms (flood counter: one locked session read and an upsert; the daily totals: setup check and one multi-row insert of 0.7 ms; the origins: one locked session read and an upsert).
+- **The floor, and why R17 judges the report as a delta.** The plan first set an absolute limit (a report answered in at most 10 ms server time). No Store API request can meet that in this shop: the baseline of 15 to 17 ms is Shopware's fixed cost of a Store API request, the sales channel context with its rule loading (33 queries, 5 ms SQL in dev), before the route runs. A plain `GET /store-api/context` takes 16.6 ms and `GET /store-api/mn-recommendations/consent` 15.4 ms (an ad-hoc curl probe on 2026-11-26 right after run 2, `APP_ENV=prod`, HTTP cache off, the perf channel's access key and one guest context token: 32 requests per path inside the container, the first 2 dropped, median time to the first byte of the remaining 30; not part of `measure.php`); the storefront's beacon has the same floor (`track-beacon`: 15.9 → 17.8 ms). Measured that way, the report took 20.5 ms (run 2: 18.9 ms). After this finding the owner changed R17 on 2026-11-26 to a delta, as FEAT-0004 R22 measures the beacon: the report's own cost, at most 10 ms more than the same report with counting off. The code is unchanged.
+
+### Baselines (same run 1)
+
+| Request (without) | FEAT-0008 run 1 | FEAT-0004 run 3 (2026-11-24) | T15b (2026-11-23) |
+|---|---:|---:|---:|
+| product page, base layout (`pdp-ruleBased-fixed`) | 62.0 | 59.5 | 79.0 |
+| cart, 10 products (`cart-ruleBased`) | 146.5 | – | – |
+| confirm page, 10 products (`confirm-alsoBought`) | 211.4 | 209.5 | 225.0 |
+| widget request without consent (`widget-auto`, 204) | 17.2 | 16.5 | 20.1 |
+| storefront order (`order-tracking`) | 325.3 | 324.4 | – |
+| beacon, counting off (`track-beacon`) | 15.9 | 15.6 | – |
+
+The baselines match FEAT-0004's run 3 within 3 ms, and the storefront deltas of this run match the tables above (`pdp-ruleBased-fixed` +20.1, `cart-ruleBased` +80.4, `confirm-alsoBought` +20.1, `widget-auto` +14.3, `order-tracking` +1.1, `track-beacon` +1.9 ms), so the shop was in its usual state.
+
+**Prod router cache.** The first prod attempt answered 404 for every new Store API route: after `bin/console cache:clear` PHP-FPM still used a router cache (`url_matching_routes.php`) from the day before. Deleting `var/cache/prod_*` and restarting the PHP-FPM master fixed it (see [`tests/perf/README.md`](../tests/perf/README.md)).
+
+### Cleanup
+
+`seed-catalogue.php remove` deleted the seed, the orders placed by `order-tracking` and `api-order`, and the perf customer; the measurement deleted the session rows of its tokens. Afterwards `mn_recommendation_api_session`, `mn_recommendation_daily_stat` and `mn_recommendation_order_line_origin` were empty, no `MNPERF` product or setup was left, `.env.local` was back to its previous (empty) content, and the shop back in `APP_ENV=dev` (cache cleared, PHP-FPM master restarted).
 
 ## Reproduce
 

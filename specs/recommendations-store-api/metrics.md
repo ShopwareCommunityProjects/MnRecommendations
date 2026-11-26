@@ -17,6 +17,7 @@ Written during the flow. Read by /retro and /evolve.
 | T5 | 2 | no | yes: box settings on every recommendation; two lookup queries; 0.4.0 placeholder fields removed from Store API items; closeout filter | no |
 | T2 | 2 | no | yes: empty cart keeps box settings; inactive setup presented as unknown; variant sources mapped to parents | no |
 | T7 | 2 | no | no (example values edited for readability; order example values illustrative) | no |
+| T6 | 2 | yes (owner: R17 report limit absolute → delta) | yes: inactive setup as 'without'; extra storefront baselines; verdict re-judged on existing runs | no |
 
 ## Outcome
 - Acceptance criteria met first time:

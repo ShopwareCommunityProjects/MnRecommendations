@@ -1,4 +1,4 @@
-# Performance harness (R28, R29; FEAT-0004 R22)
+# Performance harness (R28, R29; FEAT-0004 R22; FEAT-0008 R17)
 
 Checks that a page with one recommendation placement takes at most 100 ms longer (median server time) than the same page without it, on a catalogue of at least 10,000 products and 50,000 orders. FEAT-0004 adds three cases for recommendation statistics (R22: at most 10 ms with counting on) and a timing of the statistics read on about 2 million daily totals. Results and their interpretation: [`docs/performance.md`](../../docs/performance.md).
 
@@ -35,6 +35,8 @@ php tests/perf/seed-catalogue.php <shop root> remove
 
 The R22 cases are part of `pages`: `--only=pdp-tracking,order-tracking,track-beacon`. Run them in the same run as a few FEAT-0001 cases (for example `pdp-ruleBased-fixed`, `confirm-alsoBought`) to compare the baselines with `docs/performance.md`.
 
+The FEAT-0008 (Store API) cases are part of `pages` too: `--only=api-cart-placement,api-setup,api-assigned,api-order,api-events`. They need no extra seed data (see [below](#feat-0008-the-store-api-cases-r17)).
+
 ## What the seed creates
 
 All rows are tagged: deterministic ids (`Uuid::fromStringToHex('mn-perf:…')`), product numbers `MNPERF-P-…`, order numbers `MNPERF-O-…`, names starting with `MNPERF`, the customer `mn-perf@example.com`. State for `measure.php` (ids, the customer's random password) is kept in `<shop root>/var/mn-recommendations-perf.json` (mode 0600) and deleted by `remove`.
@@ -63,7 +65,7 @@ How it is written, and why:
 - Every response is checked: status (200, or 204 for widget baselines) and the placement's marker present "with" and absent "without". A failing response is written to the temp directory (`mn-perf-failed-<case>-<state>.html`).
 - Widget requests are compared with the same request without the consent cookie (the route answers 204 after loading the setting and setup). That baseline is the fixed cost of any storefront request; the storefront JS wouldn't even send it.
 - The HTTP cache must not hit. In `APP_ENV=dev` the cache pool is an in-memory array, so it never does. For `APP_ENV=prod` set `SHOPWARE_HTTP_CACHE_ENABLED=0` for the run. Checkout pages and widgets are never cached anyway.
-- For a prod run in a dev shop: put `APP_ENV=prod` and `SHOPWARE_HTTP_CACHE_ENABLED=0` into `.env.local`, run `bin/console cache:clear`, measure, then restore `.env.local` and clear the cache again. Without the HTTP cache Shopware sets no `sw-states` cookie, so the customer login is checked through `/account`.
+- For a prod run in a dev shop: put `APP_ENV=prod` and `SHOPWARE_HTTP_CACHE_ENABLED=0` into `.env.local`, run `bin/console cache:clear`, measure, then restore `.env.local` and clear the cache again. If routes were added since the shop last ran in prod, delete `var/cache/prod_*` first: `cache:clear` on the command line left PHP-FPM's prod router cache (`url_matching_routes.php`, a day old) in place, and every new route answered 404. Then restart the PHP-FPM master (`kill -USR2 <master pid>`) and check from a PHP-FPM request that the OPcache isn't full (`opcache_get_status(false)['cache_full']`). Without the HTTP cache Shopware sets no `sw-states` cookie, so the customer login is checked through `/account`.
 - At the start, the sales channel's placement settings are set aside (also in the state file) and restored at the end, even after an error.
 
 ## FEAT-0004: the R22 cases and the statistics read
@@ -76,6 +78,18 @@ How it is written, and why:
 `measure.php statistics` times `StatisticsReader` in-process, as the Admin API's controller calls it (`read()`, `currency()` and the JSON encoding of the response; no HTTP and no authentication): periods 7, 30 and 90 days and the full 13 months, all sales channels and the perf channel, all setups and one, series split none, setup and placement. Each filter: one first call (reported separately: the InnoDB buffer pool of a small test shop doesn't hold the 2 M rows), then `--runs` calls; median, maximum and peak memory (`memory_reset_peak_usage()` before each call). It also times the setup summary and an order's origins, and prints `EXPLAIN` and `EXPLAIN ANALYZE` of the reader's own SQL for "all sales channels, no setup filter, 13 months" (captured through a DBAL logging middleware on a second connection, so the explained statements are exactly what the reader runs).
 
 What `seed-statistics` writes: 100 inactive setups `MNPERF stat setup nnn`; daily totals for 395 days × 5 sales channels (the existing ones first; missing ones are created as inactive headless channels `MNPERF Statistics channel n`) × 100 setups × 10 placements (the element with its five page types, `cart`, `offcanvasCart`, `checkout`, `autoRecentlyViewed`, `exampleCheckoutFinish`), with random counters; and order line origins for every 10th perf order (its first two product lines), spread over those setups and placements. It writes with `INSERT … SELECT` per day, so it reads the setup and sales channel tables with locks (LRN-0008): a test shop only.
+
+## FEAT-0008: the Store API cases (R17)
+
+The cases send Store API requests with the perf sales channel's access key and a context token (`sw-access-key`, `sw-context-token`; a storefront channel serves the Store API as well, so no headless channel is seeded) and check every JSON response.
+
+- `api-cart-placement`: `GET /store-api/mn-recommendations/placement/cart` of the perf customer, logged in through `/store-api/account/login`, with the 10 cart products in the token's cart (filled through `/store-api/checkout/cart/line-item` before the case), `MNPERF ruleBased` (same category + `priceRange`). "without": placement `cart` off (the route answers with `products: []`); "with": on. Checked: products "with", none "without".
+- `api-setup`: `GET /store-api/mn-recommendations/setup/<MNPERF ruleBased>?productId=<product>` as a guest. "without": the setup inactive, so the same request answers without recommendations; "with": active.
+- `api-assigned`: `GET /store-api/mn-recommendations/product/<product>/assigned` as a guest, the product on the layout with the "assigned" element (category assignment → `MNPERF ruleBased`). "without" and "with" as for `api-setup`. Checked: recommendations with products "with", none "without".
+- `api-order`: `POST /store-api/checkout/order` of the logged-in customer with statistics consent on the token (`POST /store-api/mn-recommendations/consent`, so the customer is linked and the cross-session lookup runs too), counting off/on. Before each request, outside the timing: the cart refilled with the 10 products and 10 origins written into the token's session (`ApiSessionStore::addOrigins()`, setup `MNPERF ruleBased`, placement `cart`). Checked per order: 10 product lines and 10 origin rows "with", 0 "without". Each request places a real order with Shopware's order mail; `remove` deletes those orders (they belong to the perf customer).
+- `api-events`: `POST /store-api/mn-recommendations/events` with 10 clicks (2 setups, the element on a product page and the cart placement, one per cart product: two locked session transactions plus the writer), a desktop browser user agent, counting off/on. Before each request the token's flood counter is reset (the row stays), otherwise 300 events per 10 minutes would drop the reports. Checked: 204, and 10 clicks added "with", none "without". R17 (owner decision, 2026-11-26): a report adds at most 10 ms over the same report with counting off, which answers 204 right away; that baseline is the fixed cost of any Store API request (15 to 17 ms in the test shop).
+- The 10 ms limits (`api-order`, `api-events`) have a stated tolerance of 5 ms: the summary shows `pass` within the limit, `tol` within limit + tolerance, `FAIL` beyond.
+- At the end the setup is active again and the session rows of the measured tokens are deleted (the customer's are deleted with the customer by `remove` anyway).
 
 ## How `measure.php indexer` checks for row locks
 

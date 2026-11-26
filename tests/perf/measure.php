@@ -40,6 +40,18 @@
  *   cookie and consent) and checks the attributed origin rows of each order (10 with, 0 without);
  *   `seed-catalogue.php remove` deletes those orders. track-beacon is informational (no limit).
  *
+ * pages, FEAT-0008 (R17): api-cart-placement, api-setup, api-assigned, api-order and api-events
+ *   send Store API requests (JSON, the perf sales channel's access key, a context token) and
+ *   check each JSON response or 204. api-cart-placement switches the cart placement (logged-in
+ *   customer, 10 products in the token's cart); api-setup and api-assigned switch the setup
+ *   "MNPERF ruleBased" inactive ("without": the same request returning no recommendations) and
+ *   active; api-order places a Store API order per request (cart refilled and 10 session origins
+ *   written before each request, statistics consent on the token) with counting off/on;
+ *   api-events sends a report of 10 clicks with counting off/on, its flood counter reset before
+ *   each request (R17: a report adds at most 10 ms over the same report with counting off).
+ *   Every case is judged by its delta; the 10 ms limits have a stated tolerance of 5 ms.
+ *   At the end the setup is active again and the session rows of the tokens used are deleted.
+ *
  * statistics (FEAT-0004, needs `seed-catalogue.php seed-statistics`): first runs the nightly
  *   rollup of the monthly totals (PurgeStatisticsTaskHandler::rollUp(), timed; then once more,
  *   which must rebuild nothing), then times the Admin API's reader (StatisticsReader::read()
@@ -782,11 +794,194 @@ $cases += [
             return $response;
         }],
 ];
+
+// FEAT-0008 (R17): Store API cases, on the perf sales channel (Store API requests work with a storefront channel's access key)
+$sessionStore = $container->get(Mn\Recommendations\StoreApi\Session\ApiSessionStore::class);
+assert($sessionStore instanceof Mn\Recommendations\StoreApi\Session\ApiSessionStore);
+$sessionTable = Mn\Recommendations\StoreApi\StoreApiConventions::TABLE_SESSION;
+$accessKey = $str($connection->fetchOne('SELECT access_key FROM sales_channel WHERE id = UNHEX(:id)', ['id' => $salesChannelId]));
+/** @var array<string, string> $apiTokens who => context token (guest, customer, reporter), created on first use */
+$apiTokens = [];
+/**
+ * A Store API request; GET without a body.
+ *
+ * @param array<string, mixed>|null $body
+ * @param list<string> $headers
+ *
+ * @return array{status: int, ttfb: float, body: string, headers: string}
+ */
+$api = static function (string $path, ?string $token, ?array $body = null, array $headers = []) use ($request, $accessKey): array {
+    return $request('store-api', $path, null, $body === null ? null : json_encode($body, JSON_THROW_ON_ERROR), [
+        'Accept: application/json',
+        'Content-Type: application/json',
+        'sw-access-key: ' . $accessKey,
+        ...($token !== null ? ['sw-context-token: ' . $token] : []),
+        ...$headers,
+    ]);
+};
+$responseToken = static function (array $response): string {
+    if (preg_match('/^sw-context-token:\s*(\S+)/mi', $response['headers'], $match) !== 1) {
+        throw new RuntimeException('Store API response without sw-context-token (status ' . $response['status'] . ')');
+    }
+
+    return $match[1];
+};
+/** @return array<string, mixed> */
+$json = static function (string $name, string $variant, array $response, int $status = 200) use ($dumpResponse): array {
+    $decoded = json_decode($response['body'], true);
+    if ($response['status'] !== $status || !is_array($decoded)) {
+        throw new RuntimeException(sprintf('%s/%s: status %d, expected %d (response in %s)', $name, $variant, $response['status'], $status, $dumpResponse($name, $variant, $response)));
+    }
+
+    return $decoded;
+};
+$apiToken = static function (string $who) use (&$apiTokens, $api, $responseToken, $json, $state, $str): string {
+    if (isset($apiTokens[$who])) {
+        return $apiTokens[$who];
+    }
+    $token = $responseToken($api('/store-api/context', null));
+    if ($who === 'customer') {
+        // the login answers with the customer's context token (Shopware may restore the customer's last one)
+        $login = $api('/store-api/account/login', $token, ['email' => $str($state['customerEmail']), 'password' => $str($state['customerPassword'])]);
+        $json('api-login', 'customer', $login);
+        $token = $responseToken($login);
+    }
+
+    return $apiTokens[$who] = $token;
+};
+/** @param list<string> $productIds */
+$fillApiCart = static function (string $token, array $productIds) use ($connection, $api, $json): void {
+    $connection->executeStatement('DELETE FROM cart WHERE token = :token', ['token' => $token]);
+    $cart = $json('api-cart', 'fill', $api('/store-api/checkout/cart/line-item', $token, ['items' => array_map(
+        static fn (string $id): array => ['type' => 'product', 'referencedId' => $id, 'quantity' => 1],
+        $productIds,
+    )]));
+    if (count(is_array($cart['lineItems'] ?? null) ? $cart['lineItems'] : []) !== count($productIds)) {
+        throw new RuntimeException('Store API cart: ' . count($productIds) . ' products expected');
+    }
+};
+// "MNPERF ruleBased" inactive: the setup and assigned routes answer the same request without recommendations
+$ruleBasedActive = null;
+$setRuleBasedActive = static function (bool $active) use (&$ruleBasedActive, $repository, $ruleBased, $context): void {
+    if ($ruleBasedActive !== $active) {
+        $repository('mn_recommendation_setup')->update([['id' => $ruleBased, 'active' => $active]], $context);
+        $ruleBasedActive = $active;
+    }
+};
+/**
+ * A recommendation response: products "with", none "without".
+ *
+ * @param Closure(array<string, mixed>): int $count products in the decoded response
+ *
+ * @return array{status: int, ttfb: float, body: string, headers: string, products: int}
+ */
+$apiRecommendations = static function (string $name, string $variant, string $path, string $token, string $alias, Closure $count) use ($api, $json, $dumpResponse): array {
+    $response = $api($path, $token);
+    $decoded = $json($name, $variant, $response);
+    $products = $count($decoded);
+    if (($decoded['apiAlias'] ?? null) !== $alias || ($products > 0) !== ($variant === 'with')) {
+        throw new RuntimeException(sprintf('%s/%s: apiAlias %s, %d products (response in %s)', $name, $variant, json_encode($decoded['apiAlias'] ?? null), $products, $dumpResponse($name, $variant, $response)));
+    }
+
+    return [...$response, 'products' => $products];
+};
+$productCount = static fn (array $decoded): int => count(is_array($decoded['products'] ?? null) ? $decoded['products'] : []);
+$assignedCount = static fn (array $decoded): int => array_sum(array_map(
+    static fn (mixed $recommendation): int => is_array($recommendation) && is_array($recommendation['products'] ?? null) ? count($recommendation['products']) : 0,
+    is_array($decoded['recommendations'] ?? null) ? $decoded['recommendations'] : [],
+));
+// the 10 cart products, clicked in the cart placement of the ruleBased setup (as the order-tracking cookie)
+$sessionOrigins = array_map(static fn (string $id): array => ['productId' => $id, 'setupId' => $ruleBased, 'placement' => 'cart', 'pageType' => ''], $cartProductIds);
+// a report of 10 clicks: 2 setups, the element (product page) and the cart placement, one per cart product
+$reportEvents = [];
+foreach ($cartProductIds as $i => $id) {
+    $reportEvents[] = $i % 2 === 0
+        ? ['type' => 'click', 'setupId' => $ruleBased, 'placement' => 'mn-recommendations', 'pageType' => 'product', 'productId' => $id]
+        : ['type' => 'click', 'setupId' => $alsoBought, 'placement' => 'cart', 'productId' => $id];
+}
+$cases += [
+    'api-cart-placement' => ['what' => 'Store API placement cart, logged-in customer, 10 products in the cart, ruleBased (priceRange), placement off/on', 'session' => 'store-api',
+        'path' => '/store-api/mn-recommendations/placement/cart',
+        'without' => [[], 'base'], 'with' => [['cart' => $ruleBased], 'base'],
+        'prepare' => static function () use ($fillApiCart, $apiToken, $cartProductIds): void {
+            $fillApiCart($apiToken('customer'), $cartProductIds);
+        },
+        'send' => static fn (string $variant): array => $apiRecommendations('api-cart-placement', $variant, '/store-api/mn-recommendations/placement/cart', $apiToken('customer'), 'mn_recommendations_recommendation', $productCount)],
+    'api-setup' => ['what' => 'Store API setup route, ruleBased with productId (guest), setup inactive/active', 'session' => 'store-api',
+        'path' => '/store-api/mn-recommendations/setup/' . $ruleBased . '?productId=' . $productId,
+        'without' => [[], 'base'], 'with' => [[], 'base'],
+        'switch' => static fn (string $variant) => $setRuleBasedActive($variant === 'with'),
+        'send' => static fn (string $variant): array => $apiRecommendations('api-setup', $variant, '/store-api/mn-recommendations/setup/' . $ruleBased . '?productId=' . $productId, $apiToken('guest'), 'mn_recommendations_recommendation', $productCount)],
+    'api-assigned' => ['what' => 'Store API assigned route (category assignment -> ruleBased, layout with the "assigned" element; guest), setup inactive/active', 'session' => 'store-api',
+        'path' => '/store-api/mn-recommendations/product/' . $productId . '/assigned',
+        'without' => [[], 'assigned'], 'with' => [[], 'assigned'],
+        'switch' => static fn (string $variant) => $setRuleBasedActive($variant === 'with'),
+        'send' => static fn (string $variant): array => $apiRecommendations('api-assigned', $variant, '/store-api/mn-recommendations/product/' . $productId . '/assigned', $apiToken('guest'), 'mn_recommendations_assigned', $assignedCount)],
+    'api-order' => ['what' => 'Store API order, logged-in customer with 10 products, statistics consent and 10 session origins, counting off/on (attribution)', 'session' => 'store-api',
+        'path' => '/store-api/checkout/order',
+        'tracking' => true, 'limit' => 10, 'tolerance' => 5,
+        'without' => [[], 'base'], 'with' => [[], 'base'],
+        'prepare' => static function () use ($api, $apiToken, $json): void {
+            $consent = $json('api-order', 'consent', $api('/store-api/mn-recommendations/consent', $apiToken('customer'), ['statistics' => true]));
+            if (($consent['statistics'] ?? null) !== true) {
+                throw new RuntimeException('api-order: statistics consent not stored');
+            }
+        },
+        'send' => static function (string $variant) use ($api, $apiToken, $json, $fillApiCart, $cartProductIds, $sessionStore, $sessionOrigins, $salesChannelId, $connection, $originTable): array {
+            $token = $apiToken('customer');
+            $fillApiCart($token, $cartProductIds);
+            $sessionStore->addOrigins($token, $salesChannelId, $sessionOrigins);
+            $response = $api('/store-api/checkout/order', $token, []);
+            $order = $json('api-order', $variant, $response);
+            $orderId = is_string($order['id'] ?? null) ? $order['id'] : throw new RuntimeException('api-order: no order id');
+            $origins = (int) $connection->fetchOne('SELECT COUNT(*) FROM `' . $originTable . '` WHERE order_id = UNHEX(:id)', ['id' => $orderId]);
+            $lines = (int) $connection->fetchOne("SELECT COUNT(*) FROM order_line_item WHERE order_id = UNHEX(:id) AND type = 'product'", ['id' => $orderId]);
+            $expected = $variant === 'with' ? count($cartProductIds) : 0;
+            if ($lines !== count($cartProductIds) || $origins !== $expected) {
+                throw new RuntimeException(sprintf('api-order/%s: %d product lines, %d origin rows, expected %d and %d', $variant, $lines, $origins, count($cartProductIds), $expected));
+            }
+
+            return $response;
+        }],
+    'api-events' => ['what' => 'Store API report of 10 clicks (2 setups, element and cart), counting off/on', 'session' => 'store-api',
+        'path' => '/store-api/mn-recommendations/events',
+        'tracking' => true, 'limit' => 10, 'tolerance' => 5,
+        'without' => [[], 'base'], 'with' => [[], 'base'],
+        'send' => static function (string $variant) use ($api, $apiToken, $reportEvents, $browserAgent, $dailyClicks, $dumpResponse, $connection, $sessionTable): array {
+            $token = $apiToken('reporter');
+            // outside the timing: a fresh flood window (300 events per 10 minutes), the row itself stays
+            $connection->executeStatement('UPDATE `' . $sessionTable . '` SET report_count = 0, report_window_start = NULL WHERE token_hash = :hash', [
+                'hash' => Mn\Recommendations\StoreApi\Session\ApiSessionStore::hashToken($token),
+            ]);
+            $before = $dailyClicks();
+            $response = $api('/store-api/mn-recommendations/events', $token, ['events' => $reportEvents], ['User-Agent: ' . $browserAgent]);
+            $added = $dailyClicks() - $before;
+            $expected = $variant === 'with' ? count($reportEvents) : 0;
+            if ($response['status'] !== 204 || $added !== $expected) {
+                throw new RuntimeException(sprintf('api-events/%s: status %d, %d clicks added, expected %d (response in %s)', $variant, $response['status'], $added, $expected, $dumpResponse('api-events', $variant, $response)));
+            }
+
+            return $response;
+        }],
+];
+$apiCleanup = static function () use (&$apiTokens, &$ruleBasedActive, $setRuleBasedActive, $connection, $sessionTable, $log): void {
+    if ($ruleBasedActive === false) {
+        $setRuleBasedActive(true);
+    }
+    if ($apiTokens !== []) {
+        $deleted = $connection->executeStatement('DELETE FROM `' . $sessionTable . '` WHERE token_hash IN (:hashes)', [
+            'hashes' => array_values(array_map([Mn\Recommendations\StoreApi\Session\ApiSessionStore::class, 'hashToken'], $apiTokens)),
+        ], ['hashes' => Doctrine\DBAL\ArrayParameterType::BINARY]);
+        $log(sprintf('Deleted %d Store API session row(s) of the measured tokens.', $deleted));
+    }
+};
 /**
  * @var array<string, array{
  *     what: string, session: string, path: string, marker?: string, cookies?: string, withoutCookies?: string, cart?: list<string>,
  *     without: array{0: array<string, string>, 1: string, 2?: int}, with: array{0: array<string, string>, 1: string, 2?: int},
- *     tracking?: bool, limit?: int|null, send?: Closure(string): array{status: int, ttfb: float, body: string, headers: string}
+ *     tracking?: bool, limit?: int|null, tolerance?: int,
+ *     prepare?: Closure(): void, switch?: Closure(string): void,
+ *     send?: Closure(string): array{status: int, ttfb: float, body: string, headers: string, products?: int}
  * }> $cases
  */
 $cases = $only !== null ? array_intersect_key($cases, $only) : $cases;
@@ -876,6 +1071,11 @@ try {
                 $customerCart = $cart;
             }
         }
+        if (isset($case['prepare'])) {
+            // Store API cases change the customer's carts (their token may be the storefront session's)
+            $case['prepare']();
+            $customerCart = null;
+        }
         $times = ['without' => [], 'with' => []];
         $profiles = [];
         $rendered = null;
@@ -885,11 +1085,17 @@ try {
                 [$placements, $layout] = $case[$variant];
                 $expectedStatus = $case[$variant][2] ?? 200;
                 $apply($placements, $layout, isset($case['tracking']) ? $variant === 'with' : null);
+                if (isset($case['switch'])) {
+                    $case['switch']($variant);
+                }
                 $cookies = $variant === 'without' && isset($case['withoutCookies']) ? $case['withoutCookies'] : ($case['cookies'] ?? null);
                 for ($i = -2; $i < $n + ($profile && $round === 0 ? 1 : 0); ++$i) {
                     if (isset($case['send'])) {
                         // own request and checks (order placement, beacon)
                         $response = $case['send']($variant);
+                        if ($variant === 'with' && isset($response['products'])) {
+                            $rendered = $response['products'];
+                        }
                         if ($i >= $n) {
                             $profiles[$variant] = $readProfile($response['headers']);
                         } elseif ($i >= 0) {
@@ -927,6 +1133,8 @@ try {
         $with = $median($times['with']);
         // R28: 100 ms per placement; FEAT-0004 R22: 10 ms; null: informational
         $limit = array_key_exists('limit', $case) ? $case['limit'] : 100;
+        // FEAT-0008 R17: a stated tolerance for the 10 ms limits
+        $tolerance = $case['tolerance'] ?? 0;
         $results[$name] = [
             'what' => $case['what'],
             'n' => count($times['with']),
@@ -934,7 +1142,9 @@ try {
             'medianWithMs' => round($with, 1),
             'deltaMs' => round($with - $without, 1),
             'limitMs' => $limit,
-            'pass' => $limit === null ? null : $with - $without <= $limit,
+            'toleranceMs' => $tolerance,
+            'withinLimit' => $limit === null ? null : $with - $without <= $limit,
+            'pass' => $limit === null ? null : $with - $without <= $limit + $tolerance,
             'productsRendered' => $rendered,
             'profile' => $profiles,
         ];
@@ -942,7 +1152,12 @@ try {
             $profiles !== [] ? sprintf(' | queries %d -> %d (plugin %d, %.1f ms SQL)', $profiles['without']['queries'] ?? 0, $profiles['with']['queries'] ?? 0, $profiles['with']['pluginQueries'] ?? 0, $profiles['with']['pluginSqlMs'] ?? 0) : ''));
     }
 } finally {
-    $restore();
+    // a failing restore must not skip the API cleanup (setup active again, session rows)
+    try {
+        $restore();
+    } finally {
+        $apiCleanup();
+    }
 }
 
 $summary = [
@@ -953,10 +1168,12 @@ $summary = [
     'orders' => (int) $connection->fetchOne("SELECT COUNT(*) FROM `order` WHERE order_number LIKE 'MNPERF-O-%'"),
     'results' => $results,
 ];
-echo PHP_EOL . sprintf("%-28s %10s %10s %10s %6s %6s\n", 'case', 'without', 'with', 'delta', 'limit', 'result');
+echo PHP_EOL . sprintf("%-28s %10s %10s %10s %9s %6s\n", 'case', 'without', 'with', 'delta', 'limit', 'result');
 foreach ($results as $name => $result) {
-    echo sprintf("%-28s %8.1fms %8.1fms %8.1fms %6s %6s\n", $name, $result['medianWithoutMs'], $result['medianWithMs'], $result['deltaMs'],
-        $result['limitMs'] === null ? '-' : $result['limitMs'], $result['pass'] === null ? 'info' : ($result['pass'] ? 'pass' : 'FAIL'));
+    // limit: the allowed delta, "~5" a tolerance; result "tol": over the limit, within the tolerance
+    $limitText = $result['limitMs'] === null ? '-' : '+' . $result['limitMs'] . ($result['toleranceMs'] > 0 ? '~' . $result['toleranceMs'] : '');
+    echo sprintf("%-28s %8.1fms %8.1fms %8.1fms %9s %6s\n", $name, $result['medianWithoutMs'], $result['medianWithMs'], $result['deltaMs'],
+        $limitText, $result['pass'] === null ? 'info' : ($result['withinLimit'] ? 'pass' : ($result['pass'] ? 'tol' : 'FAIL')));
 }
 if (isset($options['json'])) {
     file_put_contents($options['json'], json_encode($summary, JSON_PRETTY_PRINT));

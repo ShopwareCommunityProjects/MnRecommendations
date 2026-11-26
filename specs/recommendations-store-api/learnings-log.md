@@ -55,3 +55,7 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-26 | T7 | reviewer [LEARNING] | Describe rate limits exactly as implemented (fixed vs. sliding window, "would exceed" vs. "has reached", which events count). |
 | 2026-11-26 | T7 | reviewer [LEARNING] | When a done-when names capabilities ("including consent, counting and attribution"), check each has its own marked example. |
 | 2026-11-26 | T7 | second review round | Round 2 after missing attribution example, wrong error code, overpromised box settings, flood-window wording. |
+| 2026-11-26 | T6 | escalation | R17 "statistics report ≤ 10 ms server time" (absolute, a PM default) fails: 20.5/18.9 ms median, while the Store API floor (context build) is 15–17 ms and the report adds +3.5 ms. Absolute limits need a measured floor of a no-op request of the same API before the PRD fixes them (extends LRN-0013/0029). |
+| 2026-11-26 | T6 | implementer surprise | After route changes, CLI `cache:clear` doesn't reset PHP-FPM's prod router cache in a dev shop; delete `var/cache/prod_*`, clear, restart the FPM master (extends LRN-0016). `pgrep -f "php-fpm: master"` inside `sh -c` matches the shell itself. |
+| 2026-11-26 | T6 | reviewer [LEARNING] | When a requirement changes after a measurement, re-run the edited harness or record in the results doc which harness version produced the raw files. |
+| 2026-11-26 | T6 | second review round | Round 2 after docs/raw verdict mismatch (harness changed after the run), cleanup ordering, unsourced floor numbers. |

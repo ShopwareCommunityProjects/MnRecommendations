@@ -146,6 +146,32 @@ class ApiSessionStore
     }
 
     /**
+     * Records a guest's product view (R8, R9): the product moves to the front
+     * of the token's guest list at the server's time now. Read, changed and
+     * written under the row lock, with consent checked there, so a clear or a
+     * withdrawal at the same time is never undone. Nothing is stored without
+     * recently-viewed consent on the token.
+     *
+     * @return bool whether the view was recorded
+     */
+    public function recordGuestView(string $token, string $salesChannelId, string $productId): bool
+    {
+        $productId = strtolower($productId);
+        $stored = false;
+        $this->mutate('recordGuestView', $token, $salesChannelId, static function (ApiSession $session, \DateTimeImmutable $now) use ($productId, &$stored): ?ApiSession {
+            $stored = false; // again on a retried attempt
+            if (!$session->hasRecentlyViewedConsent()) {
+                return null;
+            }
+            $stored = true;
+
+            return $session->withGuestList($session->getGuestList()->record($productId, $now->getTimestamp() * 1000 + (int) $now->format('v')));
+        });
+
+        return $stored;
+    }
+
+    /**
      * Remembers clicks and add to cart for attribution (R13): each entry gets
      * the server's time now; the newest entry per product wins (within the
      * list, a later entry is newer), at most 10 are kept.
@@ -218,7 +244,8 @@ class ApiSessionStore
      *   before login wins. Without a statement (a row that only holds
      *   origins or a report counter) the new token keeps its own consent.
      * - customer_id: the customer, while the resulting statistics consent is
-     *   given; none without it.
+     *   given; none without it, and none for $customerId null (a guest
+     *   account, which can't log in again on another device).
      * - Origins: both tokens' origins, the newest per product, at most 10.
      * - The guest list is emptied (the caller has merged it into the
      *   customer's list); the old row is deleted.
@@ -227,9 +254,9 @@ class ApiSessionStore
      *
      * Without a row for the old token nothing happens.
      */
-    public function transfer(string $oldToken, string $newToken, string $salesChannelId, string $customerId): void
+    public function transfer(string $oldToken, string $newToken, string $salesChannelId, ?string $customerId): void
     {
-        $customerId = strtolower($customerId);
+        $customerId = $customerId !== null ? strtolower($customerId) : null;
         $oldHash = self::hashToken($oldToken);
         $newHash = self::hashToken($newToken);
 

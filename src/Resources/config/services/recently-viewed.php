@@ -2,6 +2,7 @@
 
 use Doctrine\DBAL\Connection;
 use Mn\Recommendations\Controller\Storefront\RecentlyViewedController;
+use Mn\Recommendations\StoreApi\RecentlyViewed\ApiRecentlyViewedHistory;
 use Mn\Recommendations\Tags;
 use Mn\Recommendations\Type\RecentlyViewed\CookieGroupSubscriber;
 use Mn\Recommendations\Type\RecentlyViewed\DbalRecentlyViewedStore;
@@ -26,12 +27,13 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(Connection::class)]);
     $services->alias(RecentlyViewedStore::class, DbalRecentlyViewedStore::class);
 
+    // the global clock, as ApiSessionStore and ApiRecentlyViewedHistory: tests set it with Clock::set()
     $services->set(RecentlyViewedHistory::class)
         ->public()
-        ->args([service(RecentlyViewedStore::class)]);
+        ->args([service(RecentlyViewedStore::class), service('clock')]);
 
     $services->set(RecentlyViewedType::class)
-        ->args([service(RecentlyViewedHistory::class), service('request_stack')])
+        ->args([service(RecentlyViewedHistory::class), service('request_stack'), service(ApiRecentlyViewedHistory::class)])
         ->tag(Tags::TYPE);
 
     $services->set(CookieGroupSubscriber::class)

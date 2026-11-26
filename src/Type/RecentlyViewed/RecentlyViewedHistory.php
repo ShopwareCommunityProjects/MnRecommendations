@@ -93,13 +93,24 @@ class RecentlyViewedHistory
             return;
         }
 
-        $now = $this->nowMs();
-        $guest = GuestHistoryCookie::read($request, $now);
-        if ($guest->isEmpty()) {
+        $this->mergeListIntoCustomer(GuestHistoryCookie::read($request, $this->nowMs()), $customerId);
+    }
+
+    /**
+     * Merges a guest's list into the customer's stored list by view time (R5):
+     * the later view of a product wins, newest first, at most 20. The one
+     * merge rule of the storefront login (guest cookie) and the Store API
+     * login (the context token's guest list). Doesn't check consent: the
+     * caller does.
+     */
+    public function mergeListIntoCustomer(RecentlyViewedList $list, string $customerId): void
+    {
+        if ($list->isEmpty()) {
             return;
         }
 
-        $this->store->replace($customerId, $this->loadCustomer($customerId, $now)->merge($guest, $now));
+        $now = $this->nowMs();
+        $this->store->replace($customerId, $this->loadCustomer($customerId, $now)->merge($list, $now));
     }
 
     /**

@@ -37,3 +37,13 @@ Raw log written during /build. Reviewed by /retro. Not read by other features.
 | 2026-11-26 | T5 | reviewer [LEARNING] | When an API reproduces what a template renders, copy the template's fallbacks too (`boxSettings ?? result.boxSettings`), not just the primary variable. |
 | 2026-11-26 | T5 | reviewer [LEARNING] | When "load as core does" is the spec, list every filter core's route adds (`addFilters()`), including config-dependent ones (closeout). |
 | 2026-11-26 | T4 | reviewer [LEARNING] | A "dropped" assertion needs proof the request reached the code under test (exact status or a positive control), not just "below 500". |
+| 2026-11-26 | T2 | reviewer [LEARNING] | A parity test must take its expected value from the reference path's own code, never from a copy of the code under test (LRN-0007). |
+| 2026-11-26 | T2 | reviewer [LEARNING] | A route that short-circuits a public pipeline method must keep that method's documented promises for the result (box settings on every placement result). |
+| 2026-11-26 | T2 | reviewer [LEARNING] | An AC noun that depends on another task's capability (R18 "histories" needs T3) must be put into a named task's done-when in the plan. |
+| 2026-11-26 | T3 | second review round | Round 2 after guest-account login gap, list record outside the lock, vacuous token assertions. |
+| 2026-11-26 | T3 | implementer surprise | Core's RegisterRoute switches the request's context token (SalesChannelContextService::get()) before dispatching CustomerLoginEvent; a subscriber needing the client's token must save it on kernel.request. Login and register reach the event through different code: test both. |
+| 2026-11-26 | T3 | implementer surprise | tier-app's shared PHPStan cache /tmp/phpstan no longer writable for www-data; use an own tmpDir config. |
+| 2026-11-26 | T2 | second review round | Round 2 after R18 histories gap, vacuous offline case, empty-cart box settings, copied parity, inactive setup exposure, variant sources. |
+| 2026-11-26 | T5 | second review round | Round 2 after box-settings fallback, closeout filter, language chain, missing shopper-specific case. |
+| 2026-11-26 | T2 | reviewer [LEARNING] | A route that hides inactive/draft records must check the raw response body too, not only decoded fields. |
+| 2026-11-26 | T3 | reviewer [LEARNING] | RegisterRoute/RegisterConfirmRoute switch the request's token and context before CustomerLoginEvent; save the incoming header on kernel.request (main request only). Only a test through the register route shows it. |

@@ -6,6 +6,8 @@ use Mn\Recommendations\Core\Candidates;
 use Mn\Recommendations\Core\RecommendationRequest;
 use Mn\Recommendations\Core\RecommendationTypeInterface;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
+use Mn\Recommendations\StoreApi\RecentlyViewed\ApiRecentlyViewedHistory;
+use Mn\Recommendations\StoreApi\StoreApiScope;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -15,7 +17,10 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * returns nothing. Unavailable products are dropped by the pipeline.
  *
  * Reads the cookies of the RecommendationRequest's request, else of the
- * current request. Needs no source product, so it works on every page.
+ * current request. For a Store API request (StoreApiScope) it reads the
+ * context token's consent and history instead (ApiRecentlyViewedHistory,
+ * FEAT-0008); the storefront path is unchanged. Needs no source product, so
+ * it works on every page.
  *
  * @internal
  */
@@ -34,6 +39,7 @@ class RecentlyViewedType implements RecommendationTypeInterface
     public function __construct(
         private readonly RecentlyViewedHistory $history,
         private readonly RequestStack $requestStack,
+        private readonly ApiRecentlyViewedHistory $apiHistory,
     ) {
     }
 
@@ -59,7 +65,10 @@ class RecentlyViewedType implements RecommendationTypeInterface
 
     public function getCandidates(RecommendationRequest $request, SetupEntity $setup, int $limit, SalesChannelContext $context): Candidates
     {
-        $ids = $this->history->productIds($request->getRequest() ?? $this->requestStack->getCurrentRequest(), $context);
+        $httpRequest = $request->getRequest() ?? $this->requestStack->getCurrentRequest();
+        $ids = StoreApiScope::isStoreApiRequest($httpRequest)
+            ? $this->apiHistory->consentedProductIds($context) ?? []
+            : $this->history->productIds($httpRequest, $context);
 
         $current = $request->getCurrentProductId();
         if ($current !== null) {

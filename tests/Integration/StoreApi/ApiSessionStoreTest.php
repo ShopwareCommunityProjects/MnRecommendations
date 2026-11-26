@@ -194,15 +194,14 @@ class ApiSessionStoreTest extends IntegrationTestCase
     public function testTheTransferOnLoginMovesConsentAndOriginsAndEmptiesTheGuestList(): void
     {
         $customer = $this->createStoreApiCustomer($this->channel);
-        $family = $this->createVariantFamily($this->channel);
 
-        // a real guest token with a cart, then the login's new token
+        // a guest token, and a customer token from a separate login: logging in with the guest
+        // token would already run the transfer through ApiLoginSubscriber (T3)
         $guestToken = static::contextToken($this->storeApi($this->channel, 'GET', '/store-api/context'));
-        $this->fillStoreApiCart($this->channel, $guestToken, [$family['variantIds'][0]]);
         $this->store->setConsent($guestToken, $this->channel['id'], null, true, true);
-        $this->store->saveGuestList($guestToken, $this->channel['id'], RecentlyViewedList::empty()->record($family['parentId'], $this->nowMs()));
+        $this->store->saveGuestList($guestToken, $this->channel['id'], RecentlyViewedList::empty()->record(Uuid::randomHex(), $this->nowMs()));
         $this->store->addOrigins($guestToken, $this->channel['id'], [$this->origin($guestProduct = Uuid::randomHex())]);
-        $newToken = $this->storeApiLogin($this->channel, $customer, $guestToken);
+        $newToken = $this->storeApiLogin($this->channel, $customer);
         static::assertNotSame($guestToken, $newToken);
 
         // the new token already remembers an older interaction
@@ -234,6 +233,38 @@ class ApiSessionStoreTest extends IntegrationTestCase
         static::assertSame([$guestProduct, $otherChannelProduct, $otherProduct], array_column($this->store->originsForCustomer($customer['id'], $since), 'productId'));
         static::assertSame([$guestProduct, $otherProduct], array_column($this->store->originsForCustomer($customer['id'], $since, strtoupper($this->channel['id'])), 'productId'));
         static::assertSame([$otherChannelProduct], array_column($this->store->originsForCustomer($customer['id'], $since, $otherChannel['id']), 'productId'));
+    }
+
+    public function testAGuestViewIsRecordedOnTheCurrentListUnderTheLock(): void
+    {
+        $token = Uuid::randomHex();
+        [$a, $b, $c] = [Uuid::randomHex(), Uuid::randomHex(), Uuid::randomHex()];
+
+        // without recently-viewed consent nothing is stored
+        static::assertFalse($this->store->recordGuestView($token, $this->channel['id'], $a));
+        static::assertFalse($this->store->load($token, $this->channel['id'])->isStored());
+
+        // with consent: newest first, server time, uppercase ids lowercased
+        $this->store->setConsent($token, $this->channel['id'], null, true, null);
+        static::assertTrue($this->store->recordGuestView($token, $this->channel['id'], strtoupper($a)));
+        $this->clock->sleep(1);
+        static::assertTrue($this->store->recordGuestView($token, $this->channel['id'], $b));
+        $session = $this->store->load($token, $this->channel['id']);
+        static::assertSame([$b, $a], $session->getGuestList()->getProductIds());
+        static::assertSame($this->nowMs(), $session->getGuestList()->getEntries()[$b]);
+
+        // a clear between a reader's load and its record is not undone: the view goes onto the
+        // list as it is in the row now, not onto the list the reader loaded
+        $loaded = $this->store->load($token, $this->channel['id']);
+        $this->store->saveGuestList($token, $this->channel['id'], RecentlyViewedList::empty());
+        static::assertTrue($this->store->recordGuestView($token, $this->channel['id'], $c));
+        static::assertSame([$b, $a], $loaded->getGuestList()->getProductIds());
+        static::assertSame([$c], $this->store->load($token, $this->channel['id'])->getGuestList()->getProductIds());
+
+        // a withdrawal in between: consent is checked under the lock, nothing comes back
+        $this->store->setConsent($token, $this->channel['id'], null, false, null);
+        static::assertFalse($this->store->recordGuestView($token, $this->channel['id'], $a));
+        static::assertTrue($this->store->load($token, $this->channel['id'])->getGuestList()->isEmpty());
     }
 
     public function testTheTransferKeepsTheNewTokensConsentWhenTheOldTokenStatedNone(): void

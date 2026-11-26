@@ -19,7 +19,7 @@ After a service change, delete `var/cache/{dev,prod}_*/Shopware_Core_Kernel{Dev,
 |---|---|---|---|---|
 | T1 | Foundation: conventions, structs, presenter, session table and store, exception, OpenAPI fragment, test trait, purge | – | R1–R10, R12–R16 (shared parts) | done |
 | T2 | Setup and placement routes | T1 | R1, R2, R5, R6, R7, R12, R15, R18 | todo |
-| T3 | Recently viewed and consent through the Store API | T1 | R7, R8, R9, R10, R13 (login transfer), R21 | todo |
+| T3 | Recently viewed and consent through the Store API | T1 | R7, R8, R9, R10, R13 (login transfer), R21 | done |
 | T4 | Statistics reports and Store API order attribution | T1 | R10 (attribution part), R11, R13, R14, R15, R21 | done |
 | T5 | Assigned-setups route and the element in Store API CMS responses | T1 | R3, R4, R5, R6, R7, R18, R21 | todo |
 | T6 | Performance: Store API cases (R17) | T2, T3, T4, T5 | R17 | todo |
@@ -282,3 +282,6 @@ No task in waves 2 to 4 edits a T1 file. A task that needs a convention changed 
   - `verification.md` lists each AC with its test, result and date, plus anything not checked with the reason.
   - The docs/system corrections from architecture.md (Open question 10) are listed for /build.
   - If a gap is found in the administration for headless channels, it is reported as a follow-up task and not fixed here.
+
+## Added to T9 during build (orchestrator)
+- Run `ExamplePlacementStoreApiTest` and `ExamplePlacementTrackingTest` un-skipped with the example plugin installed in tier-app (remove it afterwards), proving the example placement part of R2.

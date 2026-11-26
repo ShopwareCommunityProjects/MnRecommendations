@@ -84,3 +84,5 @@ Repo has only 23 commits, all on 2026-11-23, so counts are weak signals [verifie
 - LRN-0004: excluding a product means its parent and whole variant family; types group candidates by `product.displayGroup`; test with a variant as source.
 - LRN-0018: optional translated fields need a system-language row (subscriber + repair migration).
 - LRN-0025: `setTerm()` without SearchRanking searches only translated fields — filter explicitly.
+- LRN-0040: Store API login may return the customer's existing token and register switches the token before `CustomerLoginEvent`; save the incoming header on `kernel.request`, test login and register.
+- LRN-0041: prove Store API response claims with core's encoder (non-Structs become `[]`) and assert the routes exist, not just the OpenAPI paths.

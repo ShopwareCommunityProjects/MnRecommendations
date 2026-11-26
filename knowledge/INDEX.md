@@ -7,20 +7,20 @@ Maintained by /learn, /retro and /tidy. Keep it short: retired entries are remov
 |---|---|---|---|---|
 | LRN-0001 | mistake | global | Lowercase ids before calling Uuid::isValid() (seen 4) | accepted |
 | LRN-0002 | gotcha | global | Never name a test helper setup() or service() (seen 5) | accepted |
-| LRN-0003 | mistake | global | Integration tests in a shared test shop must own their data, run sequentially and clean up in finally (seen 13) | accepted |
+| LRN-0003 | mistake | global | Integration tests in a shared test shop must own their data, run sequentially and clean up in finally (seen 14) | accepted |
 | LRN-0004 | convention | core | Excluding a product means excluding its parent and its whole variant family (seen 3) | accepted |
 | LRN-0005 | gotcha | storefront | A cache tag guarding an on/off switch must be set while the switch is off; test caching in-kernel (seen 3) | accepted |
 | LRN-0006 | gotcha | administration | Never put a DAL write violation on the root path of a JSON field (seen 2) | accepted |
-| LRN-0007 | convention | global | When narrowing or copying core logic, keep core's cut-offs and order and pin it with a parity test per branch (seen 2) | accepted |
+| LRN-0007 | convention | global | When narrowing or copying core logic, keep core's cut-offs and order and pin it with a parity test per branch (seen 3) | accepted |
 | LRN-0008 | gotcha | types | INSERT … SELECT from live shop tables locks them; read with READ COMMITTED (needs binlog ROW/MIXED) (seen 1) | accepted |
 | LRN-0009 | gotcha | global | Test price filters with a logged-in customer and a full cart; perf targets need a noise tolerance (seen 3) | accepted |
 | LRN-0010 | gotcha | global | Build admin assets only with SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 and run theme:compile after every SCSS change (seen 4) | accepted |
 | LRN-0011 | gotcha | storefront | A plugin CMS block needs a storefront template cms-block-<name>.html.twig (seen 1) | accepted |
-| LRN-0012 | convention | global | Cross-task conventions need one explicit owner task (seen 6) | accepted |
-| LRN-0013 | mistake | planning | Measure performance requirements on realistic data before the last wave (seen 2) | accepted |
-| LRN-0014 | mistake | planning | Give every noun of an acceptance criterion its own test case (seen 4) | accepted |
+| LRN-0012 | convention | global | Cross-task conventions need one explicit owner task (seen 7) | accepted |
+| LRN-0013 | mistake | planning | Measure performance requirements on realistic data before the last wave (seen 3) | accepted |
+| LRN-0014 | mistake | planning | Give every noun of an acceptance criterion its own test case (seen 5) | accepted |
 | LRN-0015 | convention | global | Example code meant to be copied gets production-level review (seen 1) | accepted |
-| LRN-0016 | gotcha | global | Delete the test kernel's compiled dev/prod container and Twig after service or template changes (seen 3) | accepted |
+| LRN-0016 | gotcha | global | Delete the test kernel's compiled dev/prod container and Twig after service or template changes (seen 4) | accepted |
 | LRN-0017 | mistake | global | Guard hot-path reads of new columns and put cache clearing into upgrade notes of data-repair migrations (seen 3) | accepted |
 | LRN-0018 | gotcha | core | Optional translated fields need a system-language translation row (seen 1) | accepted |
 | LRN-0019 | mistake | administration | Bind ACL props as plain booleans and test with a read-only user (seen 2) | accepted |
@@ -33,17 +33,22 @@ Maintained by /learn, /retro and /tidy. Keep it short: retired entries are remov
 | LRN-0026 | mistake | global | Check dependent version constraints when bumping the version (seen 1) | accepted |
 | LRN-0027 | preference | global | Size tests by acceptance criterion and risk (seen 2) | accepted |
 | LRN-0028 | preference | global | Keep theme-specific fixes out of this repository (seen 1) | accepted |
-| LRN-0029 | mistake | planning | Settle how a requirement will be verified at planning time (seen 2) | accepted |
+| LRN-0029 | mistake | planning | Settle how a requirement will be verified at planning time (seen 3) | accepted |
 | LRN-0030 | mistake | planning | A restyled page includes every component it renders (seen 1) | accepted |
 | LRN-0031 | mistake | planning | Test the first release against non-default languages and restricted roles (seen 1) | accepted |
-| LRN-0032 | gotcha | global | Treat PHP input and time handling as hostile (month overflow, PCRE $, decoded cookies, zero fractions, --json) (seen 1) | accepted |
+| LRN-0032 | gotcha | global | Treat PHP input and time handling as hostile (month overflow, PCRE $, decoded cookies, zero fractions, --json) (seen 2) | accepted |
 | LRN-0033 | mistake | core | Check the request comes from the shopper's storefront before reading browser state on a domain event (seen 1) | accepted |
-| LRN-0034 | gotcha | global | Know the integration test kernel's order and service quirks (seen 1) | accepted |
+| LRN-0034 | gotcha | global | Know the integration test kernel's order and service quirks (seen 2) | accepted |
 | LRN-0035 | gotcha | core | Write large statistics SQL for MySQL's planner (seen 1) | accepted |
 | LRN-0036 | gotcha | storefront | Follow the browser tracking rules (thresholds, removed nodes, beacon capture) (seen 1) | accepted |
-| LRN-0037 | mistake | planning | A plan that adds tables or handler side effects owns the tests that enumerate or call them (seen 1) | accepted |
+| LRN-0037 | mistake | planning | A plan that adds tables or handler side effects owns the tests that enumerate or call them (seen 2) | accepted |
 | LRN-0038 | mistake | planning | Features changing shopper behaviour, cookies or consent need an on/off decision and default in the PRD (seen 1) | accepted |
 | LRN-0039 | mistake | planning | Counting and attribution requirements name which sources count (seen 1) | accepted |
+| LRN-0040 | gotcha | core | Store API login: expect another token; save the header on kernel.request; test login and register (seen 1) | accepted |
+| LRN-0041 | gotcha | core | Prove Store API response claims with core's encoder and the real routes (seen 1) | accepted |
+| LRN-0042 | mistake | global | Read-modify-write of stored rows inside the row lock; retry deadlocks (seen 1) | accepted |
+| LRN-0043 | mistake | global | Every test and check must be able to fail (seen 1) | accepted |
+| LRN-0044 | convention | global | API docs state exactly what the code does, checked route by route (seen 1) | accepted |
 
 ## Decisions
 | ID | Title | Scope | Status |
@@ -67,3 +72,6 @@ Maintained by /learn, /retro and /tidy. Keep it short: retired entries are remov
 | ADR-0017 | Orders and revenue calculated when the statistics are read | global | accepted |
 | ADR-0018 | Monthly totals with completeness markers for long periods | global | accepted |
 | ADR-0019 | Tracking off by default per sales channel; consent entry only where on | global | accepted |
+| ADR-0020 | Store API shopper state stored server-side per context token | global | accepted |
+| ADR-0021 | Store API responses are plugin-owned structs; products through core's encoder | core | accepted |
+| ADR-0022 | Shopper-specific boxes in CMS responses are deferred to the setup route | storefront | accepted |

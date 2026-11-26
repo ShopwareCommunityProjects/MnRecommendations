@@ -108,7 +108,7 @@ class RuleBasedType implements RecommendationTypeInterface
                 }
             }
         } catch (CandidateSearchUnavailable) {
-            // OpenSearch failed without core's fallback (core logged it): the placement shows nothing (FEAT-0009 R6)
+            // OpenSearch failed without core's fallback (CandidateSearch logged a warning): the placement shows nothing (FEAT-0009 R6)
             return Candidates::empty();
         }
 

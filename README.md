@@ -20,7 +20,7 @@ It is also a foundation: other extensions add their own recommendation types and
   - *Recently viewed above the footer*, automatically on every page except the confirm and finish pages and the customer account, switched per sales channel.
 - **Configurable product boxes**: per element, and per placement and sales channel, choose which parts a box shows (image, name, price, rating, variant characteristics, add to cart) and a **compact** size that fits about six products in a row, for example for *Recently viewed* above the footer. Without a choice, the shop's full product box is used, exactly as before.
 - **Shop rules always hold**: never the current product, inactive products or products not visible in the sales channel; the shop's prices for the customer group and currency, texts in the sales channel's language, and Shopware's product boxes with the usual add to cart.
-- **Fast and cache-friendly**: recommendations that are the same for every shopper are part of the cached page; shopper-specific ones are loaded after the page, and not at all without consent. *Customers also bought* is precomputed daily.
+- **Fast and cache-friendly**: recommendations that are the same for every shopper are part of the cached page; shopper-specific ones are loaded after the page, and not at all without consent. *Customers also bought* is precomputed daily. *Rule-based* recommendations search through OpenSearch whenever the shop's storefront product search does, with nothing to configure (see [Rule-based recommendations and OpenSearch](#rule-based-recommendations-and-opensearch)).
 - **Statistics** (off until switched on per sales channel): impressions, clicks, add to cart, orders and revenue per setup and per placement, with click-through and conversion rates, a chart over time and CSV export in the *Statistics* tab; a 30-day summary on each setup; order lines show which recommendation they came from.
 - **Headless shops** (Store API): every recommendation, recently viewed, consent and statistics through Store API routes, with the merchant's display settings; see [Headless (Store API)](#headless-store-api).
 - **English and German** administration and storefront texts.
@@ -31,6 +31,7 @@ It is also a foundation: other extensions add their own recommendation types and
 - Shopware 6.7.14 or newer 6.7 releases (tested in CI with 6.7.14, 6.7.16 and the next minor), PHP 8.2 or newer
 - MySQL or MariaDB with `binlog_format` `ROW` or `MIXED` (Shopware's default) for *customers also bought*
 - A running scheduled task runner (`bin/console scheduled-task:run` or the message queue worker), as for every Shopware shop
+- Optional: OpenSearch through Shopware's `shopware/elasticsearch` package, set up as for the shop's listings and search. The extension adds no index of its own
 
 ## Installation
 
@@ -152,6 +153,21 @@ In shops that use the *Sales Channel Scope* plugin, limited administration users
 - *Customers also bought* reads a table that the scheduled task `mn_recommendations.co_purchase_index` rebuilds daily (`bin/console mn:recommendations:index-co-purchase` rebuilds it now). Orders count once they are placed and not cancelled, whatever the payment state.
 - Customers' recently viewed lists are deleted 30 days after the last view by the scheduled task `mn_recommendations.purge_recently_viewed`.
 
+### Rule-based recommendations and OpenSearch
+
+*Rule-based* recommendations search for matching products once per source product (up to 10 in a cart). These searches run on the engine Shopware uses for the storefront product search:
+
+- **When OpenSearch is used:** whenever Shopware's own switch for the storefront product search allows it (`SHOPWARE_ES_ENABLED`). There is no setting in the extension; switching OpenSearch off for the shop switches it off for recommendations too. This covers every place rule-based recommendations appear: the element (fixed and assigned setups, also as tabs), the cart, off-canvas cart and checkout placements, placements of other extensions, the *customers also bought* fallback and the Store API.
+- **Freshness:** the searches use the shop's own product index, so product changes (new products, prices, categories, properties) reach recommendations when they reach the shop's listings and search. Nothing extra needs to be indexed.
+- **Shop rules still hold:** the products shown are always loaded from the database, as before. Products that were deleted, deactivated or hidden in the sales channel are never shown, even while the index hasn't caught up yet; the *out of stock* exclusion is also decided on the database's current stock, so a product back in stock can appear before the listing shows it.
+- **Same results:** the same products in the same order as without OpenSearch, apart from three cases where products tie on sales (see [Limitations](#limitations)).
+- **If OpenSearch fails:** recommendations follow Shopware's OpenSearch error setting:
+  - `SHOPWARE_ES_THROW_EXCEPTION=0`: Shopware falls back to the database, and recommendations do too, for the rest of the request;
+  - `SHOPWARE_ES_THROW_EXCEPTION=1` (Shopware's default): Shopware's listings and search fail with an error, while the rule-based placement shows nothing and the page or Store API response is otherwise delivered normally; a *customers also bought* placement then shows its co-purchase products without the rule-based fill. The extension logs one warning per request in this case.
+
+  Shopware logs the OpenSearch error itself in both cases. After one failed search, recommendations don't call OpenSearch again for the rest of the request, so an unresponsive OpenSearch costs them at most one timeout per request.
+- **Measured:** on 50,000 products and 50,000 orders with OpenSearch, a rule-based placement with a price range added +65.7 to +79.1 ms to the cart, off-canvas cart, confirm page and Store API cart placement (10 products, logged-in customer) and +18 to +22 ms to the product page, within the limit of +100 ms; on the same catalogue without OpenSearch the cart pages took more than +200 ms ([details](docs/performance.md#feat-0009-rule-based-recommendations-through-opensearch-r7-r8-r9)). Verified on Shopware 6.7.16.
+
 ## Headless (Store API)
 
 Shops with their own frontend on the Store API get the whole extension through Store API routes under `/store-api/mn-recommendations/`. The guide for frontend developers, with example requests and responses for each part: [docs/store-api.md](docs/store-api.md).
@@ -167,6 +183,7 @@ Shops with their own frontend on the Store API get the whole extension through S
 
 - *Customers also bought* counts only orders of the same sales channel and can be up to a day old. New shops and new products have no such data yet; the rule-based fallback fills the gap if the product has a rule-based setup.
 - *Rule-based* sorts by top sellers, not by the shop's default listing sorting. The price range compares the products' cheapest price: for a product with variants, the cheapest variant counts.
+- *Rule-based* with OpenSearch: where products tie on sales, the order can differ from the database search in three ways. Tied products with variants are ordered by the lower of their best-selling matching variant's and their parent's product number (the database uses the lowest matching variant number). Product numbers that differ only in punctuation or non-ASCII letters (`-` vs `_`, `é` vs `f`) can swap places. A product with variants is represented by its best-selling matching variant (the database takes any matching variant). For shoppers with more than 100 active rules, a price range can also differ when another extension has locked the context's rules (Shopware itself never does).
 - A theme that replaces the storefront block `base_esi_footer` without `{{ parent() }}` hides the automatic recently-viewed block.
 - Store API: the frontend renders the recommendations and reports statistics itself, following the [guide](docs/store-api.md); the extension ships no frontend code. Shopper-specific setups in Shopping Experiences responses need a second request per shopper.
 - Statistics: a theme that replaces `base_body_script` without `{{ parent() }}` stops counting; custom add-to-cart buttons that don't submit a form aren't counted as add to cart; a theme's quick-view link without `data-ajax-modal` or `data-bs-toggle` counts as a click. Several sales channels on one host with path prefixes share the origin cookie, so a click in one can be attributed to an order in another when both count. Middle clicks may not be counted in browsers without `auxclick`. A reverse proxy that bypasses its cache when unknown cookies are present sees more misses once `mn-recommendation-origins` exists.

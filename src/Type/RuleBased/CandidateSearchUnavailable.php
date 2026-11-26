@@ -6,8 +6,9 @@ namespace Mn\Recommendations\Type\RuleBased;
  * A rule-based candidate search couldn't run: OpenSearch failed and core
  * didn't fall back to the database (SHOPWARE_ES_THROW_EXCEPTION or the test
  * environment), or failed earlier in the same request (FEAT-0009 R6).
- * RuleBasedType turns it into an empty placement; core has already logged
- * the error.
+ * RuleBasedType turns it into an empty placement. CandidateSearch logs one
+ * warning per request when this happens (core logs OpenSearch's own errors,
+ * but not listener errors or errors of its database fallback).
  *
  * @internal
  */

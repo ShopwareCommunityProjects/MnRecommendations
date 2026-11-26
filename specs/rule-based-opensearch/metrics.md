@@ -17,6 +17,7 @@ Written during the flow. Read by /retro and /evolve.
 | T5 | 1 (APPROVED; follow-ups applied after approval: MeterProvider restore, cache docblock, per-tab assertions — not re-run live, T8 runs the suite) | no | yes: example placement via Store API route; extra second-kernel R2 test; stricter "on" count | no |
 | T4 | 2 | no | yes: `product.sales` set via SQL on own rows (WriteProtected); current-product exclusion only through the element; rule ids set explicitly; no shared seed file | no |
 | T7 | 2 | no | yes: R8 with OpenSearch run twice; informational cases in the same runs | no |
+| T6 | 2 | no | yes: the criteria title `mn-recommendations::rule-based::candidates` is promised as public (only public addition in 0.6.0; reviewer decision, architecture said no public API) | yes (approved exception: comment-only fixes in T1's CandidateSearchUnavailable.php and RuleBasedType.php) |
 
 ## Outcome
 - Acceptance criteria met first time:

@@ -285,6 +285,39 @@ Products matching **all** rules of the setup, compared with the source product, 
 
 With several source products (cart), each of the first 10 is searched on its own, in cart order, and the results are interleaved (first of each, then second of each, ...) without duplicates.
 
+#### OpenSearch and what extensions see
+
+Each of these per-source searches is a `sales_channel.product.repository` id search with the criteria title `mn-recommendations::rule-based::candidates`. It runs on the engine Shopware uses for the storefront product search, decided per search:
+
+- **OpenSearch** when Shopware's `ElasticsearchHelper::allowSearch()` allows it for these criteria with the state `Criteria::STATE_ELASTICSEARCH_AWARE` (`elasticsearchAware`), the same check Shopware's own product listing and search pass. In practice that is `SHOPWARE_ES_ENABLED`. There is no plugin setting. `shopware/elasticsearch` is optional (`suggest` in `composer.json`); without it the database is always used.
+- **The database** otherwise, with exactly the criteria of earlier versions (no state added).
+
+The same searches serve every surface: the element (fixed and assigned setups, tabs), the cart, off-canvas cart and checkout placements, your own placements, the `alsoBought` fallback and the Store API routes. Other parts stay on the database whatever the engine: loading the source products, the price rule lookup below, and the pipeline's final product load ([step 4](#how-a-recommendation-is-made)). Because the final load and its filters run on current data, a product that is deleted, inactive, not visible in the sales channel, or out of stock (with the *out of stock* exclusion) is never shown, even while the index is stale. The out-of-stock exclusion is never part of the candidate search, on either engine.
+
+What your listeners see during a rule-based candidate search **with OpenSearch in use**:
+
+- the criteria carry the state `elasticsearchAware` (also in `sales_channel.product.process.criteria`, Shopware's criteria event of the sales channel product repository);
+- Shopware's `ElasticsearchEntitySearcherSearchEvent` (before the query is sent) and `ElasticsearchEntitySearcherSearchedEvent` (after) fire for each search. Compare `getCriteria()->getTitle()` with the string `mn-recommendations::rule-based::candidates` (public, see [compatibility.md](compatibility.md#data)) if your listener should leave recommendations alone: a listener that adds filters to every OpenSearch product query (search tuning, for example) narrows the rule-based candidates too;
+- for setups with a `priceRange` rule, the context's rule ids are reduced during the search to the rules that carry product prices, within Shopware's first `dal.max_rule_prices` (100) rules, and restored afterwards. Listeners of the repository's events see the reduced ids, as before; with OpenSearch, listeners of the OpenSearch searcher's events see them too. With OpenSearch the reduced ids also apply to Shopware's cheapest-price script, which is what keeps the price comparison identical to the database's. With rules locked on the context (`lockRules()`; Shopware itself doesn't do this), the ids aren't reduced, and a shopper with more than 100 rules can then get a different price comparison on OpenSearch than on the database.
+
+`RecommendationCriteriaEvent` and `RecommendationsLoadedEvent` are unchanged: they belong to the final load, which always runs on the database.
+
+**Results** are the same products in the same order on both engines, except where products tie on sales:
+
+- tied products with variants are ordered by the lower of their best-selling matching variant's and their parent's product number on OpenSearch, by their lowest matching variant number on the database;
+- product numbers that differ only in punctuation or non-ASCII letters (`-` vs `_`, `é` vs `f`) compare as lowercase bytes on OpenSearch and by the `utf8mb4_unicode_ci` collation on the database, so they can swap;
+- a product with variants is represented by its best-selling matching variant on OpenSearch; the database takes any matching variant.
+
+**Freshness** follows the shop's product index: a change reaches rule-based recommendations when Shopware has indexed it for the listings, with the exceptions above for products that must not be shown.
+
+**Failures** follow Shopware's own handling of OpenSearch errors (`SHOPWARE_ES_THROW_EXCEPTION`, and always throwing in `APP_ENV=test`):
+
+- where Shopware falls back to the database (logging its critical error), the rest of the request's rule-based searches go to the database directly;
+- where Shopware throws, the whole rule-based result of that request is empty, also when only one of several source searches failed, and the placement shows nothing; for `alsoBought` only the rule-based fill is missing. The page or Store API response is delivered normally. Every later rule-based search in the same request is empty at once, without calling OpenSearch, and the plugin logs one warning per request (exception class and message);
+- errors in listeners, with OpenSearch in use: Shopware dispatches `ElasticsearchEntitySearcherSearchEvent` and `ElasticsearchEntitySearcherSearchedEvent` inside its own error handling, so an error thrown by their listeners is handled like an OpenSearch error (fallback or failure, per `SHOPWARE_ES_THROW_EXCEPTION`). An error thrown by a listener of `sales_channel.product.process.criteria` or `sales_channel.product.id.search.result.loaded` always empties the placement instead of reaching the shopper as an error. On the database path (also after a fallback) errors propagate as before.
+
+So a broken OpenSearch costs rule-based recommendations at most one failed call per request.
+
 #### ruleBased config version 1
 
 ```json

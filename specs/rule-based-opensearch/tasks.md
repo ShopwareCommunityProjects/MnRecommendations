@@ -35,7 +35,7 @@ After a service change, delete `var/cache/{dev,prod}_*/Shopware_Core_Kernel{Dev,
 | T4 | Parity and stale-index integration tests | T1, T2, T3; owner questions 1 and 3 | R3, R4, R5 | done |
 | T5 | Surfaces and core switch integration tests | T1, T2, T3 | R1, R2 | done |
 | T7 | Final performance: R8 on 50,000 with OpenSearch, R9 on 10,000 without, R7 profile | T4, T5 (and T3b if run) | R7, R8, R9 | done |
-| T6 | Docs, changelog, compatibility | T7 | R11 (and the doc parts of R1, R2, R5, R6, R8) | todo |
+| T6 | Docs, changelog, compatibility | T7 | R11 (and the doc parts of R1, R2, R5, R6, R8) | done |
 | T8 | Acceptance: suites OpenSearch on/off, example plugin, outage check, env-level switch, verification | T6, T7 | all ACs, mainly R2, R6, R9, R10, R11 | todo |
 
 **Graph (waves):**

@@ -30,8 +30,8 @@ After a service change, delete `var/cache/{dev,prod}_*/Shopware_Core_Kernel{Dev,
 |---|---|---|---|---|
 | T1 | Candidate search through core's OpenSearch switch, failure handling, version 0.6.0 | – | R1, R2, R6, R7, R9 (code) | done |
 | T2 | OpenSearch test environment, binlog-free seeding, harness and test base, CI leg | – (live part: owner question 7) | R7, R8 (tooling); R1–R5 (test base) | done |
-| T3 | Early 50,000-product run: rough R8, R7 profile, parity census (gate) | T1, T2 | R3, R7, R8 (early) | todo |
-| T3b | *Contingent:* batched `_msearch` candidate search | T3 (gate) | R8 | not planned unless T3 gate fails |
+| T3 | Early 50,000-product run: rough R8, R7 profile, parity census (gate) | T1, T2 | R3, R7, R8 (early) | done |
+| T3b | *Contingent:* batched `_msearch` candidate search | T3 (gate) | R8 | not needed (T3 gate passed) |
 | T4 | Parity and stale-index integration tests | T1, T2, T3; owner questions 1 and 3 | R3, R4, R5 | todo |
 | T5 | Surfaces and core switch integration tests | T1, T2, T3 | R1, R2 | todo |
 | T7 | Final performance: R8 on 50,000 with OpenSearch, R9 on 10,000 without, R7 profile | T4, T5 (and T3b if run) | R7, R8, R9 | todo |

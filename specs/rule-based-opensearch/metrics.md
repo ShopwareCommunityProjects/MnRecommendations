@@ -20,6 +20,7 @@ Written during the flow. Read by /retro and /evolve.
 | T6 | 2 | no | yes: the criteria title `mn-recommendations::rule-based::candidates` is promised as public (only public addition in 0.6.0; reviewer decision, architecture said no public API) | yes (approved exception: comment-only fixes in T1's CandidateSearchUnavailable.php and RuleBasedType.php) |
 | T8 | – (acceptance; escalated to the owner) | yes (2026-11-27: hang blocks until web server timeout, outage-emptied element HTTP-cached, suite red with OpenSearch on; owner: no time limit, keep cache fix; plan amended with T10–T13, T9 withdrawn) | – | – |
 | T10 | 1 (APPROVED; 2 wording fixes in the test docblock/message applied after approval) | no | no | no |
+| T12 | 2 | no | no | yes (approved exception: one caching bullet in docs/store-api.md) |
 
 ## Outcome
 - Acceptance criteria met first time:

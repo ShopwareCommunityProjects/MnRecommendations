@@ -106,5 +106,5 @@ Most recently active: FEAT-0009 (T1 `CandidateSearch`/`OpenSearchUsage`, T10 `Re
 - Is the daily purge/index interval ever changed in a production setup? Not checked.
 
 ## Learnings (from knowledge/)
-- FEAT-0009 learnings are not in knowledge/ yet (/retro pending); see specs/rule-based-opensearch/learnings-log.md.
 - LRN-0008: the co-purchase build reads under READ COMMITTED (no locks on order/line item/product), which needs binlog ROW or MIXED; never call `rebuild()` inside an open transaction.
+- LRN-0047: Shopware 6.7 OpenSearch quirks — no client request timeout, throw mode defaults to 1, listener errors inside core's try count as OpenSearch errors, `loaded-by-elastic` semantics, `setEnabled()` switches indexing too, prod log drops warnings, route policies override `_noStore`.

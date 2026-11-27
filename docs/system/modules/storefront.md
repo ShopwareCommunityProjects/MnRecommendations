@@ -67,6 +67,7 @@ Renders recommendations in the shop: the Shopping Experiences element/block `mn-
 6. Invalidation is done by `src/Core/Cache/RecommendationCacheInvalidator.php` (Core module) on setup, assignment and placement-setting writes [verified].
 7. Consequence: the placement tag is not per sales channel, so any `autoRecentlyViewed` setting write flushes all eligible pages in all channels [verified: learnings-log T7, extending.md l.293].
 8. A session on a storefront request makes the response `private`, so it never enters the HTTP cache (relevant for tests) [verified: learnings-log T7].
+9. FEAT-0009: when an OpenSearch failure (no core fallback) empties a rule-based placement, `ResponseCacheGuard` (Types module) sets `_noStore` on the main and current request, so product, category and landing pages with the element (and cacheable Store API CMS responses) answer `no-store` and aren't stored; the first request after recovery shows products without a cache clear. During such an outage those pages render on every request. Core's database fallback leaves pages cacheable. The off-canvas cart then answers `no-store, private` instead of `no-cache, private` [verified: src/Type/RuleBased/ResponseCacheGuard.php, OutageCacheTest, verification.md T13].
 
 ## Data model
 - No tables, entities or migrations in this module [verified: scope contains none; entities are in `src/Entity/**`, not read here].

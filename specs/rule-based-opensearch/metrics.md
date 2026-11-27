@@ -25,7 +25,9 @@ Written during the flow. Read by /retro and /evolve.
 | T13 | 1 (APPROVED; 5 minor wording fixes applied after approval) | no | minor: extra OpenSearch off/on cycle for seeding; R2/R7 env change by hand with hash-checked restore | no |
 
 ## Outcome
-- Acceptance criteria met first time:
-- Acceptance criteria needing rework:
-- Total escalations to user:
+- Acceptance criteria met first time: 10/11 at the first acceptance (T8, 2026-11-26): R1–R5 and R7–R11 met (R8 from T7, R10/R11 with doc corrections). After the amendment, all 11 met at re-acceptance (T13, 2026-11-27), R6 "met as amended".
+- Acceptance criteria needing rework: R6 (T8: a hanging OpenSearch blocked requests until the web server's 504 — the plan assumed "one timeout per request" without testing it; an outage-emptied element was HTTP-cached; owner amended R6: hang follows Shopware's default and is documented, emptied placements get no-store via T10). Found at review before acceptance: R3 (T4: group-level parity could hide variant-level filter bugs; price cases without a full cart), R11/R6 docs (T6: listener-error behaviour, an unpromised identifier recommended; T12: hang scope too narrow), R8/R9 write-up (T7: R9 over-claimed, outlier cause unproven), test tooling safety (T2 switch.sh could delete .env.local; T11 outage script left the shop changed on a process-group signal). Also at T8: the full suite was red with OpenSearch on (PriceRuleScopeTest + breaker leaking across classes), fixed by T11.
+- Total escalations to user: 2 — T8 acceptance (owner: no plugin time limit, keep the cache fix; T9 withdrawn, T10–T13 added) and the follow-up choice of the time-limit design (owner rejected a plugin layer in front of every database search). Orchestrator decisions without escalation: owned-file exceptions T6 (comments) and T12 (store-api.md); criteria title promised as public API (T6 reviewer, reported to the owner).
+- Review rounds: 6 of 12 reviewed tasks approved in round 1 (T1, T3, T5, T10, T13 with minor follow-ups applied after approval), 6 needed round 2 (T2, T4, T6, T7, T11, T12); none needed a third. T3b not needed (early gate passed); T9 withdrawn.
+- Performance: 50,000 products with OpenSearch +65.7 to +79.1 ms on cart paths (R8 ≤ +100 met), MySQL +201.6 to +238.3 ms; 0 candidate queries on MySQL with OpenSearch on.
 - agent-stack plugin version: 1.0.0

@@ -14,6 +14,7 @@ Written during the flow. Read by /retro and /evolve.
 | T1 | 0 (no reviewer by sizing rule: metadata only; orchestrator checked the diff) | no | minor: `composer validate --strict` needs `--no-check-version` (plugins need the `version` field) | no |
 | T6 | 1 (APPROVED; 4 small fixes applied after approval, not re-reviewed) | no | minor: four storefront plugins scanned (plan said three); stricter stale-row checks | no |
 | T4 | 1 (APPROVED; 3 small fixes applied after approval, not re-reviewed) | no | yes: js job not per version; German storefront domain added by SQL in CI; version check and min-test floors added | no |
+| T3 | 1 (APPROVED; 7 follow-ups applied after approval and re-checked by the reviewer) | no | minor: browser check deletes via the Admin API; live repair run before integration runs | no |
 
 ## Outcome
 - Acceptance criteria met first time:

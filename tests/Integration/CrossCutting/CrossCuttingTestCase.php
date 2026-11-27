@@ -396,7 +396,8 @@ abstract class CrossCuttingTestCase extends StorefrontTestCase
                 'placement' => (string) $row['placement'],
                 'salesChannelId' => Uuid::fromBytesToHex((string) $row['sales_channel_id']),
                 'setupId' => $setupExists ? Uuid::fromBytesToHex((string) $setupId) : null,
-                'active' => (bool) $row['active'],
+                // never write back an active row without a setup (R4: a deleted setup switches its placements off)
+                'active' => (bool) $row['active'] && $setupExists,
                 // every column of the row (FEAT-0002: the box settings), restored as stored
                 'boxSettings' => self::storedBoxSettings($row['box_settings'] ?? null),
             ]], static::adminContext());

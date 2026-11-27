@@ -426,12 +426,14 @@ class AutoRecentlyViewedPageTest extends IntegrationTestCase
     {
         foreach ($this->savedSettings as $row) {
             $setupId = $row['setup_id'] ?? null;
+            $setupExists = \is_string($setupId) && static::connection()->fetchOne('SELECT 1 FROM mn_recommendation_setup WHERE id = :id', ['id' => $setupId]) !== false;
             static::repository('mn_recommendation_placement_setting')->upsert([[
                 'id' => Uuid::fromBytesToHex((string) $row['id']),
                 'placement' => (string) $row['placement'],
                 'salesChannelId' => Uuid::fromBytesToHex((string) $row['sales_channel_id']),
-                'setupId' => \is_string($setupId) ? Uuid::fromBytesToHex($setupId) : null,
-                'active' => (bool) $row['active'],
+                'setupId' => $setupExists ? Uuid::fromBytesToHex((string) $setupId) : null,
+                // never write back an active row without a setup (R4: a deleted setup switches its placements off)
+                'active' => (bool) $row['active'] && $setupExists,
             ]], static::adminContext());
         }
         $this->savedSettings = [];

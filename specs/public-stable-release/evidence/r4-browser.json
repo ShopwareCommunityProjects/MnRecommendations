@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-27T12:09:54.480Z",
+  "shopUrl": "http://localhost",
+  "checks": {
+    "setup deleted": {
+      "ok": true,
+      "details": {
+        "assignedA": {
+          "id": "c216e35d7766de0dfd78fe74e1f0a1bb",
+          "setupId": "b5c86b23743258792c97a97decb41808",
+          "active": true
+        },
+        "setupsLeft": 0
+      }
+    },
+    "the tab saved the change in channel B (read back through the Admin API)": {
+      "ok": true,
+      "details": {
+        "rowB": {
+          "id": "01a21ce96ff87734a1ae4c31ef2cd459",
+          "setupId": "6ce256f85352519858dfe809420f0a67",
+          "active": true
+        },
+        "notifications": [],
+        "rowAError": [],
+        "pageErrors": []
+      }
+    },
+    "channel A's row is switched off without a setup": {
+      "ok": true,
+      "details": {
+        "rowA": {
+          "id": "c216e35d7766de0dfd78fe74e1f0a1bb",
+          "setupId": null,
+          "active": false
+        }
+      }
+    },
+    "every placement row restored, check setups deleted": {
+      "ok": true,
+      "details": {
+        "rows": 1,
+        "missing": [],
+        "added": [],
+        "setupsLeft": 0,
+        "restoreErrors": []
+      }
+    }
+  },
+  "info": {
+    "channels": {
+      "placement": "checkout",
+      "channelA": "01a1a1791a087006bde663e50af6b0bb",
+      "channelB": "ce3f98cc9cc4593167cba87f1004621c"
+    },
+    "active rows without a setup before the check (other cells)": [],
+    "A after the assignment": {
+      "id": "c216e35d7766de0dfd78fe74e1f0a1bb",
+      "setupId": "b5c86b23743258792c97a97decb41808",
+      "active": true
+    },
+    "A after the delete": {
+      "id": "c216e35d7766de0dfd78fe74e1f0a1bb",
+      "setupId": null,
+      "active": false
+    }
+  },
+  "passed": 4,
+  "failed": 0
+}

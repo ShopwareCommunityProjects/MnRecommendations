@@ -176,6 +176,20 @@ test('matrix: validation', () => {
     ]);
 });
 
+test('matrix: an unchanged active cell without a setup never blocks a change in another channel (R4)', () => {
+    // channel A keeps the row a deleted setup left behind; the merchandiser changes channel B
+    const m = buildMatrix(PLACEMENTS, ['scA', 'scB'], [{ id: 'broken', placement: 'autoRecentlyViewed', salesChannelId: 'scA', setupId: null, active: true }]);
+    m.cart.scB.setupId = 'b'; m.cart.scB.active = true;
+    assert.deepEqual(validateMatrix(m, PLACEMENTS, { b: 'ruleBased' }), []);
+    assert.deepEqual(collectChanges(m, PLACEMENTS).map((c) => `${c.placement}|${c.salesChannelId}`), ['cart|scB']);
+
+    // positive control: the same cell, once changed (box settings) and still active without a setup, blocks
+    m.autoRecentlyViewed.scA.boxSettings = COMPACT;
+    assert.deepEqual(validateMatrix(m, PLACEMENTS, { b: 'ruleBased' }), [
+        { placement: 'autoRecentlyViewed', salesChannelId: 'scA', reason: 'missingSetup' },
+    ]);
+});
+
 test('ruleBased config v1 round trip: "Similar shirts"', () => {
     const state = toState(null);
     state.sameManufacturer = true; state.priceRange = true; state.priceMode = 'range'; state.percentBelow = 20; state.percentAbove = 20;

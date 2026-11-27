@@ -125,7 +125,10 @@ export function collectChanges(matrix, placements) {
 /**
  * Problems that block saving: changed box settings the server would reject
  * (`boxSettingsInvalid`; an unchanged stored value, even an unreadable one, never blocks),
- * an active cell without a setup, or a setup whose type the placement doesn't allow.
+ * a changed cell that is active without a setup (`missingSetup`), or a setup whose type
+ * the placement doesn't allow. An unchanged stored row that is active without a setup
+ * (left behind by a setup deleted before 1.0.0) never blocks: collectChanges() doesn't
+ * rewrite it, so saving the other cells can't make it worse.
  * `setupTypes` maps setup id to type.
  */
 export function validateMatrix(matrix, placements, setupTypes) {
@@ -144,7 +147,7 @@ export function validateMatrix(matrix, placements, setupTypes) {
                 return;
             }
 
-            if (placement.supportsSalesChannelSwitch && cell.active && cell.setupId === null) {
+            if (placement.supportsSalesChannelSwitch && cell.active && cell.setupId === null && isCellChanged(cell)) {
                 problems.push({ placement: placement.name, salesChannelId, reason: 'missingSetup' });
             }
         });

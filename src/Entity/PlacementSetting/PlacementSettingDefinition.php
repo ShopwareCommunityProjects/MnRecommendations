@@ -20,7 +20,8 @@ use Shopware\Core\System\SalesChannel\SalesChannelDefinition;
 /**
  * Which setup a placement shows in a sales channel, and whether it is active
  * (table mn_recommendation_placement_setting, one row per placement and
- * sales channel). A missing row means inactive. boxSettings holds the
+ * sales channel). A missing row means inactive. Deleting the setup keeps
+ * the row with setupId null and switches it off (active false). boxSettings holds the
  * merchandiser's product box settings for the placement (JSON shape v1 of
  * Core\BoxSettings; null: not customised). Admin API writes with invalid box
  * settings are rejected.

@@ -58,9 +58,16 @@ final class BoxSettings
     /** Not a JSON object, another version, an unknown size or an unknown part. */
     public const ERROR_INVALID = 'mn-recommendations.boxSettings.errors.invalid';
 
-    /** Query parameter names of the widget URL (internal). */
+    /**
+     * Query parameter names of the widget URL.
+     *
+     * @internal not part of the public API
+     */
     public const QUERY_SIZE = 'boxSize';
 
+    /**
+     * @internal not part of the public API
+     */
     public const QUERY_PARTS = 'boxParts';
 
     /**
@@ -133,6 +140,8 @@ final class BoxSettings
      * list), repaired like fromArray(). null if neither parameter is present
      * or a value isn't a string.
      *
+     * @internal not part of the public API (the widget URL format is internal)
+     *
      * @param array<array-key, mixed> $query e.g. $request->query->all()
      */
     public static function fromQuery(array $query): ?self
@@ -155,6 +164,8 @@ final class BoxSettings
 
     /**
      * The widget query parameters that fromQuery() reads back.
+     *
+     * @internal not part of the public API (the widget URL format is internal)
      *
      * @return array{boxSize: string, boxParts: string}
      */

@@ -34,6 +34,9 @@ class SetupDefinition extends EntityDefinition
 {
     public const ENTITY_NAME = 'mn_recommendation_setup';
 
+    /**
+     * @internal not part of the public API
+     */
     public const DEFAULT_MAX_PRODUCTS = 8;
 
     public function getEntityName(): string

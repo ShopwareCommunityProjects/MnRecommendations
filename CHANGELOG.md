@@ -2,7 +2,25 @@
 
 ## 1.0.0
 
-- To be completed before the release.
+First public release, as the Composer package `mnaczenski/recommendations` (plugin name `MnRecommendations` and PHP namespace `Mn\Recommendations` unchanged).
+
+- **The public API is now a binding promise:** from 1.0.0 on, everything listed in `docs/compatibility.md` only changes incompatibly in a new major version, and anything a major version removes or changes is deprecated in an earlier minor version first. Before, the policy was followed on a best-effort basis; best effort now applies to support response times only.
+- **Support period:** 1.x receives bug and security fixes for 12 months after 2.0.0 is released.
+- **Supported:** Shopware 6.7.14 and newer 6.7 releases, PHP 8.2 or newer. CI runs every Shopware-dependent job on 6.7.14.0 and on the newest released 6.7 (resolved from Packagist on every run), the integration tests with OpenSearch off and on on both.
+- **Fixed: deleting a setup used in a placement.** Its placement settings are now switched off on every delete path (administration, Admin API, Sync API, code through the DAL): they keep their row with `setupId` null and `active` false. Before, the row stayed active without a setup, which showed nothing but blocked saving the placements tab in every sales channel. The switch-off is a normal write of the placement setting (in system scope, so deleters without the update privilege can still delete), so listeners of its written events see it.
+- **Fixed: the placements tab no longer blocks on unchanged rows.** A stored row that is active without a setup no longer prevents saving other changes; a cell switched on without a setup is still rejected.
+- **Repair on update:** the update switches off every placement setting that is active without a setup. What shoppers see doesn't change (such rows already showed nothing).
+- **API review before 1.0.0** (the last breaking changes before 1.0.0): the whole public API was reviewed once (`specs/public-stable-release/api-review.md`). The review removed or renamed nothing and changed no behaviour (the deletion fix above is a separate bug fix); it only made explicit what was ambiguous:
+  - now **internal** (they were never listed as public, and are marked `@internal` in their docblocks): `BoxSettings::fromQuery()`, `BoxSettings::toQuery()`, `BoxSettings::QUERY_SIZE` and `QUERY_PARTS` (the widget URL format was already internal), `RecommendationService::CANDIDATE_FACTOR` and `MIN_CANDIDATES` (types use the `$limit` they are given), `SetupDefinition::DEFAULT_MAX_PRODUCTS`, `AssignmentResolver::reset()`; subclassing or decorating `RecommendationService` and `AssignmentResolver` isn't covered (mocking them in tests is);
+  - now **listed as public**: the constructors of `RecommendationCriteriaEvent` and `RecommendationsLoadedEvent` and the named constructors `EffectiveAssignment::own()`, `parent()`, `category()`, `none()` (for tests of extensions), the definitions' `ENTITY_NAME` constants and the entities' getters and setters, the setup translation's fields `mnRecommendationSetupId`, `languageId`, `mnRecommendationSetup`, `language`, the entity extensions' constant `FIELD`, the selectors of the storefront plugins `MnRecommendationWidget` and `MnRecentlyViewed`;
+  - **corrected wording:** what deleting a setup does (above); when `RecommendationsLoadedEvent` isn't dispatched (also for a placement that is off, has no setup or doesn't allow the setup's type); the tested Shopware versions and CI legs, also for OpenSearch.
+
+**Upgrade:** nothing to configure. As in the README's *Updating*:
+
+1. Update the package. Earlier versions were never published on Packagist; only if your project required them under the old name `mn/recommendations` (from a path or VCS repository), run `composer remove mn/recommendations` first, then `composer require mnaczenski/recommendations:^1.0`. Otherwise run `composer update mnaczenski/recommendations`.
+2. `bin/console plugin:update MnRecommendations` (switches off placement settings that are active without a setup).
+3. Rebuild the administration (`SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 bin/build-administration.sh`; needed for the placements tab fix) and the storefront (`bin/build-storefront.sh`).
+4. `bin/console cache:clear`.
 
 ## 0.6.0
 

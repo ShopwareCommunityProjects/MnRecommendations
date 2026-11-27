@@ -13,7 +13,8 @@ namespace Mn\Recommendations\Assignment;
  *
  * The first level with assignments wins completely; levels are never combined.
  *
- * Public API: stable within a major version (return value of AssignmentResolver::resolve())
+ * Public API: stable within a major version (return value of AssignmentResolver::resolve();
+ * the named constructors own(), parent(), category() and none() let tests stub resolve())
  */
 final class EffectiveAssignment implements \JsonSerializable
 {

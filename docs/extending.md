@@ -24,7 +24,7 @@ Every recommendation goes through one pipeline, `RecommendationService`:
 
 1. Load the setup. Missing or inactive: nothing is shown.
 2. Ask the setup's type for candidates. Nothing is shown if the type isn't registered (for example the extension that added it was removed), `isAvailable()` is false, or the type needs a source product and there is none (listings, landing pages).
-   The type is asked for `maxProducts × 3`, at least 24 candidates, so the filters below can't starve the list.
+   The type is asked for `maxProducts × 3`, at least 24 candidates, so the filters below can't starve the list (currently; the factor isn't public API, so a type uses the `$limit` it is given).
 3. Drop what must never be shown:
    - the current product, the source products and the request's excluded products, each with its **whole variant family** (for a variant: its parent and all sibling variants). Families are looked up for products the sales channel can show; for an invisible excluded variant only the id itself is dropped;
    - inactive products and products not visible in the sales channel;
@@ -204,7 +204,7 @@ Both are `ShopwareSalesChannelEvent`s.
 | Event | When | Use |
 |---|---|---|
 | `Core\Event\RecommendationCriteriaEvent` | before the products are loaded | change the criteria: more filters or associations. The hard filters are already in it. The products keep the type's order whatever the criteria's sorting. |
-| `Core\Event\RecommendationsLoadedEvent` | after the products of an active setup with an available type were loaded, also when none remained | read the result (impressions), or replace it with `setResult()` (reorder, personalize). A replaced result is shown as it is: the hard filters aren't applied again. Not dispatched when the pipeline stops early (missing or inactive setup, unknown or unavailable type, no source product for a type that needs one). |
+| `Core\Event\RecommendationsLoadedEvent` | after the products of an active setup with an available type were loaded, also when none remained | read the result (impressions), or replace it with `setResult()` (reorder, personalize). A replaced result is shown as it is: the hard filters aren't applied again. Not dispatched when the pipeline stops early (missing or inactive setup, unknown or unavailable type, no source product for a type that needs one) and, for `recommendForPlacement()`, when the placement is off or has no setup in the sales channel or doesn't allow the setup's type. |
 
 ## Twig blocks and templates
 

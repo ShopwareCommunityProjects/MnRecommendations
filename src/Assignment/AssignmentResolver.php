@@ -97,6 +97,9 @@ class AssignmentResolver implements ResetInterface
         return $result;
     }
 
+    /**
+     * @internal called by the service container between requests
+     */
     public function reset(): void
     {
         $this->resolved = [];

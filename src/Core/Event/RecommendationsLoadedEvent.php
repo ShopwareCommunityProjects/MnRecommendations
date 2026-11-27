@@ -13,7 +13,9 @@ use Symfony\Contracts\EventDispatcher\Event;
  * Dispatched after the recommended products of an active setup with an
  * available type were loaded (also when none remained). It isn't dispatched
  * when the pipeline stops early: missing or inactive setup, unknown or
- * unavailable type, or no source products for a type that needs them. Read it for
+ * unavailable type, or no source products for a type that needs them; for
+ * RecommendationService::recommendForPlacement() also when the placement is
+ * off or has no setup in the sales channel, or doesn't allow the setup's type. Read it for
  * impressions, or replace the result with setResult(), e.g. to reorder or
  * personalize. A replaced result is shown as it is: the hard filters are not
  * applied again.

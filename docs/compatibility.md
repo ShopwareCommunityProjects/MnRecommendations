@@ -1,14 +1,22 @@
 # Compatibility policy
 
-Recommendations follows [semantic versioning](https://semver.org) for its **public API**.
+Recommendations (Composer package `mnaczenski/recommendations`, plugin `MnRecommendations`, PHP namespace `Mn\Recommendations`) follows [semantic versioning](https://semver.org) for its **public API**.
 
-Recommendations is a reference plugin and a foundation: it shows how a Shopware plugin can be built to be extended, and other extensions add their own recommendation types and placements on top of it. This policy states how it is meant to evolve and is followed on a best-effort basis; it is not a support or warranty commitment.
+Recommendations is a reference plugin and a foundation: it shows how a Shopware plugin can be built to be extended, and other extensions add their own recommendation types and placements on top of it.
 
-Before 1.0.0 (the `0.x` releases) the public API below is what 1.0.0 is planned to promise. Breaking changes in `0.x` minor versions are possible, but are named in the changelog.
+## The promise
+
+- **From 1.0.0 on, the public API below only changes incompatibly in a new major version.** Patch and minor versions never remove or incompatibly change anything listed here (see [Versions](#versions)).
+- **Deprecation first:** anything a major version removes or changes incompatibly is first marked `@deprecated` (for things that aren't PHP: named as deprecated in this file) in a minor version released before that major version, with the replacement named in the docblock and the changelog.
+- **Support period:** 1.x receives bug and security fixes for 12 months after 2.0.0 is released.
+- **Everything not listed here is internal** and may change in any version, also in a patch version.
+- **Support** (answers to questions and bug reports) is best effort, without a guaranteed response time; this applies to support only, not to the promise above. This is not a warranty; the licence is MIT.
+
+The public API was reviewed once before 1.0.0; every change from that review is named in the changelog (1.0.0).
 
 ## What is public API
 
-Everything marked `Public API: stable within a major version` in its docblock, plus the contracts below. How to use them: [extending.md](extending.md).
+Everything marked `Public API: stable within a major version` in its docblock (except members marked `@internal`), plus the contracts below; for classes, what is promised is listed in the table. How to use them: [extending.md](extending.md).
 
 ### PHP
 
@@ -22,14 +30,14 @@ Namespace `Mn\Recommendations`.
 | `Core\RecommendationRequest` | the class, its constructor, `forProduct()`, every getter and `with*()` method |
 | `Core\Candidates` | the class, its constructor, `empty()`, `getIds()`, `getScores()`, `getScore()`, `count()`, `isEmpty()`, `getCacheTags()`, `withCacheTags()` |
 | `Core\RecommendationResult` | the class, its constructor (including the optional fourth argument `?BoxSettings`), `empty()` (including its optional box settings argument), every getter including `getBoxSettings()`, `withProducts()`, `withBoxSettings()`, `isEmpty()` |
-| `Core\BoxSettings` | the class (product box settings version 1): the constants `VERSION`, `SIZE_NORMAL`, `SIZE_COMPACT`, `SIZES`, `PART_*`, `PARTS`, `ERROR_NAME_OR_IMAGE_REQUIRED`, `ERROR_INVALID`; `fromArray()`, `validate()`, `toArray()`, `getSize()`, `isCompact()`, `getParts()`, `has()` |
-| `Core\RecommendationService` | the rule that `recommendForPlacement()` attaches the placement's saved box settings to the result; a saved value always wins, and without one the result keeps what a `RecommendationsLoadedEvent` listener set. The public methods `recommend(RecommendationRequest, SalesChannelContext)` and `recommendForPlacement(string $placement, array $sourceProductIds, SalesChannelContext, ?Cart = null, ?Request = null)`, and the service id (the class name). The constructor is internal. |
-| `Core\Event\RecommendationCriteriaEvent` | the event and its getters |
-| `Core\Event\RecommendationsLoadedEvent` | the event, its getters and `setResult()` |
-| `Assignment\AssignmentResolver` | the public method `resolve(string $productId, SalesChannelContext)` and the service id. The constructor is internal. |
-| `Assignment\EffectiveAssignment` | the return value of `resolve()`: the constants `SOURCE_OWN`, `SOURCE_PARENT`, `SOURCE_CATEGORY`, `SOURCE_NONE`, the properties `source`, `setupIds`, `categoryId`, `categoryName`, `isNone()`, and the JSON shape `{source, setupIds, category: {id, name} or null}` |
-| Entity definitions, entities, collections | `Entity\Setup\SetupDefinition`, `SetupEntity`, `SetupCollection`; `Entity\SetupTranslation\SetupTranslationDefinition`, `SetupTranslationEntity`, `SetupTranslationCollection`; `Entity\ProductAssignment\ProductAssignmentDefinition`, `ProductAssignmentEntity`, `ProductAssignmentCollection`; `Entity\CategoryAssignment\CategoryAssignmentDefinition`, `CategoryAssignmentEntity`, `CategoryAssignmentCollection`; `Entity\PlacementSetting\PlacementSettingDefinition`, `PlacementSettingEntity`, `PlacementSettingCollection` |
-| Entity extensions | `Extension\ProductExtension`, `Extension\CategoryExtension`: the association name `mnRecommendationAssignments` |
+| `Core\BoxSettings` | the class (product box settings version 1): the constants `VERSION`, `SIZE_NORMAL`, `SIZE_COMPACT`, `SIZES`, `PART_*`, `PARTS`, `ERROR_NAME_OR_IMAGE_REQUIRED`, `ERROR_INVALID`; `fromArray()`, `validate()`, `toArray()`, `getSize()`, `isCompact()`, `getParts()`, `has()`. The widget URL helpers `fromQuery()`, `toQuery()`, `QUERY_SIZE` and `QUERY_PARTS` are internal. |
+| `Core\RecommendationService` | the rule that `recommendForPlacement()` attaches the placement's saved box settings to the result; a saved value always wins, and without one the result keeps what a `RecommendationsLoadedEvent` listener set. The public methods `recommend(RecommendationRequest, SalesChannelContext)` and `recommendForPlacement(string $placement, array $sourceProductIds, SalesChannelContext, ?Cart = null, ?Request = null)`, and the service id (the class name). The constructor and the constants `CANDIDATE_FACTOR` and `MIN_CANDIDATES` are internal. Mocking the class in tests is fine; subclassing or decorating it isn't covered, and public methods may be added in minor versions. |
+| `Core\Event\RecommendationCriteriaEvent` | the event, its constructor (for tests of listeners; new constructor arguments are only added as optional trailing ones) and its getters |
+| `Core\Event\RecommendationsLoadedEvent` | the event, its constructor (for tests of listeners; new constructor arguments are only added as optional trailing ones), its getters and `setResult()` |
+| `Assignment\AssignmentResolver` | the public method `resolve(string $productId, SalesChannelContext)` and the service id. The constructor, `resolveMany()` and `reset()` (called by the service container between requests) are internal. As for `RecommendationService`, mocking is fine, subclassing isn't covered. |
+| `Assignment\EffectiveAssignment` | the return value of `resolve()`: the constants `SOURCE_OWN`, `SOURCE_PARENT`, `SOURCE_CATEGORY`, `SOURCE_NONE`, the properties `source`, `setupIds`, `categoryId`, `categoryName`, `isNone()`, the named constructors `own()`, `parent()`, `category()`, `none()` (for tests of code that calls `resolve()`), and the JSON shape `{source, setupIds, category: {id, name} or null}` |
+| Entity definitions, entities, collections | `Entity\Setup\SetupDefinition`, `SetupEntity`, `SetupCollection`; `Entity\SetupTranslation\SetupTranslationDefinition`, `SetupTranslationEntity`, `SetupTranslationCollection`; `Entity\ProductAssignment\ProductAssignmentDefinition`, `ProductAssignmentEntity`, `ProductAssignmentCollection`; `Entity\CategoryAssignment\CategoryAssignmentDefinition`, `CategoryAssignmentEntity`, `CategoryAssignmentCollection`; `Entity\PlacementSetting\PlacementSettingDefinition`, `PlacementSettingEntity`, `PlacementSettingCollection`: the definitions' `ENTITY_NAME` constants, the entities' getters and setters of the fields under [Data](#data). `SetupDefinition::DEFAULT_MAX_PRODUCTS` is internal. |
+| Entity extensions | `Extension\ProductExtension`, `Extension\CategoryExtension`: the association name `mnRecommendationAssignments` (also as their constant `FIELD`) |
 
 ### Service tags
 
@@ -40,13 +48,13 @@ Namespace `Mn\Recommendations`.
 
 - **Entities** and their fields (Admin API, DAL):
   - `mn_recommendation_setup`: `id`, `name`, `type`, `config`, `maxProducts`, `excludeOutOfStock`, `excludeInCart`, `active`, `heading` (translated), associations `translations`, `productAssignments`, `categoryAssignments`, `placementSettings`;
-  - `mn_recommendation_setup_translation`: `heading`;
+  - `mn_recommendation_setup_translation`: `heading`, and the fields Shopware's translation definition adds: `mnRecommendationSetupId`, `languageId`, associations `mnRecommendationSetup`, `language`;
   - `mn_recommendation_product_assignment`: `id`, `productId`, `productVersionId`, `setupId`, `position`, associations `product`, `setup`;
   - `mn_recommendation_category_assignment`: `id`, `categoryId`, `categoryVersionId`, `setupId`, `position`, associations `category`, `setup`;
   - `mn_recommendation_placement_setting`: `id`, `placement`, `salesChannelId`, `setupId`, `active`, `boxSettings` (product box settings, see below, or null), associations `salesChannel`, `setup`;
   - the reverse associations `product.mnRecommendationAssignments` and `category.mnRecommendationAssignments` (in plain Admin API JSON under `extensions.mnRecommendationAssignments`).
 - **What deleting does** (database foreign keys and DAL flags):
-  - a setup: its product and category assignments are deleted, placement settings keep their row with `setupId` set to null (the placement shows nothing);
+  - a setup: its product and category assignments are deleted; placement settings keep their row with `setupId` null and are switched off (`active` false), so the placement shows nothing until a setup is chosen and it is switched on again. This holds for every delete through the DAL (administration, Admin API, Sync API, code); the switch-off is a normal write of the placement setting, so its written events fire. The update to 1.0.0 switches off, once, every row that is active without a setup (left behind by earlier versions); a row active without a setup shows nothing either way;
   - a product or category: its assignments are deleted;
   - a sales channel: its placement settings, its "customers also bought" pairs and its Store API session rows (consent statements, guest lists, interactions) are deleted;
   - a language: its setup headings are deleted;
@@ -117,7 +125,7 @@ The HTTP contract for headless frontends: routes, route names, parameters, respo
   - the element blocks `element_mn_recommendations`, `element_mn_recommendations_item`, and for tabs `element_mn_recommendations_tabs`, `element_mn_recommendations_tabs_navigation`, `element_mn_recommendations_tabs_content` (`element/cms-element-mn-recommendations.html.twig`).
 - **Page data:** the page extension `mnRecommendations` on the cart, off-canvas cart and confirm pages, with `result` (a `RecommendationResult`): `page.extensions.mnRecommendations.result`. It is only present when there is something to show.
 - **Store API data** of the Shopping Experiences element: see [Store API](#store-api).
-- **JS plugins** `MnRecommendationWidget`, `MnRecentlyViewed`, `MnRecommendationTabs` (`[data-mn-recommendation-tabs]`) and `MnRecommendationTracking` (`[data-mn-recommendation-tracking]`, its options are internal); the bubbling DOM event `mn-recommendation-widget:removed`, dispatched on a placeholder's former parent when it removes itself.
+- **JS plugins** `MnRecommendationWidget` (`[data-mn-recommendation-widget]`), `MnRecentlyViewed` (`[data-mn-recently-viewed]`, rendered by the block `mn_recommendations_recently_viewed_script`; its options are internal), `MnRecommendationTabs` (`[data-mn-recommendation-tabs]`) and `MnRecommendationTracking` (`[data-mn-recommendation-tracking]`, its options are internal); the bubbling DOM event `mn-recommendation-widget:removed`, dispatched on a placeholder's former parent when it removes itself.
 - **Data attributes** `data-mn-recommendation-setup`, `data-mn-recommendation-placement`, `data-mn-recommendation-type`, `data-mn-recommendation-product` (on each product), `data-mn-recommendation-widget` and `data-mn-requires-cookie` (placeholders).
 - **Consent cookies** `mn-recently-viewed` (value `1`) in the cookie group *Comfort features*, and `mn-recommendation-statistics` (value `1`) in the cookie group *Statistics* (only offered where counting is on).
 - **Snippet keys** under `mnRecommendations` (storefront).
@@ -133,7 +141,7 @@ The only public addition in 0.6.0 is the promise of the rule-based candidate cri
 - **Results:** the same products in the same order as on the database, except three documented tie cases (equal sales), and price ranges for shoppers with more than 100 rules when another extension locked the context's rules ([extending.md](extending.md#opensearch-and-what-extensions-see)).
 - **Failures** (a failing or refusing OpenSearch): where Shopware falls back to the database, so do recommendations, and the response stays cacheable; where Shopware throws, the rule-based result of that request is empty (no error response caused by the plugin), the response carries `no-store` (request attribute `PlatformRequest::ATTRIBUTE_NO_STORE`) so it isn't stored in the HTTP cache, and the plugin logs one warning per request (Shopware's default production logging doesn't write warnings; Shopware's own `critical` entry for the OpenSearch error is written). The plugin calls a failing OpenSearch once per request. With OpenSearch in use, errors thrown by listeners of `ElasticsearchEntitySearcherSearchEvent` and `ElasticsearchEntitySearcherSearchedEvent` are handled like OpenSearch errors (fallback or failure, per `SHOPWARE_ES_THROW_EXCEPTION`), because Shopware dispatches these events inside its own error handling; errors thrown by listeners of `sales_channel.product.process.criteria` or `sales_channel.product.id.search.result.loaded` always empty the placement. On the database path (also after a fallback) errors propagate as before.
 - **A hanging OpenSearch** (accepts the connection, never answers): Shopware's OpenSearch client sets no request timeout (`elasticsearch.search.timeout` is a query timeout that the OpenSearch node evaluates, so a node that doesn't answer never applies it). The plugin's searches then wait like Shopware's own listings and search, until the web server's or proxy's timeout; nothing fails, so neither the fallback nor the `no-store` marking applies. This applies to every page or Store API response that shows a rule-based setup, including pages that made no OpenSearch call before 0.6.0 (product pages, cart, off-canvas cart, checkout, the extension's Store API routes). The plugin adds no time limit.
-- **Verified** on Shopware 6.7.16 only (with OpenSearch 2.19). 6.7.14 and 6.7.15 run the same Shopware code path, but weren't tested with OpenSearch; their CI legs run without it.
+- **Tested** in CI with OpenSearch 2.19 on Shopware 6.7.14.0 and on the newest 6.7 release, like everything else (see [How compatibility is checked](#how-compatibility-is-checked)). The 6.7 releases in between are in the supported range but aren't tested one by one.
 
 ## What is not
 
@@ -154,21 +162,23 @@ The only public addition in 0.6.0 is the promise of the rule-based candidate cri
 
 - **Patch (1.0.x):** bug fixes only.
 - **Minor (1.x):** new features, new types, placements and extension points, new config versions. Nothing public is removed or changed incompatibly, and setups merchandisers created keep showing what they showed (a type never reinterprets a stored config).
-- **Major (2.0):** may remove or change public API. Anything removed is first marked `@deprecated` for at least one minor version, with the replacement named in the docblock and the changelog.
+- **Major (2.0):** may remove or change public API. Anything removed or changed incompatibly is first marked `@deprecated` in an earlier minor version, with the replacement named in the docblock and the changelog.
+- **Support period:** after 2.0.0 is released, 1.x receives bug and security fixes for 12 months.
 
 New methods are not added to the public interfaces in minor versions; a new capability gets a new, optional interface instead.
 
-Each minor version supports the Shopware versions named in `composer.json` (currently `~6.7.14`: Shopware 6.7.14 and newer 6.7 releases). Raising the minimum Shopware version is announced in the changelog.
+Each minor version supports the Shopware versions named in `composer.json` (currently `~6.7.14`: Shopware 6.7.14 and newer 6.7 releases; PHP 8.2 or newer). Raising the minimum Shopware version is announced in the changelog.
 
 ## How compatibility is checked
 
-Every push and pull request runs `.github/workflows/tests.yml`:
+Every push to `main` and every pull request runs `.github/workflows/tests.yml`. Every job that depends on Shopware runs on **Shopware 6.7.14.0** (the minimum) and on **the newest released 6.7**, which the workflow resolves from Packagist on every run (the job names show the version tested):
 
-- **PHPStan (level 8) and the unit tests** against the lowest and the highest installable Shopware 6.7, on PHP 8.2 to 8.4. PHPStan also analyses the example plugin.
+- **PHPStan (level 8) and the unit tests**: 6.7.14.0 with the lowest dependencies on PHP 8.2, the newest 6.7 with the highest dependencies on PHP 8.3 and 8.4. PHPStan also analyses the example plugin.
 - **The example plugin's test** (`tests/Unit/Example/ExamplePluginTest.php`) checks that every class of this plugin the example uses is marked public and listed in this file.
-- **JS unit tests** of the storefront plugins.
-- **Integration tests in an installed shop** for Shopware 6.7.14.0 (the minimum), 6.7.16.0 (the latest release) and `trunk` (the next minor; allowed to fail, as an early warning), with the example plugin installed next to this one.
+- **JS unit tests** of the storefront plugins (they don't depend on the Shopware version).
+- **Integration tests in an installed shop, with OpenSearch off and with OpenSearch on** (OpenSearch 2.19), each on both versions, with the example plugin installed next to this one; they include the Store API guide check. The integration tests without OpenSearch also run on `trunk` (the next minor; allowed to fail, as an early warning).
 - **The administration internals the plugin overrides** (`tests/ci/admin-overrides.json`) are checked against each of these versions.
+- **A run without data can't look green:** a check fails the job when tests were skipped that should have run.
 
 Known dependencies on Shopware internals:
 
@@ -181,8 +191,8 @@ Known dependencies on Shopware internals:
 | Product box settings | `component/product/card/box-standard.html.twig` blocks `component_product_box_badges`, `_image`, `_rating`, `_name`, `_variant_characteristics`, `_description`, `_price`, `_action`; the core price markup (`.product-price-tax-link`, `.list-price-percentage`, `.regulation-price`) | a part can't be switched off, or compact boxes look different |
 | Product presentation | `component/product/card/box.html.twig`, the product slider markup and its JS plugin (`data-product-slider`) | recommendations look different from the shop's product sliders |
 | Consent | `Shopware\Core\Content\Cookie\Event\CookieGroupCollectEvent` and the group `cookie.groupComfortFeatures` | the consent option is missing, so recently viewed records nothing |
-| Rule-based search through OpenSearch | `ElasticsearchHelper::allowSearch()`, `Criteria::STATE_ELASTICSEARCH_AWARE`, the result state `loaded-by-elastic` of `ElasticsearchEntitySearcher` (how core's fallback to the database is recognised; a unit test pins the value), and the searcher's fallback and throw behaviour (`SHOPWARE_ES_THROW_EXCEPTION`) | without the result state every OpenSearch search would be taken for a fallback, and the rest of the request would search the database; results stay correct. Verified on 6.7.16 |
-| Outage-emptied responses not HTTP-cached | the request attribute `PlatformRequest::ATTRIBUTE_NO_STORE` (`_noStore`), which Shopware's `CacheResponseSubscriber` turns into `Cache-Control: no-store` for storefront and Store API responses, with and without `CACHE_REWORK` (with `CACHE_REWORK`, only where the route uses Shopware's default cache policy, not a route-specific one) | a page with a rule-based placement emptied by an OpenSearch failure could be stored in the HTTP cache and stay empty after OpenSearch recovers, until the cache entry is invalidated or expires; covered by an integration test. Verified on 6.7.16 |
+| Rule-based search through OpenSearch | `ElasticsearchHelper::allowSearch()`, `Criteria::STATE_ELASTICSEARCH_AWARE`, the result state `loaded-by-elastic` of `ElasticsearchEntitySearcher` (how core's fallback to the database is recognised; a unit test pins the value), and the searcher's fallback and throw behaviour (`SHOPWARE_ES_THROW_EXCEPTION`) | without the result state every OpenSearch search would be taken for a fallback, and the rest of the request would search the database; results stay correct. Covered by the OpenSearch integration tests |
+| Outage-emptied responses not HTTP-cached | the request attribute `PlatformRequest::ATTRIBUTE_NO_STORE` (`_noStore`), which Shopware's `CacheResponseSubscriber` turns into `Cache-Control: no-store` for storefront and Store API responses, with and without `CACHE_REWORK` (with `CACHE_REWORK`, only where the route uses Shopware's default cache policy, not a route-specific one) | a page with a rule-based placement emptied by an OpenSearch failure could be stored in the HTTP cache and stay empty after OpenSearch recovers, until the cache entry is invalidated or expires; covered by an integration test |
 | Rule-based "same category" | `CategoryBreadcrumbBuilder::getProductSeoCategory()` (main category, else SEO category) and `product.categoriesRo` | another category is used as "the" category |
 | Hard filters | `ProductAvailableFilter`, `ProductCloseoutFilterFactory`, the setting `core.listing.hideCloseoutProductsWhenOutOfStock` | covered by unit and integration tests |
 | Customers also bought | the tables `order`, `order_line_item`, `product`, the order state `cancelled`; MySQL/MariaDB `binlog_format` `ROW` or `MIXED` (the indexer reads under `READ COMMITTED`) | the daily rebuild fails; covered by integration tests |

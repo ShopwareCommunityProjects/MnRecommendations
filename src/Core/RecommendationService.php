@@ -36,9 +36,16 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 class RecommendationService
 {
-    /** The type is asked for limit × this factor candidates, at least MIN_CANDIDATES. */
+    /**
+     * The type is asked for limit × this factor candidates, at least MIN_CANDIDATES.
+     *
+     * @internal not part of the public API; types use the $limit they are given
+     */
     public const CANDIDATE_FACTOR = 3;
 
+    /**
+     * @internal not part of the public API
+     */
     public const MIN_CANDIDATES = 24;
 
     /**

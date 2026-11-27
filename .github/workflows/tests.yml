@@ -1,29 +1,61 @@
 name: Tests
 
+# Supported: Shopware 6.7.14 and newer 6.7 releases. Every Shopware-dependent job (static, integration,
+# integration-opensearch) runs on 6.7.14.0 and on the newest released 6.7, which the `versions` job
+# resolves from Packagist on every run (job names show it).
+# A release is tagged `1.0.0` style (no `v`; RELEASING.md) only when this workflow is green for that
+# commit; the tag run additionally checks the tag against composer.json and CHANGELOG.md.
+
 on:
     push:
         branches: [main]
-        tags: ['v*']
+        tags: ['[0-9]+.[0-9]+.[0-9]+']
     pull_request:
 
 permissions:
     contents: read
 
+# Third-party actions are pinned to a commit (release tag in the comment), never to a branch, and the
+# shopware-cli binary to a release. Still floating: setup-extension's nested calls
+# (shopware/setup-shopware@main, shopware/github-actions/shopware-version@main) are pinned by
+# shopware/github-actions itself, not here.
+# The skip check's --min-tests floors follow the suite counts (2026-11-27: 500 unit, 310 integration);
+# raise them when the suites grow.
+
 jobs:
+    versions:
+        name: Shopware versions (minimum 6.7.14.0, newest 6.7 from Packagist)
+        runs-on: ubuntu-latest
+        outputs:
+            lowest: ${{ steps.resolve.outputs.lowest }}
+            newest: ${{ steps.resolve.outputs.newest }}
+            static: ${{ steps.resolve.outputs.static }}
+            integration: ${{ steps.resolve.outputs.integration }}
+            opensearch: ${{ steps.resolve.outputs.opensearch }}
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+              with:
+                  persist-credentials: false
+
+            # Fails (no fallback) when Packagist can't be read or has no stable 6.7 release.
+            - name: Resolve the Shopware versions
+              id: resolve
+              run: python3 -I tests/ci/resolve-shopware-versions.py --github-output "$GITHUB_OUTPUT"
+
     static:
-        name: PHPStan and unit tests (${{ matrix.dependencies }} Shopware 6.7, PHP ${{ matrix.php }})
+        name: PHPStan and unit tests (Shopware ${{ matrix.shopware }}, ${{ matrix.dependencies }} dependencies, PHP ${{ matrix.php }})
+        needs: versions
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                include:
-                    - { php: '8.2', dependencies: lowest }
-                    - { php: '8.3', dependencies: highest }
-                    - { php: '8.4', dependencies: highest }
+                include: ${{ fromJSON(needs.versions.outputs.static) }}
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+              with:
+                  persist-credentials: false
 
-            - uses: shivammathur/setup-php@v2
+            - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
               with:
                   php-version: ${{ matrix.php }}
                   extensions: intl, pdo_mysql, zip, gd
@@ -32,22 +64,39 @@ jobs:
             - name: Install Shopware and the dev tools (${{ matrix.dependencies }} versions)
               run: composer update --no-interaction --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
 
-            - name: Shopware version under test
-              run: composer show shopware/core | grep -E '^versions'
+            # lowest: 6.7.14.*; highest: exactly the newest 6.7 the versions job resolved
+            - name: Installed Shopware is ${{ matrix.shopware }}
+              env:
+                  DEPENDENCIES: ${{ matrix.dependencies }}
+                  EXPECTED: ${{ matrix.shopware }}
+              run: |
+                  installed="$(php -r 'require "vendor/autoload.php"; echo Composer\InstalledVersions::getVersion("shopware/core");')"
+                  echo "shopware/core ${installed}"
+                  if [ "$DEPENDENCIES" = lowest ]; then
+                      case "$installed" in 6.7.14.*) ;; *) echo "::error::expected shopware/core 6.7.14.*, got ${installed}"; exit 1 ;; esac
+                  elif [ "$installed" != "${EXPECTED#v}" ]; then
+                      echo "::error::expected shopware/core ${EXPECTED#v}, got ${installed}"
+                      exit 1
+                  fi
 
             - name: PHPStan
               run: composer phpstan -- --no-progress
 
             - name: Unit tests
-              run: composer test
+              run: composer test -- --log-junit "$RUNNER_TEMP/junit-unit.xml"
+
+            - name: No skipped unit tests
+              run: php tests/ci/check-skips.php "$RUNNER_TEMP/junit-unit.xml" --min-tests 490
 
     js:
         name: JS unit tests
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+              with:
+                  persist-credentials: false
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
               with:
                   node-version: '22'
 
@@ -55,23 +104,58 @@ jobs:
             - name: JS unit tests
               run: node --test tests/js/*.test.mjs
 
+    # Integration suite with core searching products in the database (OpenSearch off). Includes the
+    # Store API guide check (GuideExamplesTest, OpenApiSchemaTest) and the example plugin's tests.
     integration:
-        name: Integration tests (Shopware ${{ matrix.shopware }})
+        name: Integration tests (Shopware ${{ matrix.shopware }}${{ matrix.baselines && ', box baselines required' || '' }}${{ matrix.trunk && ', allowed to fail' || '' }})
+        needs: versions
         runs-on: ubuntu-latest
-        continue-on-error: ${{ matrix.shopware == 'trunk' }}
+        continue-on-error: ${{ matrix.trunk }}
         strategy:
             fail-fast: false
             matrix:
-                # lowest version composer.json promises, latest release, next minor (early warning)
-                shopware: ['v6.7.14.0', 'v6.7.16.0', 'trunk']
+                # 6.7.14.0, the newest 6.7, a pinned leg for the box baselines if neither matches the
+                # fixtures' version, and trunk (next minor, early warning); see the versions job
+                include: ${{ fromJSON(needs.versions.outputs.integration) }}
         steps:
-            - uses: shopware/github-actions/setup-extension@main
+            - uses: shopware/github-actions/setup-extension@8e9ec5370ce16b4b30c712155982f7fcf2139f44 # main, 2026-11-27 (the repository has no tags)
               with:
                   extensionName: MnRecommendations
                   shopwareVersion: ${{ matrix.shopware }}
                   install: true
                   # older releases may have known vulnerabilities; fine for a throwaway test shop
                   allow-insecure-versions: true
+
+            - name: Installed Shopware is ${{ matrix.shopware }}
+              if: ${{ !matrix.trunk }}
+              env:
+                  EXPECTED: ${{ matrix.shopware }}
+              run: |
+                  version="$(bin/console --version)"
+                  echo "$version"
+                  case "$version" in "Shopware ${EXPECTED#v} "*) ;; *) echo "::error::expected Shopware ${EXPECTED#v}"; exit 1 ;; esac
+
+            # A fresh shop has one English domain; RecentlyViewedStorefrontTest checks the consent
+            # texts in English and German and is incomplete (a skip) without a German domain.
+            - name: German storefront domain
+              run: |
+                  count="$(mysql -h 127.0.0.1 -u root --batch --skip-column-names shopware <<'SQL'
+                  SET @sc := (SELECT id FROM sales_channel WHERE type_id = UNHEX('8A243080F92E4C719546314B577CF82B') ORDER BY created_at LIMIT 1);
+                  SET @language := (SELECT la.id FROM language la JOIN locale lo ON lo.id = la.locale_id WHERE lo.code = 'de-DE' ORDER BY la.created_at LIMIT 1);
+                  SET @snippets := (SELECT id FROM snippet_set WHERE iso = 'de-DE' ORDER BY created_at LIMIT 1);
+                  SET @url := (SELECT CONCAT(TRIM(TRAILING '/' FROM url), '/de') FROM sales_channel_domain WHERE sales_channel_id = @sc AND url LIKE 'http%' ORDER BY created_at LIMIT 1);
+                  INSERT IGNORE INTO sales_channel_language (sales_channel_id, language_id) SELECT @sc, @language FROM DUAL WHERE @language IS NOT NULL;
+                  INSERT INTO sales_channel_domain (id, sales_channel_id, language_id, currency_id, snippet_set_id, url, hreflang_use_only_locale, created_at)
+                      SELECT UNHEX(REPLACE(UUID(), '-', '')), @sc, @language, sc.currency_id, @snippets, @url, 0, NOW(3)
+                      FROM sales_channel sc
+                      WHERE sc.id = @sc AND @language IS NOT NULL AND @snippets IS NOT NULL AND @url IS NOT NULL
+                        AND NOT EXISTS (SELECT 1 FROM sales_channel_domain d WHERE d.url = @url);
+                  SELECT COUNT(*) FROM sales_channel_domain WHERE sales_channel_id = @sc AND language_id = @language;
+                  SQL
+                  )"
+                  echo "German domains of the storefront sales channel: ${count}"
+                  [ "${count:-0}" -ge 1 ]
+                  bin/console cache:clear
 
             # Compiles the example's services.php and tags in a real container next to the plugin,
             # so the integration tests also run with a third-party type and placement registered.
@@ -89,9 +173,10 @@ jobs:
               run: php custom/plugins/MnRecommendations/tests/ci/seed.php "$PWD" >> "$GITHUB_ENV"
 
             # R5 baselines (tests/Integration/Regression/BoxBaselineTest.php) were recorded with these
-            # listing settings; in this leg a fingerprint mismatch fails instead of skipping.
+            # listing settings on the fixtures' Shopware version; in this leg a fingerprint mismatch
+            # fails instead of skipping.
             - name: Pin the box baseline fingerprint
-              if: matrix.shopware == 'v6.7.16.0'
+              if: ${{ matrix.baselines }}
               run: |
                   bin/console system:config:set --json core.cart.wishlistEnabled false
                   bin/console system:config:set --json core.listing.allowBuyInListing true
@@ -101,14 +186,42 @@ jobs:
 
             - name: Integration tests
               working-directory: custom/plugins/MnRecommendations
-              run: ../../../vendor/bin/phpunit --testsuite integration
+              run: ../../../vendor/bin/phpunit --testsuite integration --display-skipped --display-incomplete --log-junit "$RUNNER_TEMP/junit-integration.xml"
 
-    # FEAT-0009: the integration suite with core searching products in OpenSearch. The OpenSearch
-    # suites (tests/Integration/OpenSearch) fail instead of skipping here. Written, not run yet
-    # (no remote); see CLAUDE.md.
+            # Allowed: the opt-in timing case, the OpenSearch suites (OpenSearch is off here), and the
+            # box baselines on legs that don't require them. Anything else skipped fails the job.
+            - name: No unexpected skips
+              env:
+                  BASELINES: ${{ matrix.baselines }}
+              run: |
+                  allow=(
+                      --allow 'Mn\Recommendations\Tests\Integration\CrossCutting\BoxSettingsQueryCountTest::testTimingIsRecorded'
+                      --allow 'Mn\Recommendations\Tests\Integration\OpenSearch\*'
+                  )
+                  if [ "$BASELINES" != true ]; then
+                      allow+=(--allow 'Mn\Recommendations\Tests\Integration\Regression\BoxBaselineTest::*')
+                  fi
+                  php custom/plugins/MnRecommendations/tests/ci/check-skips.php "$RUNNER_TEMP/junit-integration.xml" --min-tests 300 "${allow[@]}"
+
+            - name: Keep the JUnit report
+              if: ${{ always() }}
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+              with:
+                  name: junit-integration-${{ matrix.shopware }}
+                  path: ${{ runner.temp }}/junit-integration.xml
+                  retention-days: 7
+                  if-no-files-found: ignore
+
+    # FEAT-0009: the integration suite with core searching products in OpenSearch, on the same two
+    # Shopware versions. The OpenSearch suites (tests/Integration/OpenSearch) fail instead of skipping.
     integration-opensearch:
-        name: Integration tests with OpenSearch (Shopware 6.7.16)
+        name: Integration tests with OpenSearch (Shopware ${{ matrix.shopware }})
+        needs: versions
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include: ${{ fromJSON(needs.versions.outputs.opensearch) }}
         services:
             opensearch:
                 image: opensearchproject/opensearch:2.19.4
@@ -132,13 +245,21 @@ jobs:
             SHOPWARE_ES_THROW_EXCEPTION: '1'
             MN_RECOMMENDATIONS_OPENSEARCH_REQUIRED: '1'
         steps:
-            - uses: shopware/github-actions/setup-extension@main
+            - uses: shopware/github-actions/setup-extension@8e9ec5370ce16b4b30c712155982f7fcf2139f44 # main, 2026-11-27 (the repository has no tags)
               with:
                   extensionName: MnRecommendations
-                  shopwareVersion: v6.7.16.0
+                  shopwareVersion: ${{ matrix.shopware }}
                   install: true
                   # older releases may have known vulnerabilities; fine for a throwaway test shop
                   allow-insecure-versions: true
+
+            - name: Installed Shopware is ${{ matrix.shopware }}
+              env:
+                  EXPECTED: ${{ matrix.shopware }}
+              run: |
+                  version="$(bin/console --version)"
+                  echo "$version"
+                  case "$version" in "Shopware ${EXPECTED#v} "*) ;; *) echo "::error::expected Shopware ${EXPECTED#v}"; exit 1 ;; esac
 
             # as tests/opensearch/switch.sh on: documents a test writes are searchable at once,
             # and a single node stays green
@@ -151,6 +272,27 @@ jobs:
                           number_of_shards: 1
                           number_of_replicas: 0
                   YAML
+                  bin/console cache:clear
+
+            # as in the integration job
+            - name: German storefront domain
+              run: |
+                  count="$(mysql -h 127.0.0.1 -u root --batch --skip-column-names shopware <<'SQL'
+                  SET @sc := (SELECT id FROM sales_channel WHERE type_id = UNHEX('8A243080F92E4C719546314B577CF82B') ORDER BY created_at LIMIT 1);
+                  SET @language := (SELECT la.id FROM language la JOIN locale lo ON lo.id = la.locale_id WHERE lo.code = 'de-DE' ORDER BY la.created_at LIMIT 1);
+                  SET @snippets := (SELECT id FROM snippet_set WHERE iso = 'de-DE' ORDER BY created_at LIMIT 1);
+                  SET @url := (SELECT CONCAT(TRIM(TRAILING '/' FROM url), '/de') FROM sales_channel_domain WHERE sales_channel_id = @sc AND url LIKE 'http%' ORDER BY created_at LIMIT 1);
+                  INSERT IGNORE INTO sales_channel_language (sales_channel_id, language_id) SELECT @sc, @language FROM DUAL WHERE @language IS NOT NULL;
+                  INSERT INTO sales_channel_domain (id, sales_channel_id, language_id, currency_id, snippet_set_id, url, hreflang_use_only_locale, created_at)
+                      SELECT UNHEX(REPLACE(UUID(), '-', '')), @sc, @language, sc.currency_id, @snippets, @url, 0, NOW(3)
+                      FROM sales_channel sc
+                      WHERE sc.id = @sc AND @language IS NOT NULL AND @snippets IS NOT NULL AND @url IS NOT NULL
+                        AND NOT EXISTS (SELECT 1 FROM sales_channel_domain d WHERE d.url = @url);
+                  SELECT COUNT(*) FROM sales_channel_domain WHERE sales_channel_id = @sc AND language_id = @language;
+                  SQL
+                  )"
+                  echo "German domains of the storefront sales channel: ${count}"
+                  [ "${count:-0}" -ge 1 ]
                   bin/console cache:clear
 
             - name: Example plugin (public API only)
@@ -172,31 +314,67 @@ jobs:
 
             - name: Integration tests
               working-directory: custom/plugins/MnRecommendations
-              run: ../../../vendor/bin/phpunit --testsuite integration
+              run: ../../../vendor/bin/phpunit --testsuite integration --display-skipped --display-incomplete --log-junit "$RUNNER_TEMP/junit-integration-opensearch.xml"
 
-    release:
-        name: Release zip
-        if: startsWith(github.ref, 'refs/tags/v')
-        needs: [static, js, integration]
+            # Allowed: the opt-in timing case and the box baselines (not required in this job).
+            # A skipped OpenSearch test fails the job (and fails the test itself, see the env above).
+            - name: No unexpected skips
+              run: |
+                  php custom/plugins/MnRecommendations/tests/ci/check-skips.php "$RUNNER_TEMP/junit-integration-opensearch.xml" --min-tests 300 \
+                      --allow 'Mn\Recommendations\Tests\Integration\CrossCutting\BoxSettingsQueryCountTest::testTimingIsRecorded' \
+                      --allow 'Mn\Recommendations\Tests\Integration\Regression\BoxBaselineTest::*'
+
+            - name: Keep the JUnit report
+              if: ${{ always() }}
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+              with:
+                  name: junit-integration-opensearch-${{ matrix.shopware }}
+                  path: ${{ runner.temp }}/junit-integration-opensearch.xml
+                  retention-days: 7
+                  if-no-files-found: ignore
+
+    # Builds the plugin zip (administration and storefront assets included, excludes from
+    # .shopware-extension.yml) to prove the package builds. Kept as a workflow artifact only:
+    # nothing is attached to GitHub releases; the install path is Composer (README).
+    package:
+        name: Plugin zip (workflow artifact only)
         runs-on: ubuntu-latest
-        permissions:
-            contents: write
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
               with:
                   fetch-depth: 0
+                  persist-credentials: false
 
-            - uses: shopware/shopware-cli-action@v3
+            - uses: shopware/shopware-cli-action@b67b48ccb52beb8533ea276152e1f89f29bbd080 # v3.0.0
+              with:
+                  version: 0.22.0 # shopware-cli release, 2026-11-26
 
-            # Builds the administration and storefront assets into the zip; they are never committed.
-            # `extension package` replaces the plan's `extension zip` (deprecated alias).
             - name: Build the plugin zip
               run: shopware-cli extension package . --git-commit "$GITHUB_SHA" --output-directory build
 
-            - name: Attach the zip to the GitHub release
+            - name: Keep the zip as a workflow artifact
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+              with:
+                  name: plugin-zip
+                  path: build/*.zip
+                  retention-days: 7
+                  if-no-files-found: error
+
+    # Tag runs only: the tag must equal composer.json's version and CHANGELOG.md must have its section.
+    tag-check:
+        name: Tag matches composer.json and CHANGELOG.md
+        if: ${{ github.ref_type == 'tag' }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+              with:
+                  persist-credentials: false
+
+            - name: Tag, version and changelog agree
               env:
-                  GH_TOKEN: ${{ github.token }}
                   TAG: ${{ github.ref_name }}
               run: |
-                  gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "See CHANGELOG.md."
-                  gh release upload "$TAG" build/*.zip --clobber
+                  version="$(jq -r '.version' composer.json)"
+                  echo "tag ${TAG}, composer.json version ${version}"
+                  [ "$TAG" = "$version" ] || { echo "::error::tag ${TAG} differs from composer.json version ${version}"; exit 1; }
+                  grep -qxF "## ${version}" CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## ${version}' section"; exit 1; }

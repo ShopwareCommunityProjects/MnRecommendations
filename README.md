@@ -179,10 +179,6 @@ Recently viewed adds the option *Recently viewed products* to the cookie group *
 
 Headless frontends don't use the cookie consent: they state the shopper's consent through the Store API (see [Headless (Store API)](#headless-store-api)).
 
-### Sales Channel Scope
-
-In shops that use the *Sales Channel Scope* plugin, limited administration users see the placement settings of every sales channel. To limit them to the user's channels, register the scope plugin's column rule for `mn_recommendation_placement_setting` in a project plugin; see [Extending: Sales Channel Scope](docs/extending.md#sales-channel-scope). Setups and assignments aren't bound to a sales channel.
-
 ## How it works
 
 - Every recommendation goes through one pipeline: load the setup, ask its type for candidate products, drop what must never be shown (the current product and its variants, inactive and invisible products, the setup's exclusions), load the products with the sales channel's prices and texts, keep the type's order and cut to the maximum.

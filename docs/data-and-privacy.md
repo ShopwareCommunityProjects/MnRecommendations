@@ -80,7 +80,7 @@ Where counting is on, each product line of a placed order that came from a recom
 
 ## Uninstalling
 
-Uninstalling first deactivates the extension. Deactivating alone deletes no data; Shopware removes the extension's scheduled tasks and registers them again on the next activation.
+Uninstalling first deactivates the extension. Deactivating alone deletes no data; Shopware removes the extension's scheduled tasks and registers them again on the next activation. The database, configuration, scheduled-task, role, layout and storefront effects below were observed on Shopware 6.7.16.0 with `plugin:deactivate`, `plugin:uninstall` with and without `--keep-user-data`, installing again and `composer remove`.
 
 **Without keeping user data** (`bin/console plugin:uninstall MnRecommendations`, or uninstalling in the administration without the option to keep the data):
 - the twelve tables in [Database tables](#database-tables) are dropped with all their rows: setups, assignments, placements, recently viewed lists, Store API sessions, co-purchase data, statistics and the origins of order lines;
@@ -91,6 +91,7 @@ Uninstalling first deactivates the extension. Deactivating alone deletes no data
 
 **In both cases these stay** and can be removed by hand if you want:
 - **Role privileges** in roles (see [Other stored items](#other-stored-items)). Without the extension they grant nothing.
-- **Shopping Experiences elements** of type `mn-recommendations` in layouts. Without the extension the storefront shows nothing for them; remove the element from your layouts before uninstalling.
+- **Shopping Experiences elements** of type `mn-recommendations` in layouts, with their settings. Without the extension the storefront renders only the empty block around them (no heading, no products); remove the element from your layouts before uninstalling.
 - **Cookies in shoppers' browsers** stay until they expire (at most 30 days; `mn-recommendation-origins` at most 7 days). The extension's entries disappear from the cookie consent.
 - **Order data outside the extension's tables:** none; orders themselves are unchanged.
+- **Built files** in the shop's `public/` directory (`public/bundles/mnrecommendations` and the extension's script in compiled theme folders) stay after `composer remove`; they contain no data.

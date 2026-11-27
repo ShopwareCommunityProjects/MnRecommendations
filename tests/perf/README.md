@@ -58,7 +58,7 @@ How it is written, and why:
 
 ## FEAT-0009: binary log and disk
 
-Guard: `seed`, `remove`, `seed-statistics` and `remove-statistics` refuse to run (exit 1, with the reason) unless the shop lock directory exists as the script sees it (`MN_SHOP_LOCK`, default `/tmp/mn-shop-lock`; in the dockware shop it is taken with `docker exec tier-app mkdir /tmp/mn-shop-lock`) or `MN_PERF_TEST_SHOP=1` is set (a test shop without the lock convention, for example CI). `status` always runs. `--binlog` together with `--no-binlog` exits 2.
+Guard: `seed`, `remove`, `seed-statistics` and `remove-statistics` refuse to run (exit 1, with the reason) unless the shop lock directory exists as the script sees it (`MN_SHOP_LOCK`, default `/tmp/mn-shop-lock`; in a Docker-based shop it is taken with `docker exec <your shop container> mkdir /tmp/mn-shop-lock`) or `MN_PERF_TEST_SHOP=1` is set (a test shop without the lock convention, for example CI). `status` always runs. `--binlog` together with `--no-binlog` exits 2.
 
 The test shop's MySQL writes a ROW binary log (`log_bin` on, `binlog_format=ROW`, 7 days). The indexers rewrite every product row several times, so the binary log of a seed is several times the data: it filled the test shop's 30 GB disk during a cancelled 100,000-product seed (13 GB of binary logs).
 

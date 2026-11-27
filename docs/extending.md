@@ -14,7 +14,6 @@ The [example plugin](../examples/MnRecommendationsExample) adds a type and a pla
 - [Store API (headless)](#store-api-headless)
 - [Built-in types](#built-in-types)
 - [Built-in placements](#built-in-placements)
-- [Sales Channel Scope](#sales-channel-scope)
 
 ## How a recommendation is made
 
@@ -356,20 +355,3 @@ A **hanging** OpenSearch (it accepts the connection but never answers) is differ
 - `autoRecentlyViewed` is always a placeholder. It isn't shown on a page that already shows a recently-viewed Shopping Experiences element. Every page that could show it carries the tag `mn-recommendation-placement-autoRecentlyViewed`, whether the placement is on or off, so switching it on reaches pages that are already cached; a write to the `autoRecentlyViewed` setting therefore flushes all of those pages, in every sales channel (the tag isn't per sales channel; writes to other placements don't flush them).
 
 The Shopping Experiences element `mn-recommendations` isn't a placement in the placements tab: the merchandiser chooses its setup in the layout, either a fixed setup (`source: fixed`, `setupId`) or the setups assigned to the current product (`source: assigned`, each rendered as its own block). On listing and landing pages there is no current product, so only types without `requiresSourceProduct()` show something there. There is no per-product opt-out: to show no recommendations for one product, give it a layout without the element (an empty own assignment means "use the category's setups").
-
-## Sales Channel Scope
-
-Placement settings belong to a sales channel (`mn_recommendation_placement_setting.sales_channel_id`). In shops using the Sales Channel Scope plugin, limited administration users see and change all of them by default. To limit them to the user's sales channels, register the scope plugin's column rule for the entity in a project plugin:
-
-```php
-use Mn\SalesChannelScope\Rule\ChannelColumnLookup;
-use Mn\SalesChannelScope\Rule\SalesChannelColumnRule;
-use Mn\SalesChannelScope\Tags as ScopeTags;
-
-$services->set('acme.scope.recommendation_placement_setting', SalesChannelColumnRule::class)
-    ->args(['mn_recommendation_placement_setting', service(ChannelColumnLookup::class)])
-    ->tag(ScopeTags::READ_RULE)
-    ->tag(ScopeTags::WRITE_RULE);
-```
-
-Setups, assignments and headings aren't bound to a sales channel and stay visible to every user with the privileges. Neither plugin depends on the other.

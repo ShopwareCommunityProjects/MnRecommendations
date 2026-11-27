@@ -1,6 +1,6 @@
 # OpenSearch in the test shop (FEAT-0009)
 
-Switches the shared dockware test shop (`tier-app`) to OpenSearch for rule-based candidate searches, and back. Used by the OpenSearch integration tests (`tests/Integration/OpenSearch`), the performance harness (`tests/perf`) and the acceptance checks. Never run it next to a live shop.
+Switches a Docker-based test shop (for example a dockware container; its name in `MN_SHOP_CONTAINER`) to OpenSearch for rule-based candidate searches, and back. Used by the OpenSearch integration tests (`tests/Integration/OpenSearch`), the performance harness (`tests/perf`) and the acceptance checks. Never run it next to a live shop.
 
 ## Prerequisites (owner)
 
@@ -14,22 +14,23 @@ Switches the shared dockware test shop (`tier-app`) to OpenSearch for rule-based
 Everything runs on the Docker host from the plugin repository; the script talks to the shop through `docker exec`.
 
 ```bash
-docker exec tier-app mkdir /tmp/mn-shop-lock      # take the shop lock (fails if someone holds it)
+export MN_SHOP_CONTAINER=<your shop container>    # required, no default
+docker exec "$MN_SHOP_CONTAINER" mkdir /tmp/mn-shop-lock   # take the shop lock (fails if someone holds it)
 tests/opensearch/switch.sh on                     # [--throw=0|1] [--no-refresh]
 tests/opensearch/switch.sh status                 # "state: on"
 # ... integration runs, measurements ...
 tests/opensearch/switch.sh off                    # always, also after a failure
 tests/opensearch/switch.sh status                 # must say "state: off"
-docker exec tier-app rmdir /tmp/mn-shop-lock      # release only a lock you took
+docker exec "$MN_SHOP_CONTAINER" rmdir /tmp/mn-shop-lock   # release only a lock you took
 ```
 
 - `on` and `off` refuse to run without the lock (`/tmp/mn-shop-lock` in the shop container). The script never takes or releases it: the slot (lock → on → work → off → release) belongs to the caller (LRN-0003).
 - Every slot that switched OpenSearch on ends with `off` and a `status` showing `state: off`.
-- `--throw=0|1` sets `SHOPWARE_ES_THROW_EXCEPTION` (default `1`, as tier-app's `.env`). With `1` core throws on an OpenSearch error (the placement is emptied, R6); with `0` core falls back to MySQL.
+- `--throw=0|1` sets `SHOPWARE_ES_THROW_EXCEPTION` (default `1`, the throwing mode). With `1` core throws on an OpenSearch error (the placement is emptied, R6); with `0` core falls back to MySQL.
 - `--no-refresh` leaves out `refresh_after_bulk` (prod-like refresh, for performance runs). Integration runs need the default: documents a test writes are searchable at once.
 - Run `seed-catalogue.php seed` while OpenSearch is off, then `on` (it indexes everything). The seed writes `product.sales` with SQL, so documents written during a seed with OpenSearch on are stale until `es:index`.
 
-Environment overrides: `MN_SHOP_CONTAINER` (`tier-app`), `MN_SHOP_ROOT` (`/var/www/html`), `MN_OPENSEARCH_CONTAINER` (`mn-opensearch`), `MN_OPENSEARCH_VERSION` (`2.19.4`), `MN_SHOP_LOCK` (`/tmp/mn-shop-lock`), `MN_STOREFRONT_URL` (`http://localhost/`, as seen from the shop container).
+Environment: `MN_SHOP_CONTAINER` (required, the shop container's name; `switch.sh` exits 2 without it), overrides: `MN_SHOP_ROOT` (`/var/www/html`), `MN_OPENSEARCH_CONTAINER` (`mn-opensearch`), `MN_OPENSEARCH_VERSION` (`2.19.4`), `MN_SHOP_LOCK` (`/tmp/mn-shop-lock`), `MN_STOREFRONT_URL` (`http://localhost/`, as seen from the shop container).
 
 ## What `on` and `off` change
 
@@ -58,8 +59,8 @@ Any error, and `INT`, `TERM` or `HUP`, after step 1 runs `off` from a trap. `kil
 `tests/opensearch/outage-check.sh` makes the R6 pass repeatable: it requests the rule-based surfaces while OpenSearch is healthy, stopped, paused or switched off for core, and keeps the raw output on the Docker host. It runs on the host from the plugin repository; the shop side is `tests/opensearch/outage-check.php` (run by the script inside the container).
 
 ```bash
-docker exec tier-app mkdir /tmp/mn-shop-lock                 # the slot
-docker exec -u www-data -w /var/www/html tier-app php custom/plugins/MnRecommendations/tests/perf/seed-catalogue.php /var/www/html seed --products=1000 --orders=5000
+docker exec "$MN_SHOP_CONTAINER" mkdir /tmp/mn-shop-lock     # the slot
+docker exec -u www-data -w /var/www/html "$MN_SHOP_CONTAINER" php custom/plugins/MnRecommendations/tests/perf/seed-catalogue.php /var/www/html seed --products=1000 --orders=5000
 tests/opensearch/switch.sh on                                # [--throw=0|1]
 tests/opensearch/outage-check.sh healthy  --out ~/mn-evidence/r6
 tests/opensearch/outage-check.sh stopped  --out ~/mn-evidence/r6   # --app-env=prod for the HTTP cache check
@@ -69,7 +70,7 @@ tests/opensearch/switch.sh off && tests/opensearch/switch.sh status
 # remove the perf seed (seed-catalogue.php ... remove), release the lock
 ```
 
-**Preconditions** (it refuses otherwise): the shop lock exists, `switch.sh status` says `state: on`, the 1,000-product perf seed exists (at least 1,000 `MNPERF-P-*` rows and its state file), no earlier outage check was left unfinished and no interrupted `measure.php` run left placement settings set aside (`placementSnapshot`; checked before anything changes), and the shop's copy of `outage-check.php` is identical to the repository's (sync the plugin first). It doesn't change the throw mode: run `switch.sh on --throw=0` for core's fallback. `--app-env=prod` runs the whole pass in prod (core's HTTP cache as in a live shop; tier-app's `.env` has `APP_ENV=dev`, where in-process caching differs): it appends `APP_ENV=prod` to `.env.local` (saved with its SHA-256 first), deletes the compiled containers, clears the cache and reloads PHP-FPM, and restores `.env.local` byte for byte at the end. The pass's JSON records what PHP-FPM sees (`APP_ENV`, `SHOPWARE_HTTP_CACHE_ENABLED`, `SHOPWARE_ES_ENABLED`, `SHOPWARE_ES_THROW_EXCEPTION`).
+**Preconditions** (it refuses otherwise): the shop lock exists, `switch.sh status` says `state: on`, the 1,000-product perf seed exists (at least 1,000 `MNPERF-P-*` rows and its state file), no earlier outage check was left unfinished and no interrupted `measure.php` run left placement settings set aside (`placementSnapshot`; checked before anything changes), and the shop's copy of `outage-check.php` is identical to the repository's (sync the plugin first). It doesn't change the throw mode: run `switch.sh on --throw=0` for core's fallback. `--app-env=prod` runs the whole pass in prod (core's HTTP cache as in a live shop; a dockware shop's `.env` has `APP_ENV=dev`, where in-process caching differs): it appends `APP_ENV=prod` to `.env.local` (saved with its SHA-256 first), deletes the compiled containers, clears the cache and reloads PHP-FPM, and restores `.env.local` byte for byte at the end. The pass's JSON records what PHP-FPM sees (`APP_ENV`, `SHOPWARE_HTTP_CACHE_ENABLED`, `SHOPWARE_ES_ENABLED`, `SHOPWARE_ES_THROW_EXCEPTION`).
 
 **One pass:**
 1. `prepare`: sets the perf sales channel's placement settings aside (key `placementSnapshot` of `var/mn-recommendations-perf.json`, as `measure.php` does, so `seed-catalogue.php remove` restores them after a crash), points `cart`, `offcanvasCart` and `checkout` to "MNPERF ruleBased", sets the layouts of the perf product and its parent aside (`outageLayoutSnapshot`, also "none") and gives both the fixed rule-based layout (through the DAL, while OpenSearch is healthy);
@@ -99,4 +100,4 @@ Reading it: `stopped` with throw = 1 shows `during` with status 200, `markerPres
 - **`es:reindex` / `es:index:cleanup`:** never clean up indices before the new index has its alias. `es:index --no-queue` creates the alias at the end; a cleanup that runs earlier deletes the index being built (it isn't referenced by an alias yet). `switch.sh on` only runs `es:index --no-queue` and checks the alias afterwards.
 - The shop container must be running when OpenSearch starts, and if the shop container restarts, OpenSearch loses its network: run `off` and `on` again.
 - `SHOPWARE_ES_INDEXING_ENABLED=1` makes every product write in the shop update the index while the switch is on (other users of the shop included): another reason for the lock.
-- The integration test kernel reads the shop's `.env` and `.env.local`, so the switch applies to it as well; it runs `APP_ENV=dev` in tier-app, so core's `refresh_after_bulk` default for `APP_ENV=test` doesn't apply, hence the config file.
+- The integration test kernel reads the shop's `.env` and `.env.local`, so the switch applies to it as well; it runs `APP_ENV=dev` in a dockware shop, so core's `refresh_after_bulk` default for `APP_ENV=test` doesn't apply, hence the config file.

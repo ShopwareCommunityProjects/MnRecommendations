@@ -1,0 +1,1680 @@
+TERMS	17 terms in 11 categories (plaintext list outside the repository, hashes match RELEASING.md)
+HIT	files	shop-name	HEAD:knowledge/decisions/ADR-0008.md	line 14
+HIT	files	ssh-alias	HEAD:knowledge/decisions/ADR-0008.md	line 14
+HIT	files	shop-name	HEAD:specs/INDEX.md	line 6
+HIT	files	ssh-alias	HEAD:specs/INDEX.md	line 6
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	files	workspace-dir	HEAD:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/.drafts/prd.md	line 120
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/.drafts/prd.md	line 120
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/.drafts/tasks.md	line 7
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/.drafts/tasks.md	line 7
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/.drafts/tasks.md	line 308
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/.drafts/tasks.md	line 308
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/.drafts/tasks.md	line 321
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/.drafts/tasks.md	line 321
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/architecture.md	line 35
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/architecture.md	line 35
+HIT	files	workspace-dir	HEAD:specs/recommendations-foundation/architecture.md	line 35
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/prd.md	line 122
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/prd.md	line 122
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/tasks.md	line 7
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/tasks.md	line 7
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/tasks.md	line 354
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/tasks.md	line 354
+HIT	files	shop-name	HEAD:specs/recommendations-foundation/tasks.md	line 368
+HIT	files	ssh-alias	HEAD:specs/recommendations-foundation/tasks.md	line 368
+HIT	files	shop-name	worktree:knowledge/decisions/ADR-0008.md	line 14
+HIT	files	ssh-alias	worktree:knowledge/decisions/ADR-0008.md	line 14
+HIT	files	shop-name	worktree:specs/INDEX.md	line 6
+HIT	files	ssh-alias	worktree:specs/INDEX.md	line 6
+HIT	files	shop-name	worktree:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	files	workspace-dir	worktree:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	files	shop-name	worktree:specs/recommendations-foundation/.drafts/prd.md	line 120
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/.drafts/prd.md	line 120
+HIT	files	shop-name	worktree:specs/recommendations-foundation/.drafts/tasks.md	line 7
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/.drafts/tasks.md	line 7
+HIT	files	shop-name	worktree:specs/recommendations-foundation/.drafts/tasks.md	line 308
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/.drafts/tasks.md	line 308
+HIT	files	shop-name	worktree:specs/recommendations-foundation/.drafts/tasks.md	line 321
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/.drafts/tasks.md	line 321
+HIT	files	shop-name	worktree:specs/recommendations-foundation/architecture.md	line 35
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/architecture.md	line 35
+HIT	files	workspace-dir	worktree:specs/recommendations-foundation/architecture.md	line 35
+HIT	files	shop-name	worktree:specs/recommendations-foundation/prd.md	line 122
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/prd.md	line 122
+HIT	files	shop-name	worktree:specs/recommendations-foundation/tasks.md	line 7
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/tasks.md	line 7
+HIT	files	shop-name	worktree:specs/recommendations-foundation/tasks.md	line 354
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/tasks.md	line 354
+HIT	files	shop-name	worktree:specs/recommendations-foundation/tasks.md	line 368
+HIT	files	ssh-alias	worktree:specs/recommendations-foundation/tasks.md	line 368
+SUMMARY	files	files scanned 1328	hits 52	compressed (not scanned, flagged) 0
+SUMMARY	files	shop-name	hits 24	locations 16
+SUMMARY	files	ssh-alias	hits 24	locations 16
+SUMMARY	files	workspace-dir	hits 4	locations 4
+HIT	history	commit-domain	commit ead6bef8d716bcea53c89903dbf8b269958a7253:author	line 3
+HIT	history	commit-host	commit ead6bef8d716bcea53c89903dbf8b269958a7253:author	line 3
+HIT	history	commit-domain	commit ead6bef8d716bcea53c89903dbf8b269958a7253:committer	line 4
+HIT	history	commit-host	commit ead6bef8d716bcea53c89903dbf8b269958a7253:committer	line 4
+HIT	history	commit-domain	commit 305920b799843689338e491dd08ae9bdad0695b6:author	line 3
+HIT	history	commit-host	commit 305920b799843689338e491dd08ae9bdad0695b6:author	line 3
+HIT	history	commit-domain	commit 305920b799843689338e491dd08ae9bdad0695b6:committer	line 4
+HIT	history	commit-host	commit 305920b799843689338e491dd08ae9bdad0695b6:committer	line 4
+HIT	history	commit-domain	commit 44c2ad391a392538bd8a10ebd733c38e318c8a82:author	line 3
+HIT	history	commit-host	commit 44c2ad391a392538bd8a10ebd733c38e318c8a82:author	line 3
+HIT	history	commit-domain	commit 44c2ad391a392538bd8a10ebd733c38e318c8a82:committer	line 4
+HIT	history	commit-host	commit 44c2ad391a392538bd8a10ebd733c38e318c8a82:committer	line 4
+HIT	history	commit-domain	commit 2bd85ae5141178ffd603b6bb2f2a46a6eedac535:author	line 3
+HIT	history	commit-host	commit 2bd85ae5141178ffd603b6bb2f2a46a6eedac535:author	line 3
+HIT	history	commit-domain	commit 2bd85ae5141178ffd603b6bb2f2a46a6eedac535:committer	line 4
+HIT	history	commit-host	commit 2bd85ae5141178ffd603b6bb2f2a46a6eedac535:committer	line 4
+HIT	history	commit-domain	commit b74d41d7bcef1287242a3537293781d58b7cce7d:author	line 3
+HIT	history	commit-host	commit b74d41d7bcef1287242a3537293781d58b7cce7d:author	line 3
+HIT	history	commit-domain	commit b74d41d7bcef1287242a3537293781d58b7cce7d:committer	line 4
+HIT	history	commit-host	commit b74d41d7bcef1287242a3537293781d58b7cce7d:committer	line 4
+HIT	history	commit-domain	commit 829dd72d2e3bc078939295ccd8c60b08576b61a9:author	line 3
+HIT	history	commit-host	commit 829dd72d2e3bc078939295ccd8c60b08576b61a9:author	line 3
+HIT	history	commit-domain	commit 829dd72d2e3bc078939295ccd8c60b08576b61a9:committer	line 4
+HIT	history	commit-host	commit 829dd72d2e3bc078939295ccd8c60b08576b61a9:committer	line 4
+HIT	history	commit-domain	commit 013f9ef395c2ef32cdffae00c23dfa224b0130d3:author	line 3
+HIT	history	commit-host	commit 013f9ef395c2ef32cdffae00c23dfa224b0130d3:author	line 3
+HIT	history	commit-domain	commit 013f9ef395c2ef32cdffae00c23dfa224b0130d3:committer	line 4
+HIT	history	commit-host	commit 013f9ef395c2ef32cdffae00c23dfa224b0130d3:committer	line 4
+HIT	history	shop-name	commit 013f9ef395c2ef32cdffae00c23dfa224b0130d3:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 013f9ef395c2ef32cdffae00c23dfa224b0130d3:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 48e20cadef450babf36f6c541bba5574909b4c80:author	line 3
+HIT	history	commit-host	commit 48e20cadef450babf36f6c541bba5574909b4c80:author	line 3
+HIT	history	commit-domain	commit 48e20cadef450babf36f6c541bba5574909b4c80:committer	line 4
+HIT	history	commit-host	commit 48e20cadef450babf36f6c541bba5574909b4c80:committer	line 4
+HIT	history	shop-name	commit 48e20cadef450babf36f6c541bba5574909b4c80:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 48e20cadef450babf36f6c541bba5574909b4c80:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 3188c8eef254adddd8eee1796305cff7881c0dc4:author	line 3
+HIT	history	commit-host	commit 3188c8eef254adddd8eee1796305cff7881c0dc4:author	line 3
+HIT	history	commit-domain	commit 3188c8eef254adddd8eee1796305cff7881c0dc4:committer	line 4
+HIT	history	commit-host	commit 3188c8eef254adddd8eee1796305cff7881c0dc4:committer	line 4
+HIT	history	shop-name	commit 3188c8eef254adddd8eee1796305cff7881c0dc4:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 3188c8eef254adddd8eee1796305cff7881c0dc4:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit aed6422031ae5919daa5898990fde566ff41e41d:author	line 3
+HIT	history	commit-host	commit aed6422031ae5919daa5898990fde566ff41e41d:author	line 3
+HIT	history	commit-domain	commit aed6422031ae5919daa5898990fde566ff41e41d:committer	line 4
+HIT	history	commit-host	commit aed6422031ae5919daa5898990fde566ff41e41d:committer	line 4
+HIT	history	commit-domain	commit b8d7e9bbadbabf407cbbd151a24b4ced2e58ac87:author	line 3
+HIT	history	commit-host	commit b8d7e9bbadbabf407cbbd151a24b4ced2e58ac87:author	line 3
+HIT	history	commit-domain	commit b8d7e9bbadbabf407cbbd151a24b4ced2e58ac87:committer	line 4
+HIT	history	commit-host	commit b8d7e9bbadbabf407cbbd151a24b4ced2e58ac87:committer	line 4
+HIT	history	commit-domain	commit 687eb311e561d2b90f090356e98c624b4f27a129:author	line 3
+HIT	history	commit-host	commit 687eb311e561d2b90f090356e98c624b4f27a129:author	line 3
+HIT	history	commit-domain	commit 687eb311e561d2b90f090356e98c624b4f27a129:committer	line 4
+HIT	history	commit-host	commit 687eb311e561d2b90f090356e98c624b4f27a129:committer	line 4
+HIT	history	commit-domain	commit ee41fb1e5e02f8c38e8c067a764193dadeae3c96:author	line 3
+HIT	history	commit-host	commit ee41fb1e5e02f8c38e8c067a764193dadeae3c96:author	line 3
+HIT	history	commit-domain	commit ee41fb1e5e02f8c38e8c067a764193dadeae3c96:committer	line 4
+HIT	history	commit-host	commit ee41fb1e5e02f8c38e8c067a764193dadeae3c96:committer	line 4
+HIT	history	commit-domain	commit 124dbff227ba526500326f68aa4637f4b6498945:author	line 3
+HIT	history	commit-host	commit 124dbff227ba526500326f68aa4637f4b6498945:author	line 3
+HIT	history	commit-domain	commit 124dbff227ba526500326f68aa4637f4b6498945:committer	line 4
+HIT	history	commit-host	commit 124dbff227ba526500326f68aa4637f4b6498945:committer	line 4
+HIT	history	commit-domain	commit 0af42d14c8667053ecf8488c51323a0954f5dd52:author	line 3
+HIT	history	commit-host	commit 0af42d14c8667053ecf8488c51323a0954f5dd52:author	line 3
+HIT	history	commit-domain	commit 0af42d14c8667053ecf8488c51323a0954f5dd52:committer	line 4
+HIT	history	commit-host	commit 0af42d14c8667053ecf8488c51323a0954f5dd52:committer	line 4
+HIT	history	commit-domain	commit 42a6e8c44bad7a61c108fea5c8b91b730735a828:author	line 3
+HIT	history	commit-host	commit 42a6e8c44bad7a61c108fea5c8b91b730735a828:author	line 3
+HIT	history	commit-domain	commit 42a6e8c44bad7a61c108fea5c8b91b730735a828:committer	line 4
+HIT	history	commit-host	commit 42a6e8c44bad7a61c108fea5c8b91b730735a828:committer	line 4
+HIT	history	commit-domain	commit 81a40283bbec6d9878a67b022c60f40a674b4d39:author	line 3
+HIT	history	commit-host	commit 81a40283bbec6d9878a67b022c60f40a674b4d39:author	line 3
+HIT	history	commit-domain	commit 81a40283bbec6d9878a67b022c60f40a674b4d39:committer	line 4
+HIT	history	commit-host	commit 81a40283bbec6d9878a67b022c60f40a674b4d39:committer	line 4
+HIT	history	commit-domain	commit fa1ab1a7f687bf02386229cf5a9c34138589426a:author	line 3
+HIT	history	commit-host	commit fa1ab1a7f687bf02386229cf5a9c34138589426a:author	line 3
+HIT	history	commit-domain	commit fa1ab1a7f687bf02386229cf5a9c34138589426a:committer	line 4
+HIT	history	commit-host	commit fa1ab1a7f687bf02386229cf5a9c34138589426a:committer	line 4
+HIT	history	commit-domain	commit 1f896f6d833d0977b15b88de2af45c8110366167:author	line 3
+HIT	history	commit-host	commit 1f896f6d833d0977b15b88de2af45c8110366167:author	line 3
+HIT	history	commit-domain	commit 1f896f6d833d0977b15b88de2af45c8110366167:committer	line 4
+HIT	history	commit-host	commit 1f896f6d833d0977b15b88de2af45c8110366167:committer	line 4
+HIT	history	commit-domain	commit d045587e30bbaac799e1968d72881bc7e2041663:author	line 3
+HIT	history	commit-host	commit d045587e30bbaac799e1968d72881bc7e2041663:author	line 3
+HIT	history	commit-domain	commit d045587e30bbaac799e1968d72881bc7e2041663:committer	line 4
+HIT	history	commit-host	commit d045587e30bbaac799e1968d72881bc7e2041663:committer	line 4
+HIT	history	commit-domain	commit 68198ce0a3d88e0732263d0bb83472810e293e88:author	line 3
+HIT	history	commit-host	commit 68198ce0a3d88e0732263d0bb83472810e293e88:author	line 3
+HIT	history	commit-domain	commit 68198ce0a3d88e0732263d0bb83472810e293e88:committer	line 4
+HIT	history	commit-host	commit 68198ce0a3d88e0732263d0bb83472810e293e88:committer	line 4
+HIT	history	commit-domain	commit 63a9207d7a9bcb829d67d27c9a4668a5f201c352:author	line 3
+HIT	history	commit-host	commit 63a9207d7a9bcb829d67d27c9a4668a5f201c352:author	line 3
+HIT	history	commit-domain	commit 63a9207d7a9bcb829d67d27c9a4668a5f201c352:committer	line 4
+HIT	history	commit-host	commit 63a9207d7a9bcb829d67d27c9a4668a5f201c352:committer	line 4
+HIT	history	shop-name	commit 63a9207d7a9bcb829d67d27c9a4668a5f201c352:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 63a9207d7a9bcb829d67d27c9a4668a5f201c352:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit a0394cc60b699e7266e70453560a203fd898d423:author	line 3
+HIT	history	commit-host	commit a0394cc60b699e7266e70453560a203fd898d423:author	line 3
+HIT	history	commit-domain	commit a0394cc60b699e7266e70453560a203fd898d423:committer	line 4
+HIT	history	commit-host	commit a0394cc60b699e7266e70453560a203fd898d423:committer	line 4
+HIT	history	shop-name	commit a0394cc60b699e7266e70453560a203fd898d423:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit a0394cc60b699e7266e70453560a203fd898d423:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 80c227ec31d930d89caf16b24e46466a1b47edf7:author	line 3
+HIT	history	commit-host	commit 80c227ec31d930d89caf16b24e46466a1b47edf7:author	line 3
+HIT	history	commit-domain	commit 80c227ec31d930d89caf16b24e46466a1b47edf7:committer	line 4
+HIT	history	commit-host	commit 80c227ec31d930d89caf16b24e46466a1b47edf7:committer	line 4
+HIT	history	shop-name	commit 80c227ec31d930d89caf16b24e46466a1b47edf7:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 80c227ec31d930d89caf16b24e46466a1b47edf7:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit c04ab95e80b3f358324563f3f4590ad577f725d6:author	line 3
+HIT	history	commit-host	commit c04ab95e80b3f358324563f3f4590ad577f725d6:author	line 3
+HIT	history	commit-domain	commit c04ab95e80b3f358324563f3f4590ad577f725d6:committer	line 4
+HIT	history	commit-host	commit c04ab95e80b3f358324563f3f4590ad577f725d6:committer	line 4
+HIT	history	commit-domain	commit ea877fafbc44dbffc87c8b234feb4afa03448530:author	line 3
+HIT	history	commit-host	commit ea877fafbc44dbffc87c8b234feb4afa03448530:author	line 3
+HIT	history	commit-domain	commit ea877fafbc44dbffc87c8b234feb4afa03448530:committer	line 4
+HIT	history	commit-host	commit ea877fafbc44dbffc87c8b234feb4afa03448530:committer	line 4
+HIT	history	commit-domain	commit 226b6f58b07225ae3a85d334a655491dce9815a2:author	line 3
+HIT	history	commit-host	commit 226b6f58b07225ae3a85d334a655491dce9815a2:author	line 3
+HIT	history	commit-domain	commit 226b6f58b07225ae3a85d334a655491dce9815a2:committer	line 4
+HIT	history	commit-host	commit 226b6f58b07225ae3a85d334a655491dce9815a2:committer	line 4
+HIT	history	commit-domain	commit 3b1b658f6422d96b3e6dd20cce4f4165ff5f3266:author	line 3
+HIT	history	commit-host	commit 3b1b658f6422d96b3e6dd20cce4f4165ff5f3266:author	line 3
+HIT	history	commit-domain	commit 3b1b658f6422d96b3e6dd20cce4f4165ff5f3266:committer	line 4
+HIT	history	commit-host	commit 3b1b658f6422d96b3e6dd20cce4f4165ff5f3266:committer	line 4
+HIT	history	commit-domain	commit 43fd8851002761b727aa501cb9d15b41df21b17a:author	line 3
+HIT	history	commit-host	commit 43fd8851002761b727aa501cb9d15b41df21b17a:author	line 3
+HIT	history	commit-domain	commit 43fd8851002761b727aa501cb9d15b41df21b17a:committer	line 4
+HIT	history	commit-host	commit 43fd8851002761b727aa501cb9d15b41df21b17a:committer	line 4
+HIT	history	commit-domain	commit 82626e208ceb5fcd70fe2c32fe42b133fe3ca332:author	line 3
+HIT	history	commit-host	commit 82626e208ceb5fcd70fe2c32fe42b133fe3ca332:author	line 3
+HIT	history	commit-domain	commit 82626e208ceb5fcd70fe2c32fe42b133fe3ca332:committer	line 4
+HIT	history	commit-host	commit 82626e208ceb5fcd70fe2c32fe42b133fe3ca332:committer	line 4
+HIT	history	commit-domain	commit 2fe7f45dfc7e017f7255bf5809f9ccb500b609d6:author	line 3
+HIT	history	commit-host	commit 2fe7f45dfc7e017f7255bf5809f9ccb500b609d6:author	line 3
+HIT	history	commit-domain	commit 2fe7f45dfc7e017f7255bf5809f9ccb500b609d6:committer	line 4
+HIT	history	commit-host	commit 2fe7f45dfc7e017f7255bf5809f9ccb500b609d6:committer	line 4
+HIT	history	commit-domain	commit df4addc81ec67211f43a507454cf9cba6778f055:author	line 3
+HIT	history	commit-host	commit df4addc81ec67211f43a507454cf9cba6778f055:author	line 3
+HIT	history	commit-domain	commit df4addc81ec67211f43a507454cf9cba6778f055:committer	line 4
+HIT	history	commit-host	commit df4addc81ec67211f43a507454cf9cba6778f055:committer	line 4
+HIT	history	commit-domain	commit 44f5fab032e72a3d027ef2154dfd5dc67ca769d0:author	line 3
+HIT	history	commit-host	commit 44f5fab032e72a3d027ef2154dfd5dc67ca769d0:author	line 3
+HIT	history	commit-domain	commit 44f5fab032e72a3d027ef2154dfd5dc67ca769d0:committer	line 4
+HIT	history	commit-host	commit 44f5fab032e72a3d027ef2154dfd5dc67ca769d0:committer	line 4
+HIT	history	commit-domain	commit e45b43510af6c48a0df8c88a479405b3e98a2812:author	line 3
+HIT	history	commit-host	commit e45b43510af6c48a0df8c88a479405b3e98a2812:author	line 3
+HIT	history	commit-domain	commit e45b43510af6c48a0df8c88a479405b3e98a2812:committer	line 4
+HIT	history	commit-host	commit e45b43510af6c48a0df8c88a479405b3e98a2812:committer	line 4
+HIT	history	shop-name	commit e45b43510af6c48a0df8c88a479405b3e98a2812:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit e45b43510af6c48a0df8c88a479405b3e98a2812:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit cf9a5f22a435144b6b6eea18b2961bedf0a41798:author	line 3
+HIT	history	commit-host	commit cf9a5f22a435144b6b6eea18b2961bedf0a41798:author	line 3
+HIT	history	commit-domain	commit cf9a5f22a435144b6b6eea18b2961bedf0a41798:committer	line 4
+HIT	history	commit-host	commit cf9a5f22a435144b6b6eea18b2961bedf0a41798:committer	line 4
+HIT	history	shop-name	commit cf9a5f22a435144b6b6eea18b2961bedf0a41798:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit cf9a5f22a435144b6b6eea18b2961bedf0a41798:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 00a731cb215507f41f599e9cbf9e5ce4ade7147b:author	line 3
+HIT	history	commit-host	commit 00a731cb215507f41f599e9cbf9e5ce4ade7147b:author	line 3
+HIT	history	commit-domain	commit 00a731cb215507f41f599e9cbf9e5ce4ade7147b:committer	line 4
+HIT	history	commit-host	commit 00a731cb215507f41f599e9cbf9e5ce4ade7147b:committer	line 4
+HIT	history	shop-name	commit 00a731cb215507f41f599e9cbf9e5ce4ade7147b:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 00a731cb215507f41f599e9cbf9e5ce4ade7147b:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 5cd59d783c683aee8d408ab215a39eeaff2d6d4e:author	line 3
+HIT	history	commit-host	commit 5cd59d783c683aee8d408ab215a39eeaff2d6d4e:author	line 3
+HIT	history	commit-domain	commit 5cd59d783c683aee8d408ab215a39eeaff2d6d4e:committer	line 4
+HIT	history	commit-host	commit 5cd59d783c683aee8d408ab215a39eeaff2d6d4e:committer	line 4
+HIT	history	commit-domain	commit b64a1b6d378c4f0df73b535c7323d16fefbc00ff:author	line 3
+HIT	history	commit-host	commit b64a1b6d378c4f0df73b535c7323d16fefbc00ff:author	line 3
+HIT	history	commit-domain	commit b64a1b6d378c4f0df73b535c7323d16fefbc00ff:committer	line 4
+HIT	history	commit-host	commit b64a1b6d378c4f0df73b535c7323d16fefbc00ff:committer	line 4
+HIT	history	commit-domain	commit d66ccdfec68eab7702c1888da6e81e27bc8439a5:author	line 3
+HIT	history	commit-host	commit d66ccdfec68eab7702c1888da6e81e27bc8439a5:author	line 3
+HIT	history	commit-domain	commit d66ccdfec68eab7702c1888da6e81e27bc8439a5:committer	line 4
+HIT	history	commit-host	commit d66ccdfec68eab7702c1888da6e81e27bc8439a5:committer	line 4
+HIT	history	commit-domain	commit fbc77a67c6aa7731808264b6ec89ab3199ef6b16:author	line 3
+HIT	history	commit-host	commit fbc77a67c6aa7731808264b6ec89ab3199ef6b16:author	line 3
+HIT	history	commit-domain	commit fbc77a67c6aa7731808264b6ec89ab3199ef6b16:committer	line 4
+HIT	history	commit-host	commit fbc77a67c6aa7731808264b6ec89ab3199ef6b16:committer	line 4
+HIT	history	commit-domain	commit cd0c7ebd0e67b14dcb5f4a1ef4f5ce1cabeff850:author	line 3
+HIT	history	commit-host	commit cd0c7ebd0e67b14dcb5f4a1ef4f5ce1cabeff850:author	line 3
+HIT	history	commit-domain	commit cd0c7ebd0e67b14dcb5f4a1ef4f5ce1cabeff850:committer	line 4
+HIT	history	commit-host	commit cd0c7ebd0e67b14dcb5f4a1ef4f5ce1cabeff850:committer	line 4
+HIT	history	commit-domain	commit 6d0d8e7511410028543a78a0f930b96de6b5b077:author	line 3
+HIT	history	commit-host	commit 6d0d8e7511410028543a78a0f930b96de6b5b077:author	line 3
+HIT	history	commit-domain	commit 6d0d8e7511410028543a78a0f930b96de6b5b077:committer	line 4
+HIT	history	commit-host	commit 6d0d8e7511410028543a78a0f930b96de6b5b077:committer	line 4
+HIT	history	commit-domain	commit c4fba831b3429cf6ab4994473a2dd09692125c1c:author	line 3
+HIT	history	commit-host	commit c4fba831b3429cf6ab4994473a2dd09692125c1c:author	line 3
+HIT	history	commit-domain	commit c4fba831b3429cf6ab4994473a2dd09692125c1c:committer	line 4
+HIT	history	commit-host	commit c4fba831b3429cf6ab4994473a2dd09692125c1c:committer	line 4
+HIT	history	commit-domain	commit 76f301727df1c326214c74bf50a805a91e176679:author	line 3
+HIT	history	commit-host	commit 76f301727df1c326214c74bf50a805a91e176679:author	line 3
+HIT	history	commit-domain	commit 76f301727df1c326214c74bf50a805a91e176679:committer	line 4
+HIT	history	commit-host	commit 76f301727df1c326214c74bf50a805a91e176679:committer	line 4
+HIT	history	commit-domain	commit 3f0132e4db017dd59b662b028f05e77a4547b429:author	line 3
+HIT	history	commit-host	commit 3f0132e4db017dd59b662b028f05e77a4547b429:author	line 3
+HIT	history	commit-domain	commit 3f0132e4db017dd59b662b028f05e77a4547b429:committer	line 4
+HIT	history	commit-host	commit 3f0132e4db017dd59b662b028f05e77a4547b429:committer	line 4
+HIT	history	commit-domain	commit 9e40599be925069a9de2d8447a51322ed4f6b9ef:author	line 3
+HIT	history	commit-host	commit 9e40599be925069a9de2d8447a51322ed4f6b9ef:author	line 3
+HIT	history	commit-domain	commit 9e40599be925069a9de2d8447a51322ed4f6b9ef:committer	line 4
+HIT	history	commit-host	commit 9e40599be925069a9de2d8447a51322ed4f6b9ef:committer	line 4
+HIT	history	shop-name	commit 9e40599be925069a9de2d8447a51322ed4f6b9ef:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 9e40599be925069a9de2d8447a51322ed4f6b9ef:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 40116ee5e9864058f0bfea316afef08dbe7e37e8:author	line 3
+HIT	history	commit-host	commit 40116ee5e9864058f0bfea316afef08dbe7e37e8:author	line 3
+HIT	history	commit-domain	commit 40116ee5e9864058f0bfea316afef08dbe7e37e8:committer	line 4
+HIT	history	commit-host	commit 40116ee5e9864058f0bfea316afef08dbe7e37e8:committer	line 4
+HIT	history	shop-name	commit 40116ee5e9864058f0bfea316afef08dbe7e37e8:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 40116ee5e9864058f0bfea316afef08dbe7e37e8:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 5b871701db45e645353fd38a082d7734fa04e97b:author	line 3
+HIT	history	commit-host	commit 5b871701db45e645353fd38a082d7734fa04e97b:author	line 3
+HIT	history	commit-domain	commit 5b871701db45e645353fd38a082d7734fa04e97b:committer	line 4
+HIT	history	commit-host	commit 5b871701db45e645353fd38a082d7734fa04e97b:committer	line 4
+HIT	history	shop-name	commit 5b871701db45e645353fd38a082d7734fa04e97b:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 5b871701db45e645353fd38a082d7734fa04e97b:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 2d736ba3b3c0604ace406bd76fb3feb12db7d005:author	line 3
+HIT	history	commit-host	commit 2d736ba3b3c0604ace406bd76fb3feb12db7d005:author	line 3
+HIT	history	commit-domain	commit 2d736ba3b3c0604ace406bd76fb3feb12db7d005:committer	line 4
+HIT	history	commit-host	commit 2d736ba3b3c0604ace406bd76fb3feb12db7d005:committer	line 4
+HIT	history	shop-name	commit 2d736ba3b3c0604ace406bd76fb3feb12db7d005:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 2d736ba3b3c0604ace406bd76fb3feb12db7d005:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 7b89b535fe47b4be3998269f6f7fe5e56002f7f0:author	line 3
+HIT	history	commit-host	commit 7b89b535fe47b4be3998269f6f7fe5e56002f7f0:author	line 3
+HIT	history	commit-domain	commit 7b89b535fe47b4be3998269f6f7fe5e56002f7f0:committer	line 4
+HIT	history	commit-host	commit 7b89b535fe47b4be3998269f6f7fe5e56002f7f0:committer	line 4
+HIT	history	shop-name	commit 7b89b535fe47b4be3998269f6f7fe5e56002f7f0:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 7b89b535fe47b4be3998269f6f7fe5e56002f7f0:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit eb067770b04e3516f04df19ca86d2f0d3d3b2375:author	line 3
+HIT	history	commit-host	commit eb067770b04e3516f04df19ca86d2f0d3d3b2375:author	line 3
+HIT	history	commit-domain	commit eb067770b04e3516f04df19ca86d2f0d3d3b2375:committer	line 4
+HIT	history	commit-host	commit eb067770b04e3516f04df19ca86d2f0d3d3b2375:committer	line 4
+HIT	history	commit-domain	commit 5d9f99c8b50d745a90cc54f62be71980052f80d5:author	line 3
+HIT	history	commit-host	commit 5d9f99c8b50d745a90cc54f62be71980052f80d5:author	line 3
+HIT	history	commit-domain	commit 5d9f99c8b50d745a90cc54f62be71980052f80d5:committer	line 4
+HIT	history	commit-host	commit 5d9f99c8b50d745a90cc54f62be71980052f80d5:committer	line 4
+HIT	history	commit-domain	commit 9a49ee7f23a145db2de8da87b41a5192c688cafc:author	line 3
+HIT	history	commit-host	commit 9a49ee7f23a145db2de8da87b41a5192c688cafc:author	line 3
+HIT	history	commit-domain	commit 9a49ee7f23a145db2de8da87b41a5192c688cafc:committer	line 4
+HIT	history	commit-host	commit 9a49ee7f23a145db2de8da87b41a5192c688cafc:committer	line 4
+HIT	history	commit-domain	commit 3ce170b7a66b0a72f5e01a974f3d9ecfc1df9ab8:author	line 3
+HIT	history	commit-host	commit 3ce170b7a66b0a72f5e01a974f3d9ecfc1df9ab8:author	line 3
+HIT	history	commit-domain	commit 3ce170b7a66b0a72f5e01a974f3d9ecfc1df9ab8:committer	line 4
+HIT	history	commit-host	commit 3ce170b7a66b0a72f5e01a974f3d9ecfc1df9ab8:committer	line 4
+HIT	history	commit-domain	commit 4e0bdc8cce92ce32e13443655302a25e88b73c88:author	line 3
+HIT	history	commit-host	commit 4e0bdc8cce92ce32e13443655302a25e88b73c88:author	line 3
+HIT	history	commit-domain	commit 4e0bdc8cce92ce32e13443655302a25e88b73c88:committer	line 4
+HIT	history	commit-host	commit 4e0bdc8cce92ce32e13443655302a25e88b73c88:committer	line 4
+HIT	history	commit-domain	commit 392d14bf9bbb4bfd0269950848667db1613acdf1:author	line 3
+HIT	history	commit-host	commit 392d14bf9bbb4bfd0269950848667db1613acdf1:author	line 3
+HIT	history	commit-domain	commit 392d14bf9bbb4bfd0269950848667db1613acdf1:committer	line 4
+HIT	history	commit-host	commit 392d14bf9bbb4bfd0269950848667db1613acdf1:committer	line 4
+HIT	history	commit-domain	commit 3a2ff76399092c788f0a79bde790f03bd93e878c:author	line 3
+HIT	history	commit-host	commit 3a2ff76399092c788f0a79bde790f03bd93e878c:author	line 3
+HIT	history	commit-domain	commit 3a2ff76399092c788f0a79bde790f03bd93e878c:committer	line 4
+HIT	history	commit-host	commit 3a2ff76399092c788f0a79bde790f03bd93e878c:committer	line 4
+HIT	history	commit-domain	commit 792a723d52c2481fc25a876a3b19eaacfdaf4d87:author	line 3
+HIT	history	commit-host	commit 792a723d52c2481fc25a876a3b19eaacfdaf4d87:author	line 3
+HIT	history	commit-domain	commit 792a723d52c2481fc25a876a3b19eaacfdaf4d87:committer	line 4
+HIT	history	commit-host	commit 792a723d52c2481fc25a876a3b19eaacfdaf4d87:committer	line 4
+HIT	history	commit-domain	commit 65bee03e34014f3e7990f18e814e21eedb5ff7a3:author	line 3
+HIT	history	commit-host	commit 65bee03e34014f3e7990f18e814e21eedb5ff7a3:author	line 3
+HIT	history	commit-domain	commit 65bee03e34014f3e7990f18e814e21eedb5ff7a3:committer	line 4
+HIT	history	commit-host	commit 65bee03e34014f3e7990f18e814e21eedb5ff7a3:committer	line 4
+HIT	history	commit-domain	commit 93e5b1a413c746cf10baced28ccf607f7cd6b64e:author	line 3
+HIT	history	commit-host	commit 93e5b1a413c746cf10baced28ccf607f7cd6b64e:author	line 3
+HIT	history	commit-domain	commit 93e5b1a413c746cf10baced28ccf607f7cd6b64e:committer	line 4
+HIT	history	commit-host	commit 93e5b1a413c746cf10baced28ccf607f7cd6b64e:committer	line 4
+HIT	history	commit-domain	commit 37772f57fdd0739a31c02f6b2fe8327bee6f8c6e:author	line 3
+HIT	history	commit-host	commit 37772f57fdd0739a31c02f6b2fe8327bee6f8c6e:author	line 3
+HIT	history	commit-domain	commit 37772f57fdd0739a31c02f6b2fe8327bee6f8c6e:committer	line 4
+HIT	history	commit-host	commit 37772f57fdd0739a31c02f6b2fe8327bee6f8c6e:committer	line 4
+HIT	history	commit-domain	commit 70888e8b2b11f47733b514ed76cb95eb9a90ef93:author	line 3
+HIT	history	commit-host	commit 70888e8b2b11f47733b514ed76cb95eb9a90ef93:author	line 3
+HIT	history	commit-domain	commit 70888e8b2b11f47733b514ed76cb95eb9a90ef93:committer	line 4
+HIT	history	commit-host	commit 70888e8b2b11f47733b514ed76cb95eb9a90ef93:committer	line 4
+HIT	history	commit-domain	commit 9062ad068dc231b1083db6b6755f952b2388da63:author	line 3
+HIT	history	commit-host	commit 9062ad068dc231b1083db6b6755f952b2388da63:author	line 3
+HIT	history	commit-domain	commit 9062ad068dc231b1083db6b6755f952b2388da63:committer	line 4
+HIT	history	commit-host	commit 9062ad068dc231b1083db6b6755f952b2388da63:committer	line 4
+HIT	history	commit-domain	commit fc23235147344e6dc137233acefca97da8a30aa3:author	line 3
+HIT	history	commit-host	commit fc23235147344e6dc137233acefca97da8a30aa3:author	line 3
+HIT	history	commit-domain	commit fc23235147344e6dc137233acefca97da8a30aa3:committer	line 4
+HIT	history	commit-host	commit fc23235147344e6dc137233acefca97da8a30aa3:committer	line 4
+HIT	history	commit-domain	commit bdc2b51a11e72440074f38a41e530e2245014869:author	line 3
+HIT	history	commit-host	commit bdc2b51a11e72440074f38a41e530e2245014869:author	line 3
+HIT	history	commit-domain	commit bdc2b51a11e72440074f38a41e530e2245014869:committer	line 4
+HIT	history	commit-host	commit bdc2b51a11e72440074f38a41e530e2245014869:committer	line 4
+HIT	history	commit-domain	commit 5280be75ab9d2a4b3ca399e6dea046273f0acfd2:author	line 3
+HIT	history	commit-host	commit 5280be75ab9d2a4b3ca399e6dea046273f0acfd2:author	line 3
+HIT	history	commit-domain	commit 5280be75ab9d2a4b3ca399e6dea046273f0acfd2:committer	line 4
+HIT	history	commit-host	commit 5280be75ab9d2a4b3ca399e6dea046273f0acfd2:committer	line 4
+HIT	history	commit-domain	commit 638a910f616855b7ee4bbe4d41e29681b8622e87:author	line 3
+HIT	history	commit-host	commit 638a910f616855b7ee4bbe4d41e29681b8622e87:author	line 3
+HIT	history	commit-domain	commit 638a910f616855b7ee4bbe4d41e29681b8622e87:committer	line 4
+HIT	history	commit-host	commit 638a910f616855b7ee4bbe4d41e29681b8622e87:committer	line 4
+HIT	history	commit-domain	commit 11b946324f3ee44420f6297f1cf5a03a98a552d8:author	line 3
+HIT	history	commit-host	commit 11b946324f3ee44420f6297f1cf5a03a98a552d8:author	line 3
+HIT	history	commit-domain	commit 11b946324f3ee44420f6297f1cf5a03a98a552d8:committer	line 4
+HIT	history	commit-host	commit 11b946324f3ee44420f6297f1cf5a03a98a552d8:committer	line 4
+HIT	history	commit-domain	commit 2f3299377dfdb0647247c07cd206c95cb89977e5:author	line 3
+HIT	history	commit-host	commit 2f3299377dfdb0647247c07cd206c95cb89977e5:author	line 3
+HIT	history	commit-domain	commit 2f3299377dfdb0647247c07cd206c95cb89977e5:committer	line 4
+HIT	history	commit-host	commit 2f3299377dfdb0647247c07cd206c95cb89977e5:committer	line 4
+HIT	history	commit-domain	commit 539715a5bfbc63454388d24a9888c9357b845981:author	line 3
+HIT	history	commit-host	commit 539715a5bfbc63454388d24a9888c9357b845981:author	line 3
+HIT	history	commit-domain	commit 539715a5bfbc63454388d24a9888c9357b845981:committer	line 4
+HIT	history	commit-host	commit 539715a5bfbc63454388d24a9888c9357b845981:committer	line 4
+HIT	history	commit-domain	commit d65b5fc617f6f70a899f8a422c6eb9c86d84d829:author	line 3
+HIT	history	commit-host	commit d65b5fc617f6f70a899f8a422c6eb9c86d84d829:author	line 3
+HIT	history	commit-domain	commit d65b5fc617f6f70a899f8a422c6eb9c86d84d829:committer	line 4
+HIT	history	commit-host	commit d65b5fc617f6f70a899f8a422c6eb9c86d84d829:committer	line 4
+HIT	history	commit-domain	commit 7ac803f6e2a4a7ecd8735644dc54006be64053e5:author	line 3
+HIT	history	commit-host	commit 7ac803f6e2a4a7ecd8735644dc54006be64053e5:author	line 3
+HIT	history	commit-domain	commit 7ac803f6e2a4a7ecd8735644dc54006be64053e5:committer	line 4
+HIT	history	commit-host	commit 7ac803f6e2a4a7ecd8735644dc54006be64053e5:committer	line 4
+HIT	history	commit-domain	commit 77a7cda46b0a8c1a098d74c047b7b6b0411feb7f:author	line 3
+HIT	history	commit-host	commit 77a7cda46b0a8c1a098d74c047b7b6b0411feb7f:author	line 3
+HIT	history	commit-domain	commit 77a7cda46b0a8c1a098d74c047b7b6b0411feb7f:committer	line 4
+HIT	history	commit-host	commit 77a7cda46b0a8c1a098d74c047b7b6b0411feb7f:committer	line 4
+HIT	history	commit-domain	commit 71ffb56a0bb01e517f6bc0f8c7ac05a7783126c7:author	line 3
+HIT	history	commit-host	commit 71ffb56a0bb01e517f6bc0f8c7ac05a7783126c7:author	line 3
+HIT	history	commit-domain	commit 71ffb56a0bb01e517f6bc0f8c7ac05a7783126c7:committer	line 4
+HIT	history	commit-host	commit 71ffb56a0bb01e517f6bc0f8c7ac05a7783126c7:committer	line 4
+HIT	history	commit-domain	commit 975694856a2aacc0a22acc08308db6c5b75a2bd9:author	line 3
+HIT	history	commit-host	commit 975694856a2aacc0a22acc08308db6c5b75a2bd9:author	line 3
+HIT	history	commit-domain	commit 975694856a2aacc0a22acc08308db6c5b75a2bd9:committer	line 4
+HIT	history	commit-host	commit 975694856a2aacc0a22acc08308db6c5b75a2bd9:committer	line 4
+HIT	history	commit-domain	commit a29f3325ad7ac7923fb26dcfca0c69d1edb6dc12:author	line 3
+HIT	history	commit-host	commit a29f3325ad7ac7923fb26dcfca0c69d1edb6dc12:author	line 3
+HIT	history	commit-domain	commit a29f3325ad7ac7923fb26dcfca0c69d1edb6dc12:committer	line 4
+HIT	history	commit-host	commit a29f3325ad7ac7923fb26dcfca0c69d1edb6dc12:committer	line 4
+HIT	history	commit-domain	commit 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e:author	line 3
+HIT	history	commit-host	commit 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e:author	line 3
+HIT	history	commit-domain	commit 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e:committer	line 4
+HIT	history	commit-host	commit 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e:committer	line 4
+HIT	history	shop-name	commit 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e:knowledge/decisions/ADR-0008.md	line 14
+HIT	history	ssh-alias	commit 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e:knowledge/decisions/ADR-0008.md	line 14
+HIT	history	shop-name	commit 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e:specs/INDEX.md	line 6
+HIT	history	ssh-alias	commit 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e:specs/INDEX.md	line 6
+HIT	history	commit-domain	commit 2440c6aa1fd1c85fea58f7a8969d2c5aebc146d1:author	line 3
+HIT	history	commit-host	commit 2440c6aa1fd1c85fea58f7a8969d2c5aebc146d1:author	line 3
+HIT	history	commit-domain	commit 2440c6aa1fd1c85fea58f7a8969d2c5aebc146d1:committer	line 4
+HIT	history	commit-host	commit 2440c6aa1fd1c85fea58f7a8969d2c5aebc146d1:committer	line 4
+HIT	history	commit-domain	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:author	line 3
+HIT	history	commit-host	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:author	line 3
+HIT	history	commit-domain	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:committer	line 4
+HIT	history	commit-host	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:committer	line 4
+HIT	history	shop-name	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:docs/system/modules/storefront.md	line 83
+HIT	history	ssh-alias	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:docs/system/modules/storefront.md	line 83
+HIT	history	theme-name	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:docs/system/modules/storefront.md	line 83
+HIT	history	shop-name	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:docs/system/modules/storefront.md	line 98
+HIT	history	ssh-alias	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:docs/system/modules/storefront.md	line 98
+HIT	history	shop-name	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:docs/system/modules/types.md	line 88
+HIT	history	ssh-alias	commit b92a060fb33e8f08c941622f2e4ea9c2926cee37:docs/system/modules/types.md	line 88
+HIT	history	commit-domain	commit 593f4800aab6ab0985907cedf75a8f2188884942:author	line 3
+HIT	history	commit-host	commit 593f4800aab6ab0985907cedf75a8f2188884942:author	line 3
+HIT	history	commit-domain	commit 593f4800aab6ab0985907cedf75a8f2188884942:committer	line 4
+HIT	history	commit-host	commit 593f4800aab6ab0985907cedf75a8f2188884942:committer	line 4
+HIT	history	shop-name	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/core.md	line 2
+HIT	history	ssh-alias	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/core.md	line 2
+HIT	history	workspace-dir	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/core.md	line 2
+HIT	history	shop-name	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/storefront.md	line 2
+HIT	history	ssh-alias	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/storefront.md	line 2
+HIT	history	workspace-dir	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/storefront.md	line 2
+HIT	history	shop-name	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/storefront.md	line 83
+HIT	history	ssh-alias	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/storefront.md	line 83
+HIT	history	theme-name	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/storefront.md	line 83
+HIT	history	shop-name	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/storefront.md	line 98
+HIT	history	ssh-alias	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/storefront.md	line 98
+HIT	history	shop-name	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/tests-ci.md	line 2
+HIT	history	ssh-alias	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/tests-ci.md	line 2
+HIT	history	workspace-dir	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/tests-ci.md	line 2
+HIT	history	shop-name	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/types.md	line 2
+HIT	history	ssh-alias	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/types.md	line 2
+HIT	history	workspace-dir	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/types.md	line 2
+HIT	history	shop-name	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/types.md	line 88
+HIT	history	ssh-alias	commit 593f4800aab6ab0985907cedf75a8f2188884942:docs/system/modules/types.md	line 88
+HIT	history	commit-domain	commit bd12086b6d6710f7323c7f9b8497d5c37f4bff48:author	line 3
+HIT	history	commit-host	commit bd12086b6d6710f7323c7f9b8497d5c37f4bff48:author	line 3
+HIT	history	commit-domain	commit bd12086b6d6710f7323c7f9b8497d5c37f4bff48:committer	line 4
+HIT	history	commit-host	commit bd12086b6d6710f7323c7f9b8497d5c37f4bff48:committer	line 4
+HIT	history	commit-domain	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:author	line 3
+HIT	history	commit-host	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:author	line 3
+HIT	history	commit-domain	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:committer	line 4
+HIT	history	commit-host	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:committer	line 4
+HIT	history	shop-name	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:specs/recommendations-foundation/tasks.md	line 354
+HIT	history	ssh-alias	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:specs/recommendations-foundation/tasks.md	line 354
+HIT	history	shop-name	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:specs/recommendations-foundation/tasks.md	line 368
+HIT	history	ssh-alias	commit 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa:specs/recommendations-foundation/tasks.md	line 368
+HIT	history	commit-domain	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:author	line 3
+HIT	history	commit-host	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:author	line 3
+HIT	history	commit-domain	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:committer	line 4
+HIT	history	commit-host	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:committer	line 4
+HIT	history	shop-name	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:specs/recommendations-foundation/tasks.md	line 354
+HIT	history	ssh-alias	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:specs/recommendations-foundation/tasks.md	line 354
+HIT	history	shop-name	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:specs/recommendations-foundation/tasks.md	line 368
+HIT	history	ssh-alias	commit 6d37878254d7e4e1e46fbaed454f3b43cd47645d:specs/recommendations-foundation/tasks.md	line 368
+HIT	history	commit-domain	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:author	line 3
+HIT	history	commit-host	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:author	line 3
+HIT	history	commit-domain	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:committer	line 4
+HIT	history	commit-host	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:committer	line 4
+HIT	history	shop-name	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:specs/recommendations-foundation/tasks.md	line 366
+HIT	history	ssh-alias	commit 3849c4e347d6f115a9f383c91bcdb94aafd37c82:specs/recommendations-foundation/tasks.md	line 366
+HIT	history	commit-domain	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:author	line 3
+HIT	history	commit-host	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:author	line 3
+HIT	history	commit-domain	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:committer	line 4
+HIT	history	commit-host	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:committer	line 4
+HIT	history	shop-name	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:specs/recommendations-foundation/tasks.md	line 366
+HIT	history	ssh-alias	commit 142803377d38b09882a0aeab67b6a9efd9f0e69d:specs/recommendations-foundation/tasks.md	line 366
+HIT	history	commit-domain	commit 3a842961a122f163aba40349e7899072ae97c332:author	line 3
+HIT	history	commit-host	commit 3a842961a122f163aba40349e7899072ae97c332:author	line 3
+HIT	history	commit-domain	commit 3a842961a122f163aba40349e7899072ae97c332:committer	line 4
+HIT	history	commit-host	commit 3a842961a122f163aba40349e7899072ae97c332:committer	line 4
+HIT	history	shop-name	commit 3a842961a122f163aba40349e7899072ae97c332:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 3a842961a122f163aba40349e7899072ae97c332:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 3a842961a122f163aba40349e7899072ae97c332:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit 3a842961a122f163aba40349e7899072ae97c332:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit 3a842961a122f163aba40349e7899072ae97c332:specs/recommendations-foundation/tasks.md	line 366
+HIT	history	ssh-alias	commit 3a842961a122f163aba40349e7899072ae97c332:specs/recommendations-foundation/tasks.md	line 366
+HIT	history	commit-domain	commit 699dc1647067751baad9ba17928baa9c8897bd0b:author	line 3
+HIT	history	commit-host	commit 699dc1647067751baad9ba17928baa9c8897bd0b:author	line 3
+HIT	history	commit-domain	commit 699dc1647067751baad9ba17928baa9c8897bd0b:committer	line 4
+HIT	history	commit-host	commit 699dc1647067751baad9ba17928baa9c8897bd0b:committer	line 4
+HIT	history	shop-name	commit 699dc1647067751baad9ba17928baa9c8897bd0b:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 699dc1647067751baad9ba17928baa9c8897bd0b:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 699dc1647067751baad9ba17928baa9c8897bd0b:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit 699dc1647067751baad9ba17928baa9c8897bd0b:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit 699dc1647067751baad9ba17928baa9c8897bd0b:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	ssh-alias	commit 699dc1647067751baad9ba17928baa9c8897bd0b:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	commit-domain	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:author	line 3
+HIT	history	commit-host	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:author	line 3
+HIT	history	commit-domain	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:committer	line 4
+HIT	history	commit-host	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:committer	line 4
+HIT	history	shop-name	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	ssh-alias	commit 42977ed3e834bdde439e2ef9df4912f173a794ac:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	commit-domain	commit c5f95bdac42523b293b2dc526fd3915ba59cc6ff:author	line 3
+HIT	history	commit-host	commit c5f95bdac42523b293b2dc526fd3915ba59cc6ff:author	line 3
+HIT	history	commit-domain	commit c5f95bdac42523b293b2dc526fd3915ba59cc6ff:committer	line 4
+HIT	history	commit-host	commit c5f95bdac42523b293b2dc526fd3915ba59cc6ff:committer	line 4
+HIT	history	commit-domain	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:author	line 3
+HIT	history	commit-host	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:author	line 3
+HIT	history	commit-domain	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:committer	line 4
+HIT	history	commit-host	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:committer	line 4
+HIT	history	shop-name	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	ssh-alias	commit f43aeb2411bb7fc5ba59dfb3c28865c19958705a:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	commit-domain	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:author	line 3
+HIT	history	commit-host	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:author	line 3
+HIT	history	commit-domain	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:committer	line 4
+HIT	history	commit-host	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:committer	line 4
+HIT	history	shop-name	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	ssh-alias	commit 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	commit-domain	commit 402472abac5adb2b6cf7f52e542cff0a10f6b5a3:author	line 3
+HIT	history	commit-host	commit 402472abac5adb2b6cf7f52e542cff0a10f6b5a3:author	line 3
+HIT	history	commit-domain	commit 402472abac5adb2b6cf7f52e542cff0a10f6b5a3:committer	line 4
+HIT	history	commit-host	commit 402472abac5adb2b6cf7f52e542cff0a10f6b5a3:committer	line 4
+HIT	history	commit-domain	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:author	line 3
+HIT	history	commit-host	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:author	line 3
+HIT	history	commit-domain	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:committer	line 4
+HIT	history	commit-host	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:committer	line 4
+HIT	history	shop-name	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	ssh-alias	commit 134f33621308b37d82cc8a53c73fc3c440f75b2a:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	commit-domain	commit be77963c663e95aacd2f4b3a629a9f64f9a527fc:author	line 3
+HIT	history	commit-host	commit be77963c663e95aacd2f4b3a629a9f64f9a527fc:author	line 3
+HIT	history	commit-domain	commit be77963c663e95aacd2f4b3a629a9f64f9a527fc:committer	line 4
+HIT	history	commit-host	commit be77963c663e95aacd2f4b3a629a9f64f9a527fc:committer	line 4
+HIT	history	commit-domain	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:author	line 3
+HIT	history	commit-host	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:author	line 3
+HIT	history	commit-domain	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:committer	line 4
+HIT	history	commit-host	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:committer	line 4
+HIT	history	shop-name	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	ssh-alias	commit b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	commit-domain	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:author	line 3
+HIT	history	commit-host	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:author	line 3
+HIT	history	commit-domain	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:committer	line 4
+HIT	history	commit-host	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:committer	line 4
+HIT	history	shop-name	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	ssh-alias	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:specs/recommendations-foundation/tasks.md	line 352
+HIT	history	shop-name	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	ssh-alias	commit 7640ff5ffed5c62d98429ddf98e8aae78e6160cd:specs/recommendations-foundation/tasks.md	line 365
+HIT	history	commit-domain	commit 0613f19db78897f132e24b0046115e837bf4a93e:author	line 3
+HIT	history	commit-host	commit 0613f19db78897f132e24b0046115e837bf4a93e:author	line 3
+HIT	history	commit-domain	commit 0613f19db78897f132e24b0046115e837bf4a93e:committer	line 4
+HIT	history	commit-host	commit 0613f19db78897f132e24b0046115e837bf4a93e:committer	line 4
+HIT	history	commit-domain	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:author	line 3
+HIT	history	commit-host	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:author	line 3
+HIT	history	commit-domain	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:committer	line 4
+HIT	history	commit-host	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:committer	line 4
+HIT	history	shop-name	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:specs/recommendations-foundation/tasks.md	line 351
+HIT	history	ssh-alias	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:specs/recommendations-foundation/tasks.md	line 351
+HIT	history	shop-name	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:specs/recommendations-foundation/tasks.md	line 364
+HIT	history	ssh-alias	commit 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086:specs/recommendations-foundation/tasks.md	line 364
+HIT	history	commit-domain	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:author	line 3
+HIT	history	commit-host	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:author	line 3
+HIT	history	commit-domain	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:committer	line 4
+HIT	history	commit-host	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:committer	line 4
+HIT	history	shop-name	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:specs/recommendations-foundation/tasks.md	line 351
+HIT	history	ssh-alias	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:specs/recommendations-foundation/tasks.md	line 351
+HIT	history	shop-name	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:specs/recommendations-foundation/tasks.md	line 364
+HIT	history	ssh-alias	commit 18070d8ef1ad01af072e3c16c740a525330ccdce:specs/recommendations-foundation/tasks.md	line 364
+HIT	history	commit-domain	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:author	line 3
+HIT	history	commit-host	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:author	line 3
+HIT	history	commit-domain	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:committer	line 4
+HIT	history	commit-host	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:committer	line 4
+HIT	history	shop-name	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:specs/recommendations-foundation/tasks.md	line 351
+HIT	history	ssh-alias	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:specs/recommendations-foundation/tasks.md	line 351
+HIT	history	shop-name	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:specs/recommendations-foundation/tasks.md	line 364
+HIT	history	ssh-alias	commit 78693e65c7047b5ce493ffa39bafe66584d7f869:specs/recommendations-foundation/tasks.md	line 364
+HIT	history	commit-domain	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:author	line 3
+HIT	history	commit-host	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:author	line 3
+HIT	history	commit-domain	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:committer	line 4
+HIT	history	commit-host	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:committer	line 4
+HIT	history	shop-name	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:specs/recommendations-foundation/tasks.md	line 349
+HIT	history	ssh-alias	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:specs/recommendations-foundation/tasks.md	line 349
+HIT	history	shop-name	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:specs/recommendations-foundation/tasks.md	line 362
+HIT	history	ssh-alias	commit 242959af5ed49638ddd9c22d34ca167e8ca07ab4:specs/recommendations-foundation/tasks.md	line 362
+HIT	history	commit-domain	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:author	line 3
+HIT	history	commit-host	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:author	line 3
+HIT	history	commit-domain	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:committer	line 4
+HIT	history	commit-host	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:committer	line 4
+HIT	history	shop-name	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:specs/recommendations-foundation/tasks.md	line 333
+HIT	history	ssh-alias	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:specs/recommendations-foundation/tasks.md	line 333
+HIT	history	shop-name	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:specs/recommendations-foundation/tasks.md	line 346
+HIT	history	ssh-alias	commit 6395e2f7eb594f2dce529b881bcec179854cee9f:specs/recommendations-foundation/tasks.md	line 346
+HIT	history	commit-domain	commit 576cf932dc5936938dc168c774e939dc5348a972:author	line 2
+HIT	history	commit-host	commit 576cf932dc5936938dc168c774e939dc5348a972:author	line 2
+HIT	history	commit-domain	commit 576cf932dc5936938dc168c774e939dc5348a972:committer	line 3
+HIT	history	commit-host	commit 576cf932dc5936938dc168c774e939dc5348a972:committer	line 3
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	history	workspace-dir	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/architecture.md	line 35
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/prd.md	line 120
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/prd.md	line 120
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/tasks.md	line 7
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/tasks.md	line 7
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/tasks.md	line 308
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/tasks.md	line 308
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/tasks.md	line 321
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/.drafts/tasks.md	line 321
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/architecture.md	line 35
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/architecture.md	line 35
+HIT	history	workspace-dir	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/architecture.md	line 35
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/prd.md	line 122
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/prd.md	line 122
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/tasks.md	line 7
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/tasks.md	line 333
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/tasks.md	line 333
+HIT	history	shop-name	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/tasks.md	line 346
+HIT	history	ssh-alias	commit 576cf932dc5936938dc168c774e939dc5348a972:specs/recommendations-foundation/tasks.md	line 346
+SUMMARY	history	commits scanned 103	hits 594	compressed (not scanned, flagged) 0
+SUMMARY	history	commit-domain	hits 206	commits 103
+SUMMARY	history	commit-host	hits 206	commits 103
+SUMMARY	history	shop-name	hits 87	commits 35
+SUMMARY	history	ssh-alias	hits 87	commits 35
+SUMMARY	history	theme-name	hits 2	commits 2
+SUMMARY	history	workspace-dir	hits 6	commits 2
+HIT	objects	commit-domain	object 00a731cb215507f41f599e9cbf9e5ce4ade7147b (commit)	line 3
+HIT	objects	commit-host	object 00a731cb215507f41f599e9cbf9e5ce4ade7147b (commit)	line 3
+HIT	objects	commit-domain	object 00a731cb215507f41f599e9cbf9e5ce4ade7147b (commit)	line 4
+HIT	objects	commit-host	object 00a731cb215507f41f599e9cbf9e5ce4ade7147b (commit)	line 4
+HIT	objects	shop-name	object 01f56b9379136ce183e488a65f0f911943945e3b (blob)	line 7
+HIT	objects	ssh-alias	object 01f56b9379136ce183e488a65f0f911943945e3b (blob)	line 7
+HIT	objects	shop-name	object 01f56b9379136ce183e488a65f0f911943945e3b (blob)	line 351
+HIT	objects	ssh-alias	object 01f56b9379136ce183e488a65f0f911943945e3b (blob)	line 351
+HIT	objects	shop-name	object 01f56b9379136ce183e488a65f0f911943945e3b (blob)	line 364
+HIT	objects	ssh-alias	object 01f56b9379136ce183e488a65f0f911943945e3b (blob)	line 364
+HIT	objects	commit-domain	object 013f9ef395c2ef32cdffae00c23dfa224b0130d3 (commit)	line 3
+HIT	objects	commit-host	object 013f9ef395c2ef32cdffae00c23dfa224b0130d3 (commit)	line 3
+HIT	objects	commit-domain	object 013f9ef395c2ef32cdffae00c23dfa224b0130d3 (commit)	line 4
+HIT	objects	commit-host	object 013f9ef395c2ef32cdffae00c23dfa224b0130d3 (commit)	line 4
+HIT	objects	commit-domain	object 0613f19db78897f132e24b0046115e837bf4a93e (commit)	line 3
+HIT	objects	commit-host	object 0613f19db78897f132e24b0046115e837bf4a93e (commit)	line 3
+HIT	objects	commit-domain	object 0613f19db78897f132e24b0046115e837bf4a93e (commit)	line 4
+HIT	objects	commit-host	object 0613f19db78897f132e24b0046115e837bf4a93e (commit)	line 4
+HIT	objects	commit-domain	object 0af42d14c8667053ecf8488c51323a0954f5dd52 (commit)	line 3
+HIT	objects	commit-host	object 0af42d14c8667053ecf8488c51323a0954f5dd52 (commit)	line 3
+HIT	objects	commit-domain	object 0af42d14c8667053ecf8488c51323a0954f5dd52 (commit)	line 4
+HIT	objects	commit-host	object 0af42d14c8667053ecf8488c51323a0954f5dd52 (commit)	line 4
+HIT	objects	shop-name	object 0d21043a000a1e23f47be973b640638d660c67bf (blob)	line 6
+HIT	objects	ssh-alias	object 0d21043a000a1e23f47be973b640638d660c67bf (blob)	line 6
+HIT	objects	commit-domain	object 11b946324f3ee44420f6297f1cf5a03a98a552d8 (commit)	line 3
+HIT	objects	commit-host	object 11b946324f3ee44420f6297f1cf5a03a98a552d8 (commit)	line 3
+HIT	objects	commit-domain	object 11b946324f3ee44420f6297f1cf5a03a98a552d8 (commit)	line 4
+HIT	objects	commit-host	object 11b946324f3ee44420f6297f1cf5a03a98a552d8 (commit)	line 4
+HIT	objects	commit-domain	object 124dbff227ba526500326f68aa4637f4b6498945 (commit)	line 3
+HIT	objects	commit-host	object 124dbff227ba526500326f68aa4637f4b6498945 (commit)	line 3
+HIT	objects	commit-domain	object 124dbff227ba526500326f68aa4637f4b6498945 (commit)	line 4
+HIT	objects	commit-host	object 124dbff227ba526500326f68aa4637f4b6498945 (commit)	line 4
+HIT	objects	commit-domain	object 134f33621308b37d82cc8a53c73fc3c440f75b2a (commit)	line 3
+HIT	objects	commit-host	object 134f33621308b37d82cc8a53c73fc3c440f75b2a (commit)	line 3
+HIT	objects	commit-domain	object 134f33621308b37d82cc8a53c73fc3c440f75b2a (commit)	line 4
+HIT	objects	commit-host	object 134f33621308b37d82cc8a53c73fc3c440f75b2a (commit)	line 4
+HIT	objects	commit-domain	object 142803377d38b09882a0aeab67b6a9efd9f0e69d (commit)	line 3
+HIT	objects	commit-host	object 142803377d38b09882a0aeab67b6a9efd9f0e69d (commit)	line 3
+HIT	objects	commit-domain	object 142803377d38b09882a0aeab67b6a9efd9f0e69d (commit)	line 4
+HIT	objects	commit-host	object 142803377d38b09882a0aeab67b6a9efd9f0e69d (commit)	line 4
+HIT	objects	commit-domain	object 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086 (commit)	line 3
+HIT	objects	commit-host	object 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086 (commit)	line 3
+HIT	objects	commit-domain	object 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086 (commit)	line 4
+HIT	objects	commit-host	object 14b8bfd7f9ba0dcd25b946ce82cb9143d22aa086 (commit)	line 4
+HIT	objects	shop-name	object 18786980645bf463be58c5d68e7bdaaa72c1cde4 (blob)	line 7
+HIT	objects	ssh-alias	object 18786980645bf463be58c5d68e7bdaaa72c1cde4 (blob)	line 7
+HIT	objects	shop-name	object 18786980645bf463be58c5d68e7bdaaa72c1cde4 (blob)	line 354
+HIT	objects	ssh-alias	object 18786980645bf463be58c5d68e7bdaaa72c1cde4 (blob)	line 354
+HIT	objects	shop-name	object 18786980645bf463be58c5d68e7bdaaa72c1cde4 (blob)	line 368
+HIT	objects	ssh-alias	object 18786980645bf463be58c5d68e7bdaaa72c1cde4 (blob)	line 368
+HIT	objects	commit-domain	object 18070d8ef1ad01af072e3c16c740a525330ccdce (commit)	line 3
+HIT	objects	commit-host	object 18070d8ef1ad01af072e3c16c740a525330ccdce (commit)	line 3
+HIT	objects	commit-domain	object 18070d8ef1ad01af072e3c16c740a525330ccdce (commit)	line 4
+HIT	objects	commit-host	object 18070d8ef1ad01af072e3c16c740a525330ccdce (commit)	line 4
+HIT	objects	commit-domain	object 1f896f6d833d0977b15b88de2af45c8110366167 (commit)	line 3
+HIT	objects	commit-host	object 1f896f6d833d0977b15b88de2af45c8110366167 (commit)	line 3
+HIT	objects	commit-domain	object 1f896f6d833d0977b15b88de2af45c8110366167 (commit)	line 4
+HIT	objects	commit-host	object 1f896f6d833d0977b15b88de2af45c8110366167 (commit)	line 4
+HIT	objects	commit-domain	object 226b6f58b07225ae3a85d334a655491dce9815a2 (commit)	line 3
+HIT	objects	commit-host	object 226b6f58b07225ae3a85d334a655491dce9815a2 (commit)	line 3
+HIT	objects	commit-domain	object 226b6f58b07225ae3a85d334a655491dce9815a2 (commit)	line 4
+HIT	objects	commit-host	object 226b6f58b07225ae3a85d334a655491dce9815a2 (commit)	line 4
+HIT	objects	shop-name	object 23adc4682d883d5c18b321f4088acd1f70a2c4f7 (blob)	line 2
+HIT	objects	ssh-alias	object 23adc4682d883d5c18b321f4088acd1f70a2c4f7 (blob)	line 2
+HIT	objects	workspace-dir	object 23adc4682d883d5c18b321f4088acd1f70a2c4f7 (blob)	line 2
+HIT	objects	commit-domain	object 242959af5ed49638ddd9c22d34ca167e8ca07ab4 (commit)	line 3
+HIT	objects	commit-host	object 242959af5ed49638ddd9c22d34ca167e8ca07ab4 (commit)	line 3
+HIT	objects	commit-domain	object 242959af5ed49638ddd9c22d34ca167e8ca07ab4 (commit)	line 4
+HIT	objects	commit-host	object 242959af5ed49638ddd9c22d34ca167e8ca07ab4 (commit)	line 4
+HIT	objects	commit-domain	object 2440c6aa1fd1c85fea58f7a8969d2c5aebc146d1 (commit)	line 3
+HIT	objects	commit-host	object 2440c6aa1fd1c85fea58f7a8969d2c5aebc146d1 (commit)	line 3
+HIT	objects	commit-domain	object 2440c6aa1fd1c85fea58f7a8969d2c5aebc146d1 (commit)	line 4
+HIT	objects	commit-host	object 2440c6aa1fd1c85fea58f7a8969d2c5aebc146d1 (commit)	line 4
+HIT	objects	shop-name	object 2409f789c78a70daebbb397505679d212e41f951 (blob)	line 6
+HIT	objects	ssh-alias	object 2409f789c78a70daebbb397505679d212e41f951 (blob)	line 6
+HIT	objects	shop-name	object 254ffa8b904ead9c82fa95222841e134589581cc (blob)	line 6
+HIT	objects	ssh-alias	object 254ffa8b904ead9c82fa95222841e134589581cc (blob)	line 6
+HIT	objects	commit-domain	object 2bd85ae5141178ffd603b6bb2f2a46a6eedac535 (commit)	line 3
+HIT	objects	commit-host	object 2bd85ae5141178ffd603b6bb2f2a46a6eedac535 (commit)	line 3
+HIT	objects	commit-domain	object 2bd85ae5141178ffd603b6bb2f2a46a6eedac535 (commit)	line 4
+HIT	objects	commit-host	object 2bd85ae5141178ffd603b6bb2f2a46a6eedac535 (commit)	line 4
+HIT	objects	commit-domain	object 2d736ba3b3c0604ace406bd76fb3feb12db7d005 (commit)	line 3
+HIT	objects	commit-host	object 2d736ba3b3c0604ace406bd76fb3feb12db7d005 (commit)	line 3
+HIT	objects	commit-domain	object 2d736ba3b3c0604ace406bd76fb3feb12db7d005 (commit)	line 4
+HIT	objects	commit-host	object 2d736ba3b3c0604ace406bd76fb3feb12db7d005 (commit)	line 4
+HIT	objects	shop-name	object 2e715b0bf329378e8e82d6d3196c7a0bae42e081 (blob)	line 7
+HIT	objects	ssh-alias	object 2e715b0bf329378e8e82d6d3196c7a0bae42e081 (blob)	line 7
+HIT	objects	shop-name	object 2e715b0bf329378e8e82d6d3196c7a0bae42e081 (blob)	line 352
+HIT	objects	ssh-alias	object 2e715b0bf329378e8e82d6d3196c7a0bae42e081 (blob)	line 352
+HIT	objects	shop-name	object 2e715b0bf329378e8e82d6d3196c7a0bae42e081 (blob)	line 365
+HIT	objects	ssh-alias	object 2e715b0bf329378e8e82d6d3196c7a0bae42e081 (blob)	line 365
+HIT	objects	commit-domain	object 2f3299377dfdb0647247c07cd206c95cb89977e5 (commit)	line 3
+HIT	objects	commit-host	object 2f3299377dfdb0647247c07cd206c95cb89977e5 (commit)	line 3
+HIT	objects	commit-domain	object 2f3299377dfdb0647247c07cd206c95cb89977e5 (commit)	line 4
+HIT	objects	commit-host	object 2f3299377dfdb0647247c07cd206c95cb89977e5 (commit)	line 4
+HIT	objects	commit-domain	object 2fe7f45dfc7e017f7255bf5809f9ccb500b609d6 (commit)	line 3
+HIT	objects	commit-host	object 2fe7f45dfc7e017f7255bf5809f9ccb500b609d6 (commit)	line 3
+HIT	objects	commit-domain	object 2fe7f45dfc7e017f7255bf5809f9ccb500b609d6 (commit)	line 4
+HIT	objects	commit-host	object 2fe7f45dfc7e017f7255bf5809f9ccb500b609d6 (commit)	line 4
+HIT	objects	commit-domain	object 305920b799843689338e491dd08ae9bdad0695b6 (commit)	line 3
+HIT	objects	commit-host	object 305920b799843689338e491dd08ae9bdad0695b6 (commit)	line 3
+HIT	objects	commit-domain	object 305920b799843689338e491dd08ae9bdad0695b6 (commit)	line 4
+HIT	objects	commit-host	object 305920b799843689338e491dd08ae9bdad0695b6 (commit)	line 4
+HIT	objects	commit-domain	object 3188c8eef254adddd8eee1796305cff7881c0dc4 (commit)	line 3
+HIT	objects	commit-host	object 3188c8eef254adddd8eee1796305cff7881c0dc4 (commit)	line 3
+HIT	objects	commit-domain	object 3188c8eef254adddd8eee1796305cff7881c0dc4 (commit)	line 4
+HIT	objects	commit-host	object 3188c8eef254adddd8eee1796305cff7881c0dc4 (commit)	line 4
+HIT	objects	shop-name	object 3319f02c347f30096d0952bb2360a8116135a1b5 (blob)	line 6
+HIT	objects	ssh-alias	object 3319f02c347f30096d0952bb2360a8116135a1b5 (blob)	line 6
+HIT	objects	shop-name	object 36e9635d9a1fae78d7b55ac517bf26cfd3e35c69 (blob)	line 14
+HIT	objects	ssh-alias	object 36e9635d9a1fae78d7b55ac517bf26cfd3e35c69 (blob)	line 14
+HIT	objects	commit-domain	object 37772f57fdd0739a31c02f6b2fe8327bee6f8c6e (commit)	line 3
+HIT	objects	commit-host	object 37772f57fdd0739a31c02f6b2fe8327bee6f8c6e (commit)	line 3
+HIT	objects	commit-domain	object 37772f57fdd0739a31c02f6b2fe8327bee6f8c6e (commit)	line 4
+HIT	objects	commit-host	object 37772f57fdd0739a31c02f6b2fe8327bee6f8c6e (commit)	line 4
+HIT	objects	commit-domain	object 3849c4e347d6f115a9f383c91bcdb94aafd37c82 (commit)	line 3
+HIT	objects	commit-host	object 3849c4e347d6f115a9f383c91bcdb94aafd37c82 (commit)	line 3
+HIT	objects	commit-domain	object 3849c4e347d6f115a9f383c91bcdb94aafd37c82 (commit)	line 4
+HIT	objects	commit-host	object 3849c4e347d6f115a9f383c91bcdb94aafd37c82 (commit)	line 4
+HIT	objects	commit-domain	object 392d14bf9bbb4bfd0269950848667db1613acdf1 (commit)	line 3
+HIT	objects	commit-host	object 392d14bf9bbb4bfd0269950848667db1613acdf1 (commit)	line 3
+HIT	objects	commit-domain	object 392d14bf9bbb4bfd0269950848667db1613acdf1 (commit)	line 4
+HIT	objects	commit-host	object 392d14bf9bbb4bfd0269950848667db1613acdf1 (commit)	line 4
+HIT	objects	shop-name	object 3aec685d2b438711efe8215c774cdb84dbb3e19e (blob)	line 6
+HIT	objects	ssh-alias	object 3aec685d2b438711efe8215c774cdb84dbb3e19e (blob)	line 6
+HIT	objects	commit-domain	object 3a2ff76399092c788f0a79bde790f03bd93e878c (commit)	line 3
+HIT	objects	commit-host	object 3a2ff76399092c788f0a79bde790f03bd93e878c (commit)	line 3
+HIT	objects	commit-domain	object 3a2ff76399092c788f0a79bde790f03bd93e878c (commit)	line 4
+HIT	objects	commit-host	object 3a2ff76399092c788f0a79bde790f03bd93e878c (commit)	line 4
+HIT	objects	commit-domain	object 3a842961a122f163aba40349e7899072ae97c332 (commit)	line 3
+HIT	objects	commit-host	object 3a842961a122f163aba40349e7899072ae97c332 (commit)	line 3
+HIT	objects	commit-domain	object 3a842961a122f163aba40349e7899072ae97c332 (commit)	line 4
+HIT	objects	commit-host	object 3a842961a122f163aba40349e7899072ae97c332 (commit)	line 4
+HIT	objects	commit-domain	object 3b1b658f6422d96b3e6dd20cce4f4165ff5f3266 (commit)	line 3
+HIT	objects	commit-host	object 3b1b658f6422d96b3e6dd20cce4f4165ff5f3266 (commit)	line 3
+HIT	objects	commit-domain	object 3b1b658f6422d96b3e6dd20cce4f4165ff5f3266 (commit)	line 4
+HIT	objects	commit-host	object 3b1b658f6422d96b3e6dd20cce4f4165ff5f3266 (commit)	line 4
+HIT	objects	shop-name	object 3c751931a298b0d3806677b452cb50d44599c5e1 (blob)	line 6
+HIT	objects	ssh-alias	object 3c751931a298b0d3806677b452cb50d44599c5e1 (blob)	line 6
+HIT	objects	commit-domain	object 3ce170b7a66b0a72f5e01a974f3d9ecfc1df9ab8 (commit)	line 3
+HIT	objects	commit-host	object 3ce170b7a66b0a72f5e01a974f3d9ecfc1df9ab8 (commit)	line 3
+HIT	objects	commit-domain	object 3ce170b7a66b0a72f5e01a974f3d9ecfc1df9ab8 (commit)	line 4
+HIT	objects	commit-host	object 3ce170b7a66b0a72f5e01a974f3d9ecfc1df9ab8 (commit)	line 4
+HIT	objects	commit-domain	object 3f0132e4db017dd59b662b028f05e77a4547b429 (commit)	line 3
+HIT	objects	commit-host	object 3f0132e4db017dd59b662b028f05e77a4547b429 (commit)	line 3
+HIT	objects	commit-domain	object 3f0132e4db017dd59b662b028f05e77a4547b429 (commit)	line 4
+HIT	objects	commit-host	object 3f0132e4db017dd59b662b028f05e77a4547b429 (commit)	line 4
+HIT	objects	commit-domain	object 402472abac5adb2b6cf7f52e542cff0a10f6b5a3 (commit)	line 3
+HIT	objects	commit-host	object 402472abac5adb2b6cf7f52e542cff0a10f6b5a3 (commit)	line 3
+HIT	objects	commit-domain	object 402472abac5adb2b6cf7f52e542cff0a10f6b5a3 (commit)	line 4
+HIT	objects	commit-host	object 402472abac5adb2b6cf7f52e542cff0a10f6b5a3 (commit)	line 4
+HIT	objects	commit-domain	object 40116ee5e9864058f0bfea316afef08dbe7e37e8 (commit)	line 3
+HIT	objects	commit-host	object 40116ee5e9864058f0bfea316afef08dbe7e37e8 (commit)	line 3
+HIT	objects	commit-domain	object 40116ee5e9864058f0bfea316afef08dbe7e37e8 (commit)	line 4
+HIT	objects	commit-host	object 40116ee5e9864058f0bfea316afef08dbe7e37e8 (commit)	line 4
+HIT	objects	commit-domain	object 42a6e8c44bad7a61c108fea5c8b91b730735a828 (commit)	line 3
+HIT	objects	commit-host	object 42a6e8c44bad7a61c108fea5c8b91b730735a828 (commit)	line 3
+HIT	objects	commit-domain	object 42a6e8c44bad7a61c108fea5c8b91b730735a828 (commit)	line 4
+HIT	objects	commit-host	object 42a6e8c44bad7a61c108fea5c8b91b730735a828 (commit)	line 4
+HIT	objects	commit-domain	object 42977ed3e834bdde439e2ef9df4912f173a794ac (commit)	line 3
+HIT	objects	commit-host	object 42977ed3e834bdde439e2ef9df4912f173a794ac (commit)	line 3
+HIT	objects	commit-domain	object 42977ed3e834bdde439e2ef9df4912f173a794ac (commit)	line 4
+HIT	objects	commit-host	object 42977ed3e834bdde439e2ef9df4912f173a794ac (commit)	line 4
+HIT	objects	commit-domain	object 43fd8851002761b727aa501cb9d15b41df21b17a (commit)	line 3
+HIT	objects	commit-host	object 43fd8851002761b727aa501cb9d15b41df21b17a (commit)	line 3
+HIT	objects	commit-domain	object 43fd8851002761b727aa501cb9d15b41df21b17a (commit)	line 4
+HIT	objects	commit-host	object 43fd8851002761b727aa501cb9d15b41df21b17a (commit)	line 4
+HIT	objects	shop-name	object 4303cb1bfac2ba9c18c4924a0a3b7b1d26bf280d (blob)	line 7
+HIT	objects	ssh-alias	object 4303cb1bfac2ba9c18c4924a0a3b7b1d26bf280d (blob)	line 7
+HIT	objects	shop-name	object 4303cb1bfac2ba9c18c4924a0a3b7b1d26bf280d (blob)	line 352
+HIT	objects	ssh-alias	object 4303cb1bfac2ba9c18c4924a0a3b7b1d26bf280d (blob)	line 352
+HIT	objects	shop-name	object 4303cb1bfac2ba9c18c4924a0a3b7b1d26bf280d (blob)	line 365
+HIT	objects	ssh-alias	object 4303cb1bfac2ba9c18c4924a0a3b7b1d26bf280d (blob)	line 365
+HIT	objects	commit-domain	object 44f5fab032e72a3d027ef2154dfd5dc67ca769d0 (commit)	line 3
+HIT	objects	commit-host	object 44f5fab032e72a3d027ef2154dfd5dc67ca769d0 (commit)	line 3
+HIT	objects	commit-domain	object 44f5fab032e72a3d027ef2154dfd5dc67ca769d0 (commit)	line 4
+HIT	objects	commit-host	object 44f5fab032e72a3d027ef2154dfd5dc67ca769d0 (commit)	line 4
+HIT	objects	commit-domain	object 44c2ad391a392538bd8a10ebd733c38e318c8a82 (commit)	line 3
+HIT	objects	commit-host	object 44c2ad391a392538bd8a10ebd733c38e318c8a82 (commit)	line 3
+HIT	objects	commit-domain	object 44c2ad391a392538bd8a10ebd733c38e318c8a82 (commit)	line 4
+HIT	objects	commit-host	object 44c2ad391a392538bd8a10ebd733c38e318c8a82 (commit)	line 4
+HIT	objects	commit-domain	object 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa (commit)	line 3
+HIT	objects	commit-host	object 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa (commit)	line 3
+HIT	objects	commit-domain	object 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa (commit)	line 4
+HIT	objects	commit-host	object 47451e55a669c6027c39fd2c836f9a8ea7eb9dfa (commit)	line 4
+HIT	objects	shop-name	object 47e3f8e8d4e7464a52bfe2f3e91f5da6c4324180 (blob)	line 122
+HIT	objects	ssh-alias	object 47e3f8e8d4e7464a52bfe2f3e91f5da6c4324180 (blob)	line 122
+HIT	objects	commit-domain	object 48e20cadef450babf36f6c541bba5574909b4c80 (commit)	line 3
+HIT	objects	commit-host	object 48e20cadef450babf36f6c541bba5574909b4c80 (commit)	line 3
+HIT	objects	commit-domain	object 48e20cadef450babf36f6c541bba5574909b4c80 (commit)	line 4
+HIT	objects	commit-host	object 48e20cadef450babf36f6c541bba5574909b4c80 (commit)	line 4
+HIT	objects	shop-name	object 4b63852c4e5169d28144e29666a18958fc075a0d (blob)	line 7
+HIT	objects	ssh-alias	object 4b63852c4e5169d28144e29666a18958fc075a0d (blob)	line 7
+HIT	objects	shop-name	object 4b63852c4e5169d28144e29666a18958fc075a0d (blob)	line 352
+HIT	objects	ssh-alias	object 4b63852c4e5169d28144e29666a18958fc075a0d (blob)	line 352
+HIT	objects	shop-name	object 4b63852c4e5169d28144e29666a18958fc075a0d (blob)	line 366
+HIT	objects	ssh-alias	object 4b63852c4e5169d28144e29666a18958fc075a0d (blob)	line 366
+HIT	objects	commit-domain	object 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e (commit)	line 3
+HIT	objects	commit-host	object 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e (commit)	line 3
+HIT	objects	commit-domain	object 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e (commit)	line 4
+HIT	objects	commit-host	object 4dcdbeaeae7efb0c064174fb19eec3f4cdfd441e (commit)	line 4
+HIT	objects	shop-name	object 4e3234d8be1aef0d60d9d9b3af9ec74c08d80c62 (blob)	line 7
+HIT	objects	ssh-alias	object 4e3234d8be1aef0d60d9d9b3af9ec74c08d80c62 (blob)	line 7
+HIT	objects	shop-name	object 4e3234d8be1aef0d60d9d9b3af9ec74c08d80c62 (blob)	line 308
+HIT	objects	ssh-alias	object 4e3234d8be1aef0d60d9d9b3af9ec74c08d80c62 (blob)	line 308
+HIT	objects	shop-name	object 4e3234d8be1aef0d60d9d9b3af9ec74c08d80c62 (blob)	line 321
+HIT	objects	ssh-alias	object 4e3234d8be1aef0d60d9d9b3af9ec74c08d80c62 (blob)	line 321
+HIT	objects	commit-domain	object 4e0bdc8cce92ce32e13443655302a25e88b73c88 (commit)	line 3
+HIT	objects	commit-host	object 4e0bdc8cce92ce32e13443655302a25e88b73c88 (commit)	line 3
+HIT	objects	commit-domain	object 4e0bdc8cce92ce32e13443655302a25e88b73c88 (commit)	line 4
+HIT	objects	commit-host	object 4e0bdc8cce92ce32e13443655302a25e88b73c88 (commit)	line 4
+HIT	objects	commit-domain	object 5280be75ab9d2a4b3ca399e6dea046273f0acfd2 (commit)	line 3
+HIT	objects	commit-host	object 5280be75ab9d2a4b3ca399e6dea046273f0acfd2 (commit)	line 3
+HIT	objects	commit-domain	object 5280be75ab9d2a4b3ca399e6dea046273f0acfd2 (commit)	line 4
+HIT	objects	commit-host	object 5280be75ab9d2a4b3ca399e6dea046273f0acfd2 (commit)	line 4
+HIT	objects	commit-domain	object 539715a5bfbc63454388d24a9888c9357b845981 (commit)	line 3
+HIT	objects	commit-host	object 539715a5bfbc63454388d24a9888c9357b845981 (commit)	line 3
+HIT	objects	commit-domain	object 539715a5bfbc63454388d24a9888c9357b845981 (commit)	line 4
+HIT	objects	commit-host	object 539715a5bfbc63454388d24a9888c9357b845981 (commit)	line 4
+HIT	objects	commit-domain	object 576cf932dc5936938dc168c774e939dc5348a972 (commit)	line 2
+HIT	objects	commit-host	object 576cf932dc5936938dc168c774e939dc5348a972 (commit)	line 2
+HIT	objects	commit-domain	object 576cf932dc5936938dc168c774e939dc5348a972 (commit)	line 3
+HIT	objects	commit-host	object 576cf932dc5936938dc168c774e939dc5348a972 (commit)	line 3
+HIT	objects	commit-domain	object 593f4800aab6ab0985907cedf75a8f2188884942 (commit)	line 3
+HIT	objects	commit-host	object 593f4800aab6ab0985907cedf75a8f2188884942 (commit)	line 3
+HIT	objects	commit-domain	object 593f4800aab6ab0985907cedf75a8f2188884942 (commit)	line 4
+HIT	objects	commit-host	object 593f4800aab6ab0985907cedf75a8f2188884942 (commit)	line 4
+HIT	objects	commit-domain	object 5b871701db45e645353fd38a082d7734fa04e97b (commit)	line 3
+HIT	objects	commit-host	object 5b871701db45e645353fd38a082d7734fa04e97b (commit)	line 3
+HIT	objects	commit-domain	object 5b871701db45e645353fd38a082d7734fa04e97b (commit)	line 4
+HIT	objects	commit-host	object 5b871701db45e645353fd38a082d7734fa04e97b (commit)	line 4
+HIT	objects	commit-domain	object 5cd59d783c683aee8d408ab215a39eeaff2d6d4e (commit)	line 3
+HIT	objects	commit-host	object 5cd59d783c683aee8d408ab215a39eeaff2d6d4e (commit)	line 3
+HIT	objects	commit-domain	object 5cd59d783c683aee8d408ab215a39eeaff2d6d4e (commit)	line 4
+HIT	objects	commit-host	object 5cd59d783c683aee8d408ab215a39eeaff2d6d4e (commit)	line 4
+HIT	objects	commit-domain	object 5d9f99c8b50d745a90cc54f62be71980052f80d5 (commit)	line 3
+HIT	objects	commit-host	object 5d9f99c8b50d745a90cc54f62be71980052f80d5 (commit)	line 3
+HIT	objects	commit-domain	object 5d9f99c8b50d745a90cc54f62be71980052f80d5 (commit)	line 4
+HIT	objects	commit-host	object 5d9f99c8b50d745a90cc54f62be71980052f80d5 (commit)	line 4
+HIT	objects	shop-name	object 609d8b1cee30381fd58ec8c50a26ea2a88c5d6b9 (blob)	line 6
+HIT	objects	ssh-alias	object 609d8b1cee30381fd58ec8c50a26ea2a88c5d6b9 (blob)	line 6
+HIT	objects	commit-domain	object 63a9207d7a9bcb829d67d27c9a4668a5f201c352 (commit)	line 3
+HIT	objects	commit-host	object 63a9207d7a9bcb829d67d27c9a4668a5f201c352 (commit)	line 3
+HIT	objects	commit-domain	object 63a9207d7a9bcb829d67d27c9a4668a5f201c352 (commit)	line 4
+HIT	objects	commit-host	object 63a9207d7a9bcb829d67d27c9a4668a5f201c352 (commit)	line 4
+HIT	objects	commit-domain	object 6395e2f7eb594f2dce529b881bcec179854cee9f (commit)	line 3
+HIT	objects	commit-host	object 6395e2f7eb594f2dce529b881bcec179854cee9f (commit)	line 3
+HIT	objects	commit-domain	object 6395e2f7eb594f2dce529b881bcec179854cee9f (commit)	line 4
+HIT	objects	commit-host	object 6395e2f7eb594f2dce529b881bcec179854cee9f (commit)	line 4
+HIT	objects	commit-domain	object 638a910f616855b7ee4bbe4d41e29681b8622e87 (commit)	line 3
+HIT	objects	commit-host	object 638a910f616855b7ee4bbe4d41e29681b8622e87 (commit)	line 3
+HIT	objects	commit-domain	object 638a910f616855b7ee4bbe4d41e29681b8622e87 (commit)	line 4
+HIT	objects	commit-host	object 638a910f616855b7ee4bbe4d41e29681b8622e87 (commit)	line 4
+HIT	objects	commit-domain	object 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7 (commit)	line 3
+HIT	objects	commit-host	object 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7 (commit)	line 3
+HIT	objects	commit-domain	object 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7 (commit)	line 4
+HIT	objects	commit-host	object 64e61cb6d89f6386893d67e7ea8d4c0fd973b2a7 (commit)	line 4
+HIT	objects	commit-domain	object 65bee03e34014f3e7990f18e814e21eedb5ff7a3 (commit)	line 3
+HIT	objects	commit-host	object 65bee03e34014f3e7990f18e814e21eedb5ff7a3 (commit)	line 3
+HIT	objects	commit-domain	object 65bee03e34014f3e7990f18e814e21eedb5ff7a3 (commit)	line 4
+HIT	objects	commit-host	object 65bee03e34014f3e7990f18e814e21eedb5ff7a3 (commit)	line 4
+HIT	objects	commit-domain	object 68198ce0a3d88e0732263d0bb83472810e293e88 (commit)	line 3
+HIT	objects	commit-host	object 68198ce0a3d88e0732263d0bb83472810e293e88 (commit)	line 3
+HIT	objects	commit-domain	object 68198ce0a3d88e0732263d0bb83472810e293e88 (commit)	line 4
+HIT	objects	commit-host	object 68198ce0a3d88e0732263d0bb83472810e293e88 (commit)	line 4
+HIT	objects	commit-domain	object 687eb311e561d2b90f090356e98c624b4f27a129 (commit)	line 3
+HIT	objects	commit-host	object 687eb311e561d2b90f090356e98c624b4f27a129 (commit)	line 3
+HIT	objects	commit-domain	object 687eb311e561d2b90f090356e98c624b4f27a129 (commit)	line 4
+HIT	objects	commit-host	object 687eb311e561d2b90f090356e98c624b4f27a129 (commit)	line 4
+HIT	objects	commit-domain	object 699dc1647067751baad9ba17928baa9c8897bd0b (commit)	line 3
+HIT	objects	commit-host	object 699dc1647067751baad9ba17928baa9c8897bd0b (commit)	line 3
+HIT	objects	commit-domain	object 699dc1647067751baad9ba17928baa9c8897bd0b (commit)	line 4
+HIT	objects	commit-host	object 699dc1647067751baad9ba17928baa9c8897bd0b (commit)	line 4
+HIT	objects	shop-name	object 6bcd8dec49702fcdb66d181c5b12f85f8166df94 (blob)	line 88
+HIT	objects	ssh-alias	object 6bcd8dec49702fcdb66d181c5b12f85f8166df94 (blob)	line 88
+HIT	objects	commit-domain	object 6d0d8e7511410028543a78a0f930b96de6b5b077 (commit)	line 3
+HIT	objects	commit-host	object 6d0d8e7511410028543a78a0f930b96de6b5b077 (commit)	line 3
+HIT	objects	commit-domain	object 6d0d8e7511410028543a78a0f930b96de6b5b077 (commit)	line 4
+HIT	objects	commit-host	object 6d0d8e7511410028543a78a0f930b96de6b5b077 (commit)	line 4
+HIT	objects	shop-name	object 6d6b22d52c76e3ef13f1726f6d4bc90e3b21c4bf (blob)	line 7
+HIT	objects	ssh-alias	object 6d6b22d52c76e3ef13f1726f6d4bc90e3b21c4bf (blob)	line 7
+HIT	objects	shop-name	object 6d6b22d52c76e3ef13f1726f6d4bc90e3b21c4bf (blob)	line 352
+HIT	objects	ssh-alias	object 6d6b22d52c76e3ef13f1726f6d4bc90e3b21c4bf (blob)	line 352
+HIT	objects	shop-name	object 6d6b22d52c76e3ef13f1726f6d4bc90e3b21c4bf (blob)	line 365
+HIT	objects	ssh-alias	object 6d6b22d52c76e3ef13f1726f6d4bc90e3b21c4bf (blob)	line 365
+HIT	objects	commit-domain	object 6d37878254d7e4e1e46fbaed454f3b43cd47645d (commit)	line 3
+HIT	objects	commit-host	object 6d37878254d7e4e1e46fbaed454f3b43cd47645d (commit)	line 3
+HIT	objects	commit-domain	object 6d37878254d7e4e1e46fbaed454f3b43cd47645d (commit)	line 4
+HIT	objects	commit-host	object 6d37878254d7e4e1e46fbaed454f3b43cd47645d (commit)	line 4
+HIT	objects	commit-domain	object 6e2452c26e37de2eece2f48aac7ddd2afad0968b (commit)	line 3
+HIT	objects	commit-host	object 6e2452c26e37de2eece2f48aac7ddd2afad0968b (commit)	line 3
+HIT	objects	commit-domain	object 6e2452c26e37de2eece2f48aac7ddd2afad0968b (commit)	line 4
+HIT	objects	commit-host	object 6e2452c26e37de2eece2f48aac7ddd2afad0968b (commit)	line 4
+HIT	objects	commit-domain	object 70888e8b2b11f47733b514ed76cb95eb9a90ef93 (commit)	line 3
+HIT	objects	commit-host	object 70888e8b2b11f47733b514ed76cb95eb9a90ef93 (commit)	line 3
+HIT	objects	commit-domain	object 70888e8b2b11f47733b514ed76cb95eb9a90ef93 (commit)	line 4
+HIT	objects	commit-host	object 70888e8b2b11f47733b514ed76cb95eb9a90ef93 (commit)	line 4
+HIT	objects	commit-domain	object 71ffb56a0bb01e517f6bc0f8c7ac05a7783126c7 (commit)	line 3
+HIT	objects	commit-host	object 71ffb56a0bb01e517f6bc0f8c7ac05a7783126c7 (commit)	line 3
+HIT	objects	commit-domain	object 71ffb56a0bb01e517f6bc0f8c7ac05a7783126c7 (commit)	line 4
+HIT	objects	commit-host	object 71ffb56a0bb01e517f6bc0f8c7ac05a7783126c7 (commit)	line 4
+HIT	objects	shop-name	object 740c5b5172f43563898dcc9c7c2776bd94550e17 (blob)	line 7
+HIT	objects	ssh-alias	object 740c5b5172f43563898dcc9c7c2776bd94550e17 (blob)	line 7
+HIT	objects	shop-name	object 740c5b5172f43563898dcc9c7c2776bd94550e17 (blob)	line 352
+HIT	objects	ssh-alias	object 740c5b5172f43563898dcc9c7c2776bd94550e17 (blob)	line 352
+HIT	objects	shop-name	object 740c5b5172f43563898dcc9c7c2776bd94550e17 (blob)	line 366
+HIT	objects	ssh-alias	object 740c5b5172f43563898dcc9c7c2776bd94550e17 (blob)	line 366
+HIT	objects	commit-domain	object 7640ff5ffed5c62d98429ddf98e8aae78e6160cd (commit)	line 3
+HIT	objects	commit-host	object 7640ff5ffed5c62d98429ddf98e8aae78e6160cd (commit)	line 3
+HIT	objects	commit-domain	object 7640ff5ffed5c62d98429ddf98e8aae78e6160cd (commit)	line 4
+HIT	objects	commit-host	object 7640ff5ffed5c62d98429ddf98e8aae78e6160cd (commit)	line 4
+HIT	objects	commit-domain	object 76f301727df1c326214c74bf50a805a91e176679 (commit)	line 3
+HIT	objects	commit-host	object 76f301727df1c326214c74bf50a805a91e176679 (commit)	line 3
+HIT	objects	commit-domain	object 76f301727df1c326214c74bf50a805a91e176679 (commit)	line 4
+HIT	objects	commit-host	object 76f301727df1c326214c74bf50a805a91e176679 (commit)	line 4
+HIT	objects	commit-domain	object 77a7cda46b0a8c1a098d74c047b7b6b0411feb7f (commit)	line 3
+HIT	objects	commit-host	object 77a7cda46b0a8c1a098d74c047b7b6b0411feb7f (commit)	line 3
+HIT	objects	commit-domain	object 77a7cda46b0a8c1a098d74c047b7b6b0411feb7f (commit)	line 4
+HIT	objects	commit-host	object 77a7cda46b0a8c1a098d74c047b7b6b0411feb7f (commit)	line 4
+HIT	objects	commit-domain	object 78693e65c7047b5ce493ffa39bafe66584d7f869 (commit)	line 3
+HIT	objects	commit-host	object 78693e65c7047b5ce493ffa39bafe66584d7f869 (commit)	line 3
+HIT	objects	commit-domain	object 78693e65c7047b5ce493ffa39bafe66584d7f869 (commit)	line 4
+HIT	objects	commit-host	object 78693e65c7047b5ce493ffa39bafe66584d7f869 (commit)	line 4
+HIT	objects	shop-name	object 79403f7a1987489bdcb717fb9fef8d07affd4bbd (blob)	line 7
+HIT	objects	ssh-alias	object 79403f7a1987489bdcb717fb9fef8d07affd4bbd (blob)	line 7
+HIT	objects	shop-name	object 79403f7a1987489bdcb717fb9fef8d07affd4bbd (blob)	line 333
+HIT	objects	ssh-alias	object 79403f7a1987489bdcb717fb9fef8d07affd4bbd (blob)	line 333
+HIT	objects	shop-name	object 79403f7a1987489bdcb717fb9fef8d07affd4bbd (blob)	line 346
+HIT	objects	ssh-alias	object 79403f7a1987489bdcb717fb9fef8d07affd4bbd (blob)	line 346
+HIT	objects	commit-domain	object 792a723d52c2481fc25a876a3b19eaacfdaf4d87 (commit)	line 3
+HIT	objects	commit-host	object 792a723d52c2481fc25a876a3b19eaacfdaf4d87 (commit)	line 3
+HIT	objects	commit-domain	object 792a723d52c2481fc25a876a3b19eaacfdaf4d87 (commit)	line 4
+HIT	objects	commit-host	object 792a723d52c2481fc25a876a3b19eaacfdaf4d87 (commit)	line 4
+HIT	objects	commit-domain	object 7ac803f6e2a4a7ecd8735644dc54006be64053e5 (commit)	line 3
+HIT	objects	commit-host	object 7ac803f6e2a4a7ecd8735644dc54006be64053e5 (commit)	line 3
+HIT	objects	commit-domain	object 7ac803f6e2a4a7ecd8735644dc54006be64053e5 (commit)	line 4
+HIT	objects	commit-host	object 7ac803f6e2a4a7ecd8735644dc54006be64053e5 (commit)	line 4
+HIT	objects	commit-domain	object 7b89b535fe47b4be3998269f6f7fe5e56002f7f0 (commit)	line 3
+HIT	objects	commit-host	object 7b89b535fe47b4be3998269f6f7fe5e56002f7f0 (commit)	line 3
+HIT	objects	commit-domain	object 7b89b535fe47b4be3998269f6f7fe5e56002f7f0 (commit)	line 4
+HIT	objects	commit-host	object 7b89b535fe47b4be3998269f6f7fe5e56002f7f0 (commit)	line 4
+HIT	objects	shop-name	object 7f9ef481e23f73e7778922112bf18dd9502ecb59 (blob)	line 120
+HIT	objects	ssh-alias	object 7f9ef481e23f73e7778922112bf18dd9502ecb59 (blob)	line 120
+HIT	objects	commit-domain	object 80c227ec31d930d89caf16b24e46466a1b47edf7 (commit)	line 3
+HIT	objects	commit-host	object 80c227ec31d930d89caf16b24e46466a1b47edf7 (commit)	line 3
+HIT	objects	commit-domain	object 80c227ec31d930d89caf16b24e46466a1b47edf7 (commit)	line 4
+HIT	objects	commit-host	object 80c227ec31d930d89caf16b24e46466a1b47edf7 (commit)	line 4
+HIT	objects	commit-domain	object 81a40283bbec6d9878a67b022c60f40a674b4d39 (commit)	line 3
+HIT	objects	commit-host	object 81a40283bbec6d9878a67b022c60f40a674b4d39 (commit)	line 3
+HIT	objects	commit-domain	object 81a40283bbec6d9878a67b022c60f40a674b4d39 (commit)	line 4
+HIT	objects	commit-host	object 81a40283bbec6d9878a67b022c60f40a674b4d39 (commit)	line 4
+HIT	objects	commit-domain	object 82626e208ceb5fcd70fe2c32fe42b133fe3ca332 (commit)	line 3
+HIT	objects	commit-host	object 82626e208ceb5fcd70fe2c32fe42b133fe3ca332 (commit)	line 3
+HIT	objects	commit-domain	object 82626e208ceb5fcd70fe2c32fe42b133fe3ca332 (commit)	line 4
+HIT	objects	commit-host	object 82626e208ceb5fcd70fe2c32fe42b133fe3ca332 (commit)	line 4
+HIT	objects	commit-domain	object 829dd72d2e3bc078939295ccd8c60b08576b61a9 (commit)	line 3
+HIT	objects	commit-host	object 829dd72d2e3bc078939295ccd8c60b08576b61a9 (commit)	line 3
+HIT	objects	commit-domain	object 829dd72d2e3bc078939295ccd8c60b08576b61a9 (commit)	line 4
+HIT	objects	commit-host	object 829dd72d2e3bc078939295ccd8c60b08576b61a9 (commit)	line 4
+HIT	objects	commit-domain	object 9062ad068dc231b1083db6b6755f952b2388da63 (commit)	line 3
+HIT	objects	commit-host	object 9062ad068dc231b1083db6b6755f952b2388da63 (commit)	line 3
+HIT	objects	commit-domain	object 9062ad068dc231b1083db6b6755f952b2388da63 (commit)	line 4
+HIT	objects	commit-host	object 9062ad068dc231b1083db6b6755f952b2388da63 (commit)	line 4
+HIT	objects	commit-domain	object 93e5b1a413c746cf10baced28ccf607f7cd6b64e (commit)	line 3
+HIT	objects	commit-host	object 93e5b1a413c746cf10baced28ccf607f7cd6b64e (commit)	line 3
+HIT	objects	commit-domain	object 93e5b1a413c746cf10baced28ccf607f7cd6b64e (commit)	line 4
+HIT	objects	commit-host	object 93e5b1a413c746cf10baced28ccf607f7cd6b64e (commit)	line 4
+HIT	objects	commit-domain	object 975694856a2aacc0a22acc08308db6c5b75a2bd9 (commit)	line 3
+HIT	objects	commit-host	object 975694856a2aacc0a22acc08308db6c5b75a2bd9 (commit)	line 3
+HIT	objects	commit-domain	object 975694856a2aacc0a22acc08308db6c5b75a2bd9 (commit)	line 4
+HIT	objects	commit-host	object 975694856a2aacc0a22acc08308db6c5b75a2bd9 (commit)	line 4
+HIT	objects	shop-name	object 9713c9bc914192558bdfe7c881549597925a99f4 (blob)	line 6
+HIT	objects	ssh-alias	object 9713c9bc914192558bdfe7c881549597925a99f4 (blob)	line 6
+HIT	objects	commit-domain	object 9a49ee7f23a145db2de8da87b41a5192c688cafc (commit)	line 3
+HIT	objects	commit-host	object 9a49ee7f23a145db2de8da87b41a5192c688cafc (commit)	line 3
+HIT	objects	commit-domain	object 9a49ee7f23a145db2de8da87b41a5192c688cafc (commit)	line 4
+HIT	objects	commit-host	object 9a49ee7f23a145db2de8da87b41a5192c688cafc (commit)	line 4
+HIT	objects	commit-domain	object 9e40599be925069a9de2d8447a51322ed4f6b9ef (commit)	line 3
+HIT	objects	commit-host	object 9e40599be925069a9de2d8447a51322ed4f6b9ef (commit)	line 3
+HIT	objects	commit-domain	object 9e40599be925069a9de2d8447a51322ed4f6b9ef (commit)	line 4
+HIT	objects	commit-host	object 9e40599be925069a9de2d8447a51322ed4f6b9ef (commit)	line 4
+HIT	objects	commit-domain	object a0394cc60b699e7266e70453560a203fd898d423 (commit)	line 3
+HIT	objects	commit-host	object a0394cc60b699e7266e70453560a203fd898d423 (commit)	line 3
+HIT	objects	commit-domain	object a0394cc60b699e7266e70453560a203fd898d423 (commit)	line 4
+HIT	objects	commit-host	object a0394cc60b699e7266e70453560a203fd898d423 (commit)	line 4
+HIT	objects	commit-domain	object a29f3325ad7ac7923fb26dcfca0c69d1edb6dc12 (commit)	line 3
+HIT	objects	commit-host	object a29f3325ad7ac7923fb26dcfca0c69d1edb6dc12 (commit)	line 3
+HIT	objects	commit-domain	object a29f3325ad7ac7923fb26dcfca0c69d1edb6dc12 (commit)	line 4
+HIT	objects	commit-host	object a29f3325ad7ac7923fb26dcfca0c69d1edb6dc12 (commit)	line 4
+HIT	objects	shop-name	object a32ba364d1017f82b7e8218fabdd141fe251ffed (blob)	line 2
+HIT	objects	ssh-alias	object a32ba364d1017f82b7e8218fabdd141fe251ffed (blob)	line 2
+HIT	objects	workspace-dir	object a32ba364d1017f82b7e8218fabdd141fe251ffed (blob)	line 2
+HIT	objects	commit-domain	object aed6422031ae5919daa5898990fde566ff41e41d (commit)	line 3
+HIT	objects	commit-host	object aed6422031ae5919daa5898990fde566ff41e41d (commit)	line 3
+HIT	objects	commit-domain	object aed6422031ae5919daa5898990fde566ff41e41d (commit)	line 4
+HIT	objects	commit-host	object aed6422031ae5919daa5898990fde566ff41e41d (commit)	line 4
+HIT	objects	shop-name	object b0d31593387c2a3543f925b7be4be630fac8e6b4 (blob)	line 6
+HIT	objects	ssh-alias	object b0d31593387c2a3543f925b7be4be630fac8e6b4 (blob)	line 6
+HIT	objects	shop-name	object b21d3bb0f942709fd5b035c644b7eeee2e3f7d0d (blob)	line 35
+HIT	objects	ssh-alias	object b21d3bb0f942709fd5b035c644b7eeee2e3f7d0d (blob)	line 35
+HIT	objects	workspace-dir	object b21d3bb0f942709fd5b035c644b7eeee2e3f7d0d (blob)	line 35
+HIT	objects	shop-name	object b31fc1d0e6e201a47c65bf595c1859674d32edb2 (blob)	line 7
+HIT	objects	ssh-alias	object b31fc1d0e6e201a47c65bf595c1859674d32edb2 (blob)	line 7
+HIT	objects	shop-name	object b31fc1d0e6e201a47c65bf595c1859674d32edb2 (blob)	line 349
+HIT	objects	ssh-alias	object b31fc1d0e6e201a47c65bf595c1859674d32edb2 (blob)	line 349
+HIT	objects	shop-name	object b31fc1d0e6e201a47c65bf595c1859674d32edb2 (blob)	line 362
+HIT	objects	ssh-alias	object b31fc1d0e6e201a47c65bf595c1859674d32edb2 (blob)	line 362
+HIT	objects	shop-name	object b489c5d55965277afba8f21d710843c95a5cd436 (blob)	line 83
+HIT	objects	ssh-alias	object b489c5d55965277afba8f21d710843c95a5cd436 (blob)	line 83
+HIT	objects	theme-name	object b489c5d55965277afba8f21d710843c95a5cd436 (blob)	line 83
+HIT	objects	shop-name	object b489c5d55965277afba8f21d710843c95a5cd436 (blob)	line 98
+HIT	objects	ssh-alias	object b489c5d55965277afba8f21d710843c95a5cd436 (blob)	line 98
+HIT	objects	commit-domain	object b64a1b6d378c4f0df73b535c7323d16fefbc00ff (commit)	line 3
+HIT	objects	commit-host	object b64a1b6d378c4f0df73b535c7323d16fefbc00ff (commit)	line 3
+HIT	objects	commit-domain	object b64a1b6d378c4f0df73b535c7323d16fefbc00ff (commit)	line 4
+HIT	objects	commit-host	object b64a1b6d378c4f0df73b535c7323d16fefbc00ff (commit)	line 4
+HIT	objects	commit-domain	object b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6 (commit)	line 3
+HIT	objects	commit-host	object b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6 (commit)	line 3
+HIT	objects	commit-domain	object b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6 (commit)	line 4
+HIT	objects	commit-host	object b77ac5aa09ff16ce919ecb6177113dfa9aa5d1c6 (commit)	line 4
+HIT	objects	shop-name	object b7a2c674400174538ba15a3fda090c302f6ccf21 (blob)	line 7
+HIT	objects	ssh-alias	object b7a2c674400174538ba15a3fda090c302f6ccf21 (blob)	line 7
+HIT	objects	shop-name	object b7a2c674400174538ba15a3fda090c302f6ccf21 (blob)	line 333
+HIT	objects	ssh-alias	object b7a2c674400174538ba15a3fda090c302f6ccf21 (blob)	line 333
+HIT	objects	shop-name	object b7a2c674400174538ba15a3fda090c302f6ccf21 (blob)	line 346
+HIT	objects	ssh-alias	object b7a2c674400174538ba15a3fda090c302f6ccf21 (blob)	line 346
+HIT	objects	commit-domain	object b74d41d7bcef1287242a3537293781d58b7cce7d (commit)	line 3
+HIT	objects	commit-host	object b74d41d7bcef1287242a3537293781d58b7cce7d (commit)	line 3
+HIT	objects	commit-domain	object b74d41d7bcef1287242a3537293781d58b7cce7d (commit)	line 4
+HIT	objects	commit-host	object b74d41d7bcef1287242a3537293781d58b7cce7d (commit)	line 4
+HIT	objects	commit-domain	object b8d7e9bbadbabf407cbbd151a24b4ced2e58ac87 (commit)	line 3
+HIT	objects	commit-host	object b8d7e9bbadbabf407cbbd151a24b4ced2e58ac87 (commit)	line 3
+HIT	objects	commit-domain	object b8d7e9bbadbabf407cbbd151a24b4ced2e58ac87 (commit)	line 4
+HIT	objects	commit-host	object b8d7e9bbadbabf407cbbd151a24b4ced2e58ac87 (commit)	line 4
+HIT	objects	commit-domain	object b92a060fb33e8f08c941622f2e4ea9c2926cee37 (commit)	line 3
+HIT	objects	commit-host	object b92a060fb33e8f08c941622f2e4ea9c2926cee37 (commit)	line 3
+HIT	objects	commit-domain	object b92a060fb33e8f08c941622f2e4ea9c2926cee37 (commit)	line 4
+HIT	objects	commit-host	object b92a060fb33e8f08c941622f2e4ea9c2926cee37 (commit)	line 4
+HIT	objects	shop-name	object b992cfedec66efba1326348646e7c23cca8fc8c5 (blob)	line 35
+HIT	objects	ssh-alias	object b992cfedec66efba1326348646e7c23cca8fc8c5 (blob)	line 35
+HIT	objects	workspace-dir	object b992cfedec66efba1326348646e7c23cca8fc8c5 (blob)	line 35
+HIT	objects	shop-name	object bd521f6ab7441aad986efce15507abd341a3da55 (blob)	line 7
+HIT	objects	ssh-alias	object bd521f6ab7441aad986efce15507abd341a3da55 (blob)	line 7
+HIT	objects	shop-name	object bd521f6ab7441aad986efce15507abd341a3da55 (blob)	line 351
+HIT	objects	ssh-alias	object bd521f6ab7441aad986efce15507abd341a3da55 (blob)	line 351
+HIT	objects	shop-name	object bd521f6ab7441aad986efce15507abd341a3da55 (blob)	line 364
+HIT	objects	ssh-alias	object bd521f6ab7441aad986efce15507abd341a3da55 (blob)	line 364
+HIT	objects	commit-domain	object bd12086b6d6710f7323c7f9b8497d5c37f4bff48 (commit)	line 3
+HIT	objects	commit-host	object bd12086b6d6710f7323c7f9b8497d5c37f4bff48 (commit)	line 3
+HIT	objects	commit-domain	object bd12086b6d6710f7323c7f9b8497d5c37f4bff48 (commit)	line 4
+HIT	objects	commit-host	object bd12086b6d6710f7323c7f9b8497d5c37f4bff48 (commit)	line 4
+HIT	objects	commit-domain	object bdc2b51a11e72440074f38a41e530e2245014869 (commit)	line 3
+HIT	objects	commit-host	object bdc2b51a11e72440074f38a41e530e2245014869 (commit)	line 3
+HIT	objects	commit-domain	object bdc2b51a11e72440074f38a41e530e2245014869 (commit)	line 4
+HIT	objects	commit-host	object bdc2b51a11e72440074f38a41e530e2245014869 (commit)	line 4
+HIT	objects	commit-domain	object be77963c663e95aacd2f4b3a629a9f64f9a527fc (commit)	line 3
+HIT	objects	commit-host	object be77963c663e95aacd2f4b3a629a9f64f9a527fc (commit)	line 3
+HIT	objects	commit-domain	object be77963c663e95aacd2f4b3a629a9f64f9a527fc (commit)	line 4
+HIT	objects	commit-host	object be77963c663e95aacd2f4b3a629a9f64f9a527fc (commit)	line 4
+HIT	objects	commit-domain	object c04ab95e80b3f358324563f3f4590ad577f725d6 (commit)	line 3
+HIT	objects	commit-host	object c04ab95e80b3f358324563f3f4590ad577f725d6 (commit)	line 3
+HIT	objects	commit-domain	object c04ab95e80b3f358324563f3f4590ad577f725d6 (commit)	line 4
+HIT	objects	commit-host	object c04ab95e80b3f358324563f3f4590ad577f725d6 (commit)	line 4
+HIT	objects	commit-domain	object c4fba831b3429cf6ab4994473a2dd09692125c1c (commit)	line 3
+HIT	objects	commit-host	object c4fba831b3429cf6ab4994473a2dd09692125c1c (commit)	line 3
+HIT	objects	commit-domain	object c4fba831b3429cf6ab4994473a2dd09692125c1c (commit)	line 4
+HIT	objects	commit-host	object c4fba831b3429cf6ab4994473a2dd09692125c1c (commit)	line 4
+HIT	objects	commit-domain	object c5f95bdac42523b293b2dc526fd3915ba59cc6ff (commit)	line 3
+HIT	objects	commit-host	object c5f95bdac42523b293b2dc526fd3915ba59cc6ff (commit)	line 3
+HIT	objects	commit-domain	object c5f95bdac42523b293b2dc526fd3915ba59cc6ff (commit)	line 4
+HIT	objects	commit-host	object c5f95bdac42523b293b2dc526fd3915ba59cc6ff (commit)	line 4
+HIT	objects	shop-name	object c7175b2333aeabda995b58ddd446622c849f152a (blob)	line 6
+HIT	objects	ssh-alias	object c7175b2333aeabda995b58ddd446622c849f152a (blob)	line 6
+HIT	objects	shop-name	object cb4f0a0c8ce4c4242f40cbdaa661621cd973c6d9 (blob)	line 7
+HIT	objects	ssh-alias	object cb4f0a0c8ce4c4242f40cbdaa661621cd973c6d9 (blob)	line 7
+HIT	objects	shop-name	object cb4f0a0c8ce4c4242f40cbdaa661621cd973c6d9 (blob)	line 352
+HIT	objects	ssh-alias	object cb4f0a0c8ce4c4242f40cbdaa661621cd973c6d9 (blob)	line 352
+HIT	objects	shop-name	object cb4f0a0c8ce4c4242f40cbdaa661621cd973c6d9 (blob)	line 365
+HIT	objects	ssh-alias	object cb4f0a0c8ce4c4242f40cbdaa661621cd973c6d9 (blob)	line 365
+HIT	objects	shop-name	object cb19352e481ceb79fd5cacefd928f3483048abd6 (blob)	line 6
+HIT	objects	ssh-alias	object cb19352e481ceb79fd5cacefd928f3483048abd6 (blob)	line 6
+HIT	objects	commit-domain	object cd0c7ebd0e67b14dcb5f4a1ef4f5ce1cabeff850 (commit)	line 3
+HIT	objects	commit-host	object cd0c7ebd0e67b14dcb5f4a1ef4f5ce1cabeff850 (commit)	line 3
+HIT	objects	commit-domain	object cd0c7ebd0e67b14dcb5f4a1ef4f5ce1cabeff850 (commit)	line 4
+HIT	objects	commit-host	object cd0c7ebd0e67b14dcb5f4a1ef4f5ce1cabeff850 (commit)	line 4
+HIT	objects	shop-name	object ce3c0a782f163e55b7457be47f6fb2aeadb5c9c1 (blob)	line 7
+HIT	objects	ssh-alias	object ce3c0a782f163e55b7457be47f6fb2aeadb5c9c1 (blob)	line 7
+HIT	objects	shop-name	object ce3c0a782f163e55b7457be47f6fb2aeadb5c9c1 (blob)	line 352
+HIT	objects	ssh-alias	object ce3c0a782f163e55b7457be47f6fb2aeadb5c9c1 (blob)	line 352
+HIT	objects	shop-name	object ce3c0a782f163e55b7457be47f6fb2aeadb5c9c1 (blob)	line 365
+HIT	objects	ssh-alias	object ce3c0a782f163e55b7457be47f6fb2aeadb5c9c1 (blob)	line 365
+HIT	objects	commit-domain	object cf9a5f22a435144b6b6eea18b2961bedf0a41798 (commit)	line 3
+HIT	objects	commit-host	object cf9a5f22a435144b6b6eea18b2961bedf0a41798 (commit)	line 3
+HIT	objects	commit-domain	object cf9a5f22a435144b6b6eea18b2961bedf0a41798 (commit)	line 4
+HIT	objects	commit-host	object cf9a5f22a435144b6b6eea18b2961bedf0a41798 (commit)	line 4
+HIT	objects	commit-domain	object d045587e30bbaac799e1968d72881bc7e2041663 (commit)	line 3
+HIT	objects	commit-host	object d045587e30bbaac799e1968d72881bc7e2041663 (commit)	line 3
+HIT	objects	commit-domain	object d045587e30bbaac799e1968d72881bc7e2041663 (commit)	line 4
+HIT	objects	commit-host	object d045587e30bbaac799e1968d72881bc7e2041663 (commit)	line 4
+HIT	objects	shop-name	object d59dbc44865515ba82f9be173484a089a05ec359 (blob)	line 2
+HIT	objects	ssh-alias	object d59dbc44865515ba82f9be173484a089a05ec359 (blob)	line 2
+HIT	objects	workspace-dir	object d59dbc44865515ba82f9be173484a089a05ec359 (blob)	line 2
+HIT	objects	shop-name	object d59dbc44865515ba82f9be173484a089a05ec359 (blob)	line 88
+HIT	objects	ssh-alias	object d59dbc44865515ba82f9be173484a089a05ec359 (blob)	line 88
+HIT	objects	commit-domain	object d66ccdfec68eab7702c1888da6e81e27bc8439a5 (commit)	line 3
+HIT	objects	commit-host	object d66ccdfec68eab7702c1888da6e81e27bc8439a5 (commit)	line 3
+HIT	objects	commit-domain	object d66ccdfec68eab7702c1888da6e81e27bc8439a5 (commit)	line 4
+HIT	objects	commit-host	object d66ccdfec68eab7702c1888da6e81e27bc8439a5 (commit)	line 4
+HIT	objects	commit-domain	object d65b5fc617f6f70a899f8a422c6eb9c86d84d829 (commit)	line 3
+HIT	objects	commit-host	object d65b5fc617f6f70a899f8a422c6eb9c86d84d829 (commit)	line 3
+HIT	objects	commit-domain	object d65b5fc617f6f70a899f8a422c6eb9c86d84d829 (commit)	line 4
+HIT	objects	commit-host	object d65b5fc617f6f70a899f8a422c6eb9c86d84d829 (commit)	line 4
+HIT	objects	shop-name	object d79c70adf522e0091b7841c3b116c11380efa116 (blob)	line 6
+HIT	objects	ssh-alias	object d79c70adf522e0091b7841c3b116c11380efa116 (blob)	line 6
+HIT	objects	shop-name	object dda7709fcb82dd101cc7038740e135f2b872016a (blob)	line 2
+HIT	objects	ssh-alias	object dda7709fcb82dd101cc7038740e135f2b872016a (blob)	line 2
+HIT	objects	workspace-dir	object dda7709fcb82dd101cc7038740e135f2b872016a (blob)	line 2
+HIT	objects	shop-name	object dda7709fcb82dd101cc7038740e135f2b872016a (blob)	line 83
+HIT	objects	ssh-alias	object dda7709fcb82dd101cc7038740e135f2b872016a (blob)	line 83
+HIT	objects	theme-name	object dda7709fcb82dd101cc7038740e135f2b872016a (blob)	line 83
+HIT	objects	shop-name	object dda7709fcb82dd101cc7038740e135f2b872016a (blob)	line 98
+HIT	objects	ssh-alias	object dda7709fcb82dd101cc7038740e135f2b872016a (blob)	line 98
+HIT	objects	commit-domain	object df4addc81ec67211f43a507454cf9cba6778f055 (commit)	line 3
+HIT	objects	commit-host	object df4addc81ec67211f43a507454cf9cba6778f055 (commit)	line 3
+HIT	objects	commit-domain	object df4addc81ec67211f43a507454cf9cba6778f055 (commit)	line 4
+HIT	objects	commit-host	object df4addc81ec67211f43a507454cf9cba6778f055 (commit)	line 4
+HIT	objects	shop-name	object dfbca4b6b6bfb2cf60a817de8ab6fed4fd96788e (blob)	line 7
+HIT	objects	ssh-alias	object dfbca4b6b6bfb2cf60a817de8ab6fed4fd96788e (blob)	line 7
+HIT	objects	shop-name	object dfbca4b6b6bfb2cf60a817de8ab6fed4fd96788e (blob)	line 352
+HIT	objects	ssh-alias	object dfbca4b6b6bfb2cf60a817de8ab6fed4fd96788e (blob)	line 352
+HIT	objects	shop-name	object dfbca4b6b6bfb2cf60a817de8ab6fed4fd96788e (blob)	line 365
+HIT	objects	ssh-alias	object dfbca4b6b6bfb2cf60a817de8ab6fed4fd96788e (blob)	line 365
+HIT	objects	commit-domain	object e45b43510af6c48a0df8c88a479405b3e98a2812 (commit)	line 3
+HIT	objects	commit-host	object e45b43510af6c48a0df8c88a479405b3e98a2812 (commit)	line 3
+HIT	objects	commit-domain	object e45b43510af6c48a0df8c88a479405b3e98a2812 (commit)	line 4
+HIT	objects	commit-host	object e45b43510af6c48a0df8c88a479405b3e98a2812 (commit)	line 4
+HIT	objects	shop-name	object e691275c4216fdacc7a3e252cf4846dd2d64321f (blob)	line 6
+HIT	objects	ssh-alias	object e691275c4216fdacc7a3e252cf4846dd2d64321f (blob)	line 6
+HIT	objects	commit-domain	object ead6bef8d716bcea53c89903dbf8b269958a7253 (commit)	line 3
+HIT	objects	commit-host	object ead6bef8d716bcea53c89903dbf8b269958a7253 (commit)	line 3
+HIT	objects	commit-domain	object ead6bef8d716bcea53c89903dbf8b269958a7253 (commit)	line 4
+HIT	objects	commit-host	object ead6bef8d716bcea53c89903dbf8b269958a7253 (commit)	line 4
+HIT	objects	shop-name	object eac5f5f805d88acad39134b156f5629be7d5ff18 (blob)	line 6
+HIT	objects	ssh-alias	object eac5f5f805d88acad39134b156f5629be7d5ff18 (blob)	line 6
+HIT	objects	commit-domain	object ea877fafbc44dbffc87c8b234feb4afa03448530 (commit)	line 3
+HIT	objects	commit-host	object ea877fafbc44dbffc87c8b234feb4afa03448530 (commit)	line 3
+HIT	objects	commit-domain	object ea877fafbc44dbffc87c8b234feb4afa03448530 (commit)	line 4
+HIT	objects	commit-host	object ea877fafbc44dbffc87c8b234feb4afa03448530 (commit)	line 4
+HIT	objects	commit-domain	object eb067770b04e3516f04df19ca86d2f0d3d3b2375 (commit)	line 3
+HIT	objects	commit-host	object eb067770b04e3516f04df19ca86d2f0d3d3b2375 (commit)	line 3
+HIT	objects	commit-domain	object eb067770b04e3516f04df19ca86d2f0d3d3b2375 (commit)	line 4
+HIT	objects	commit-host	object eb067770b04e3516f04df19ca86d2f0d3d3b2375 (commit)	line 4
+HIT	objects	shop-name	object ecc9ebf682fb669fa86550ff804a6893c354b9ae (blob)	line 7
+HIT	objects	ssh-alias	object ecc9ebf682fb669fa86550ff804a6893c354b9ae (blob)	line 7
+HIT	objects	shop-name	object ecc9ebf682fb669fa86550ff804a6893c354b9ae (blob)	line 354
+HIT	objects	ssh-alias	object ecc9ebf682fb669fa86550ff804a6893c354b9ae (blob)	line 354
+HIT	objects	shop-name	object ecc9ebf682fb669fa86550ff804a6893c354b9ae (blob)	line 368
+HIT	objects	ssh-alias	object ecc9ebf682fb669fa86550ff804a6893c354b9ae (blob)	line 368
+HIT	objects	commit-domain	object ee41fb1e5e02f8c38e8c067a764193dadeae3c96 (commit)	line 3
+HIT	objects	commit-host	object ee41fb1e5e02f8c38e8c067a764193dadeae3c96 (commit)	line 3
+HIT	objects	commit-domain	object ee41fb1e5e02f8c38e8c067a764193dadeae3c96 (commit)	line 4
+HIT	objects	commit-host	object ee41fb1e5e02f8c38e8c067a764193dadeae3c96 (commit)	line 4
+HIT	objects	shop-name	object ef1a8ec2cc5b43602f001d680610e4f5bbf4f3c7 (blob)	line 6
+HIT	objects	ssh-alias	object ef1a8ec2cc5b43602f001d680610e4f5bbf4f3c7 (blob)	line 6
+HIT	objects	shop-name	object f1ae7b747c7ed1ffd85fb955d53a9f45999cb923 (blob)	line 7
+HIT	objects	ssh-alias	object f1ae7b747c7ed1ffd85fb955d53a9f45999cb923 (blob)	line 7
+HIT	objects	shop-name	object f1ae7b747c7ed1ffd85fb955d53a9f45999cb923 (blob)	line 351
+HIT	objects	ssh-alias	object f1ae7b747c7ed1ffd85fb955d53a9f45999cb923 (blob)	line 351
+HIT	objects	shop-name	object f1ae7b747c7ed1ffd85fb955d53a9f45999cb923 (blob)	line 364
+HIT	objects	ssh-alias	object f1ae7b747c7ed1ffd85fb955d53a9f45999cb923 (blob)	line 364
+HIT	objects	commit-domain	object f43aeb2411bb7fc5ba59dfb3c28865c19958705a (commit)	line 3
+HIT	objects	commit-host	object f43aeb2411bb7fc5ba59dfb3c28865c19958705a (commit)	line 3
+HIT	objects	commit-domain	object f43aeb2411bb7fc5ba59dfb3c28865c19958705a (commit)	line 4
+HIT	objects	commit-host	object f43aeb2411bb7fc5ba59dfb3c28865c19958705a (commit)	line 4
+HIT	objects	commit-domain	object fa1ab1a7f687bf02386229cf5a9c34138589426a (commit)	line 3
+HIT	objects	commit-host	object fa1ab1a7f687bf02386229cf5a9c34138589426a (commit)	line 3
+HIT	objects	commit-domain	object fa1ab1a7f687bf02386229cf5a9c34138589426a (commit)	line 4
+HIT	objects	commit-host	object fa1ab1a7f687bf02386229cf5a9c34138589426a (commit)	line 4
+HIT	objects	commit-domain	object fbc77a67c6aa7731808264b6ec89ab3199ef6b16 (commit)	line 3
+HIT	objects	commit-host	object fbc77a67c6aa7731808264b6ec89ab3199ef6b16 (commit)	line 3
+HIT	objects	commit-domain	object fbc77a67c6aa7731808264b6ec89ab3199ef6b16 (commit)	line 4
+HIT	objects	commit-host	object fbc77a67c6aa7731808264b6ec89ab3199ef6b16 (commit)	line 4
+HIT	objects	commit-domain	object fc23235147344e6dc137233acefca97da8a30aa3 (commit)	line 3
+HIT	objects	commit-host	object fc23235147344e6dc137233acefca97da8a30aa3 (commit)	line 3
+HIT	objects	commit-domain	object fc23235147344e6dc137233acefca97da8a30aa3 (commit)	line 4
+HIT	objects	commit-host	object fc23235147344e6dc137233acefca97da8a30aa3 (commit)	line 4
+HIT	objects	shop-name	object fc62183061da2f1713906f7c413003f3fc128821 (blob)	line 7
+HIT	objects	ssh-alias	object fc62183061da2f1713906f7c413003f3fc128821 (blob)	line 7
+HIT	objects	shop-name	object fc62183061da2f1713906f7c413003f3fc128821 (blob)	line 352
+HIT	objects	ssh-alias	object fc62183061da2f1713906f7c413003f3fc128821 (blob)	line 352
+HIT	objects	shop-name	object fc62183061da2f1713906f7c413003f3fc128821 (blob)	line 366
+HIT	objects	ssh-alias	object fc62183061da2f1713906f7c413003f3fc128821 (blob)	line 366
+HIT	objects	shop-name	object fc6cdea836ab9390071fdf5f1b5338d4939134df (blob)	line 7
+HIT	objects	ssh-alias	object fc6cdea836ab9390071fdf5f1b5338d4939134df (blob)	line 7
+HIT	objects	shop-name	object fc6cdea836ab9390071fdf5f1b5338d4939134df (blob)	line 352
+HIT	objects	ssh-alias	object fc6cdea836ab9390071fdf5f1b5338d4939134df (blob)	line 352
+HIT	objects	shop-name	object fc6cdea836ab9390071fdf5f1b5338d4939134df (blob)	line 365
+HIT	objects	ssh-alias	object fc6cdea836ab9390071fdf5f1b5338d4939134df (blob)	line 365
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 1
+HIT	objects	commit-host	gitdir:logs/HEAD	line 1
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 2
+HIT	objects	commit-host	gitdir:logs/HEAD	line 2
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 3
+HIT	objects	commit-host	gitdir:logs/HEAD	line 3
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 4
+HIT	objects	commit-host	gitdir:logs/HEAD	line 4
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 5
+HIT	objects	commit-host	gitdir:logs/HEAD	line 5
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 6
+HIT	objects	commit-host	gitdir:logs/HEAD	line 6
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 7
+HIT	objects	commit-host	gitdir:logs/HEAD	line 7
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 8
+HIT	objects	commit-host	gitdir:logs/HEAD	line 8
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 9
+HIT	objects	commit-host	gitdir:logs/HEAD	line 9
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 10
+HIT	objects	commit-host	gitdir:logs/HEAD	line 10
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 11
+HIT	objects	commit-host	gitdir:logs/HEAD	line 11
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 12
+HIT	objects	commit-host	gitdir:logs/HEAD	line 12
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 13
+HIT	objects	commit-host	gitdir:logs/HEAD	line 13
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 14
+HIT	objects	commit-host	gitdir:logs/HEAD	line 14
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 15
+HIT	objects	commit-host	gitdir:logs/HEAD	line 15
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 16
+HIT	objects	commit-host	gitdir:logs/HEAD	line 16
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 17
+HIT	objects	commit-host	gitdir:logs/HEAD	line 17
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 18
+HIT	objects	commit-host	gitdir:logs/HEAD	line 18
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 19
+HIT	objects	commit-host	gitdir:logs/HEAD	line 19
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 20
+HIT	objects	commit-host	gitdir:logs/HEAD	line 20
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 21
+HIT	objects	commit-host	gitdir:logs/HEAD	line 21
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 22
+HIT	objects	commit-host	gitdir:logs/HEAD	line 22
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 23
+HIT	objects	commit-host	gitdir:logs/HEAD	line 23
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 24
+HIT	objects	commit-host	gitdir:logs/HEAD	line 24
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 25
+HIT	objects	commit-host	gitdir:logs/HEAD	line 25
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 26
+HIT	objects	commit-host	gitdir:logs/HEAD	line 26
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 27
+HIT	objects	commit-host	gitdir:logs/HEAD	line 27
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 28
+HIT	objects	commit-host	gitdir:logs/HEAD	line 28
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 29
+HIT	objects	commit-host	gitdir:logs/HEAD	line 29
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 30
+HIT	objects	commit-host	gitdir:logs/HEAD	line 30
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 31
+HIT	objects	commit-host	gitdir:logs/HEAD	line 31
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 32
+HIT	objects	commit-host	gitdir:logs/HEAD	line 32
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 33
+HIT	objects	commit-host	gitdir:logs/HEAD	line 33
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 34
+HIT	objects	commit-host	gitdir:logs/HEAD	line 34
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 35
+HIT	objects	commit-host	gitdir:logs/HEAD	line 35
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 36
+HIT	objects	commit-host	gitdir:logs/HEAD	line 36
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 37
+HIT	objects	commit-host	gitdir:logs/HEAD	line 37
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 38
+HIT	objects	commit-host	gitdir:logs/HEAD	line 38
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 39
+HIT	objects	commit-host	gitdir:logs/HEAD	line 39
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 40
+HIT	objects	commit-host	gitdir:logs/HEAD	line 40
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 41
+HIT	objects	commit-host	gitdir:logs/HEAD	line 41
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 42
+HIT	objects	commit-host	gitdir:logs/HEAD	line 42
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 43
+HIT	objects	commit-host	gitdir:logs/HEAD	line 43
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 44
+HIT	objects	commit-host	gitdir:logs/HEAD	line 44
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 45
+HIT	objects	commit-host	gitdir:logs/HEAD	line 45
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 46
+HIT	objects	commit-host	gitdir:logs/HEAD	line 46
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 47
+HIT	objects	commit-host	gitdir:logs/HEAD	line 47
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 48
+HIT	objects	commit-host	gitdir:logs/HEAD	line 48
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 49
+HIT	objects	commit-host	gitdir:logs/HEAD	line 49
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 50
+HIT	objects	commit-host	gitdir:logs/HEAD	line 50
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 51
+HIT	objects	commit-host	gitdir:logs/HEAD	line 51
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 52
+HIT	objects	commit-host	gitdir:logs/HEAD	line 52
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 53
+HIT	objects	commit-host	gitdir:logs/HEAD	line 53
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 54
+HIT	objects	commit-host	gitdir:logs/HEAD	line 54
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 55
+HIT	objects	commit-host	gitdir:logs/HEAD	line 55
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 56
+HIT	objects	commit-host	gitdir:logs/HEAD	line 56
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 57
+HIT	objects	commit-host	gitdir:logs/HEAD	line 57
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 58
+HIT	objects	commit-host	gitdir:logs/HEAD	line 58
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 59
+HIT	objects	commit-host	gitdir:logs/HEAD	line 59
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 61
+HIT	objects	commit-host	gitdir:logs/HEAD	line 61
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 62
+HIT	objects	commit-host	gitdir:logs/HEAD	line 62
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 63
+HIT	objects	commit-host	gitdir:logs/HEAD	line 63
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 64
+HIT	objects	commit-host	gitdir:logs/HEAD	line 64
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 65
+HIT	objects	commit-host	gitdir:logs/HEAD	line 65
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 66
+HIT	objects	commit-host	gitdir:logs/HEAD	line 66
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 67
+HIT	objects	commit-host	gitdir:logs/HEAD	line 67
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 68
+HIT	objects	commit-host	gitdir:logs/HEAD	line 68
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 69
+HIT	objects	commit-host	gitdir:logs/HEAD	line 69
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 70
+HIT	objects	commit-host	gitdir:logs/HEAD	line 70
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 71
+HIT	objects	commit-host	gitdir:logs/HEAD	line 71
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 72
+HIT	objects	commit-host	gitdir:logs/HEAD	line 72
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 73
+HIT	objects	commit-host	gitdir:logs/HEAD	line 73
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 74
+HIT	objects	commit-host	gitdir:logs/HEAD	line 74
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 75
+HIT	objects	commit-host	gitdir:logs/HEAD	line 75
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 76
+HIT	objects	commit-host	gitdir:logs/HEAD	line 76
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 77
+HIT	objects	commit-host	gitdir:logs/HEAD	line 77
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 78
+HIT	objects	commit-host	gitdir:logs/HEAD	line 78
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 79
+HIT	objects	commit-host	gitdir:logs/HEAD	line 79
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 80
+HIT	objects	commit-host	gitdir:logs/HEAD	line 80
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 81
+HIT	objects	commit-host	gitdir:logs/HEAD	line 81
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 82
+HIT	objects	commit-host	gitdir:logs/HEAD	line 82
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 83
+HIT	objects	commit-host	gitdir:logs/HEAD	line 83
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 84
+HIT	objects	commit-host	gitdir:logs/HEAD	line 84
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 85
+HIT	objects	commit-host	gitdir:logs/HEAD	line 85
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 86
+HIT	objects	commit-host	gitdir:logs/HEAD	line 86
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 87
+HIT	objects	commit-host	gitdir:logs/HEAD	line 87
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 88
+HIT	objects	commit-host	gitdir:logs/HEAD	line 88
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 89
+HIT	objects	commit-host	gitdir:logs/HEAD	line 89
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 90
+HIT	objects	commit-host	gitdir:logs/HEAD	line 90
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 91
+HIT	objects	commit-host	gitdir:logs/HEAD	line 91
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 92
+HIT	objects	commit-host	gitdir:logs/HEAD	line 92
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 93
+HIT	objects	commit-host	gitdir:logs/HEAD	line 93
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 94
+HIT	objects	commit-host	gitdir:logs/HEAD	line 94
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 95
+HIT	objects	commit-host	gitdir:logs/HEAD	line 95
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 96
+HIT	objects	commit-host	gitdir:logs/HEAD	line 96
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 97
+HIT	objects	commit-host	gitdir:logs/HEAD	line 97
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 98
+HIT	objects	commit-host	gitdir:logs/HEAD	line 98
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 99
+HIT	objects	commit-host	gitdir:logs/HEAD	line 99
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 100
+HIT	objects	commit-host	gitdir:logs/HEAD	line 100
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 101
+HIT	objects	commit-host	gitdir:logs/HEAD	line 101
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 102
+HIT	objects	commit-host	gitdir:logs/HEAD	line 102
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 103
+HIT	objects	commit-host	gitdir:logs/HEAD	line 103
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 104
+HIT	objects	commit-host	gitdir:logs/HEAD	line 104
+HIT	objects	commit-domain	gitdir:logs/HEAD	line 105
+HIT	objects	commit-host	gitdir:logs/HEAD	line 105
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 1
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 1
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 2
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 2
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 3
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 3
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 4
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 4
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 5
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 5
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 6
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 6
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 7
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 7
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 8
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 8
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 9
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 9
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 10
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 10
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 11
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 11
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 12
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 12
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 13
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 13
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 14
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 14
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 15
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 15
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 16
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 16
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 17
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 17
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 18
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 18
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 19
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 19
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 20
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 20
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 21
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 21
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 22
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 22
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 23
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 23
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 24
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 24
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 25
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 25
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 26
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 26
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 27
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 27
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 28
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 28
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 29
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 29
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 30
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 30
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 31
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 31
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 32
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 32
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 33
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 33
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 34
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 34
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 35
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 35
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 36
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 36
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 37
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 37
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 38
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 38
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 39
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 39
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 40
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 40
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 41
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 41
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 42
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 42
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 43
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 43
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 44
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 44
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 45
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 45
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 46
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 46
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 47
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 47
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 48
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 48
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 49
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 49
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 50
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 50
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 51
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 51
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 52
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 52
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 53
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 53
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 54
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 54
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 55
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 55
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 56
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 56
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 57
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 57
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 58
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 58
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 59
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 59
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 60
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 60
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 61
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 61
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 62
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 62
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 63
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 63
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 64
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 64
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 65
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 65
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 66
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 66
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 67
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 67
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 68
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 68
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 69
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 69
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 70
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 70
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 71
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 71
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 72
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 72
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 73
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 73
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 74
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 74
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 75
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 75
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 76
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 76
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 77
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 77
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 78
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 78
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 79
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 79
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 80
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 80
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 81
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 81
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 82
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 82
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 83
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 83
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 84
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 84
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 85
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 85
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 86
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 86
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 87
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 87
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 88
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 88
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 89
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 89
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 90
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 90
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 91
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 91
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 92
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 92
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 93
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 93
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 94
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 94
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 95
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 95
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 96
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 96
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 97
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 97
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 98
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 98
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 99
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 99
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 100
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 100
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 101
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 101
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 102
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 102
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 103
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 103
+HIT	objects	commit-domain	gitdir:logs/refs/heads/main	line 104
+HIT	objects	commit-host	gitdir:logs/refs/heads/main	line 104
+SUMMARY	objects	objects scanned 2745	hits 1014	compressed (not scanned, flagged) 0
+SUMMARY	objects	commit-domain	hits 416	locations 106
+SUMMARY	objects	commit-host	hits 416	locations 106
+SUMMARY	objects	shop-name	hits 87	locations 45
+SUMMARY	objects	ssh-alias	hits 87	locations 45
+SUMMARY	objects	theme-name	hits 2	locations 2
+SUMMARY	objects	workspace-dir	hits 6	locations 6
+SUMMARY	inventory	total hits 1660 (informational; files/history/objects fail on any hit)

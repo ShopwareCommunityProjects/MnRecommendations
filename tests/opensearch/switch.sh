@@ -11,7 +11,7 @@
 #         starts the OpenSearch container (compose.yml), appends the OpenSearch variables to
 #         .env.local, writes config/packages/zz_mn_opensearch_test.yaml, deletes the compiled
 #         containers and clears the cache, runs `es:index --no-queue` and checks the index alias.
-#         --throw=0|1      SHOPWARE_ES_THROW_EXCEPTION (default 1, as tier-app's .env)
+#         --throw=0|1      SHOPWARE_ES_THROW_EXCEPTION (default 1, the throwing mode)
 #         --no-refresh     no refresh_after_bulk (prod-like refresh, for performance runs)
 #         Any error or signal (INT, TERM, HUP) after the originals were saved runs `off`.
 #         After `kill -9`, run `off`: it restores from the saved originals.
@@ -23,13 +23,13 @@
 # status  prints the state ("state: on", "state: off" or "state: inconsistent"); no lock needed.
 #         "on" means a finished `on`, OpenSearch answering and the product alias present.
 #
-# Environment: MN_SHOP_CONTAINER (tier-app), MN_SHOP_ROOT (/var/www/html),
+# Environment: MN_SHOP_CONTAINER (required: the name of your shop container), MN_SHOP_ROOT (/var/www/html),
 # MN_OPENSEARCH_CONTAINER (mn-opensearch), MN_OPENSEARCH_VERSION (2.19.4),
 # MN_SHOP_LOCK (/tmp/mn-shop-lock), MN_STOREFRONT_URL (http://localhost/, seen from the shop).
 set -u -o pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-SHOP=${MN_SHOP_CONTAINER:-tier-app}
+SHOP=${MN_SHOP_CONTAINER:-}
 ROOT=${MN_SHOP_ROOT:-/var/www/html}
 OS_CONTAINER=${MN_OPENSEARCH_CONTAINER:-mn-opensearch}
 LOCK=${MN_SHOP_LOCK:-/tmp/mn-shop-lock}
@@ -40,6 +40,11 @@ CONFIG_FILE="$ROOT/config/packages/zz_mn_opensearch_test.yaml"
 ENV_FILE="$ROOT/.env.local"
 BLOCK_START='# >>> mn-opensearch (tests/opensearch/switch.sh; `switch.sh off` restores this file)'
 BLOCK_END='# <<< mn-opensearch'
+
+if [ -z "$SHOP" ]; then
+    echo 'MN_SHOP_CONTAINER is not set: set it to the name of your shop container, for example MN_SHOP_CONTAINER=my-shop tests/opensearch/switch.sh status' >&2
+    exit 2
+fi
 
 export MN_SHOP_CONTAINER=$SHOP MN_OPENSEARCH_CONTAINER=$OS_CONTAINER
 

@@ -3,6 +3,6 @@
 .phpunit.cache/
 node_modules/
 .DS_Store
-# Built at release time with shopware-cli (see .github/workflows/tests.yml), never committed
+# Built in the shop (README: Installation) or by shopware-cli in CI's package job; never committed
 /src/Resources/app/storefront/dist/
 /src/Resources/public/administration/

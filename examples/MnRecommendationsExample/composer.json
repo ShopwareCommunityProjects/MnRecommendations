@@ -1,5 +1,5 @@
 {
-    "name": "mn/recommendations-example",
+    "name": "mnaczenski/recommendations-example",
     "description": "Example project plugin for Recommendations: a recommendation type (new arrivals in the same category) and a placement (checkout finish page), built on the public contract only",
     "type": "shopware-platform-plugin",
     "version": "0.1.0",

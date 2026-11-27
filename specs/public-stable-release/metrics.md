@@ -17,6 +17,7 @@ Written during the flow. Read by /retro and /evolve.
 | T3 | 1 (APPROVED; 7 follow-ups applied after approval and re-checked by the reviewer) | no | minor: browser check deletes via the Admin API; live repair run before integration runs | no |
 | T2 | 2 (plus one small fix after approval: history mode flags compressed blobs) | no | yes: filter-repo not run (install blocked by the permission check); verifier proven against plumbing and fast-export replays, real positive control moved to T8 step 4a; extra `table` mode | no |
 | T5 | 2 (plus one changelog line after approval) | no | yes: verdict "widen" added (docs-only public additions: event constructors, EffectiveAssignment factories, entity getters/setters, translation fields, JS selectors) | no |
+| T7 | 2 | no | yes: found two CI blockers → orchestrator added T7b; 6.7.14 install not possible locally (no image); whole-tree term scan left to T8 (52 known hits in older files) | yes (approved exceptions: example composer.json rename, extending.md section removal, .gitignore, test script defaults — owner decisions) |
 
 ## Outcome
 - Acceptance criteria met first time:

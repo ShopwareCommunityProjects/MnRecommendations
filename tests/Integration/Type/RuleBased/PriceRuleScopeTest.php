@@ -5,6 +5,7 @@ namespace Mn\Recommendations\Tests\Integration\Type\RuleBased;
 use Mn\Recommendations\Core\RecommendationRequest;
 use Mn\Recommendations\Core\TypeRegistry;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
+use Mn\Recommendations\Tests\Integration\CoreOpenSearchSwitch;
 use Mn\Recommendations\Tests\Integration\IntegrationTestCase;
 use Mn\Recommendations\Type\RuleBased\RuleBasedType;
 use Shopware\Core\Checkout\Customer\Rule\CustomerGroupRule;
@@ -31,9 +32,18 @@ use Symfony\Contracts\Service\ResetInterface;
  *   FAR      200: never in range
  *
  * Candidates sort by product number (no sales): IN_ADV, OUT_ADV, PLAIN.
+ *
+ * Pins the database path of ADR-0009 (the narrowing and its cut-off are about the DAL's SQL
+ * cheapest-price accessor; a search error propagates there). Its searches therefore run with
+ * core's OpenSearch search switched off (CoreOpenSearchSwitch), also in a shop that searches
+ * products in OpenSearch. The OpenSearch side of the narrowing is covered by RuleBasedParityTest
+ * (more than 100 rules) and the unit CandidateSearchTest; there a listener error empties the
+ * placement instead of propagating (FEAT-0009 R6).
  */
 class PriceRuleScopeTest extends IntegrationTestCase
 {
+    use CoreOpenSearchSwitch;
+
     private const CANDIDATES = 'mn-recommendations::rule-based::candidates';
 
     /** @var list<array{string, string}> entity and id, deleted after the test (in reverse order) */
@@ -177,7 +187,10 @@ class PriceRuleScopeTest extends IntegrationTestCase
             ['type' => 'priceRange', 'mode' => 'range', 'percentBelow' => 20, 'percentAbove' => 20],
         ]]);
 
-        $ids = $type->getCandidates(RecommendationRequest::forProduct($setup->getId(), 'integration', $this->ids['SOURCE']), $setup, 50, $context)->getIds();
+        // the database path, whatever the shop's search engine is
+        $ids = static::withCoreOpenSearchOff(
+            fn (): array => $type->getCandidates(RecommendationRequest::forProduct($setup->getId(), 'integration', $this->ids['SOURCE']), $setup, 50, $context)->getIds(),
+        );
         $names = array_flip(array_intersect_key($this->ids, array_flip(['SOURCE', 'IN_ADV', 'OUT_ADV', 'PLAIN', 'FAR'])));
 
         return array_map(static fn (string $id): string => $names[$id] ?? $id, $ids);

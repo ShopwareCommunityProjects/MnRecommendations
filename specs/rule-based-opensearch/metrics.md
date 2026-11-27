@@ -21,6 +21,7 @@ Written during the flow. Read by /retro and /evolve.
 | T8 | – (acceptance; escalated to the owner) | yes (2026-11-27: hang blocks until web server timeout, outage-emptied element HTTP-cached, suite red with OpenSearch on; owner: no time limit, keep cache fix; plan amended with T10–T13, T9 withdrawn) | – | – |
 | T10 | 1 (APPROVED; 2 wording fixes in the test docblock/message applied after approval) | no | no | no |
 | T12 | 2 | no | no | yes (approved exception: one caching bullet in docs/store-api.md) |
+| T11 | 2 | no | yes: outage script extras (`--app-env=prod`, `recover`, before/after phases, query counts, layout snapshot) | no |
 
 ## Outcome
 - Acceptance criteria met first time:

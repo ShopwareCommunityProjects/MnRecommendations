@@ -2,6 +2,7 @@
 
 namespace Mn\Recommendations\Tests\Integration\OpenSearch;
 
+use Mn\Recommendations\Tests\Integration\CoreOpenSearchSwitch;
 use Mn\Recommendations\Tests\Integration\IntegrationTestCase;
 use OpenSearch\Client;
 use Shopware\Core\Content\Product\DataAbstractionLayer\ProductIndexer;
@@ -38,11 +39,13 @@ use Symfony\Contracts\Service\ResetInterface;
  *     plugin's per-request failure breaker, which otherwise leaks between tests.
  *
  * withCoreSearchOff() and withIndexFrozen() use ElasticsearchHelper::setEnabled(false), core's
- * switch for tests. It switches searching and indexing together; the previous values of both are
- * restored exactly (through reflection, the helper has no getter) in finally.
+ * switch for tests, through the shared trait CoreOpenSearchSwitch. It switches searching and
+ * indexing together; the previous values of both are restored exactly in finally.
  */
 abstract class OpenSearchTestCase extends IntegrationTestCase
 {
+    use CoreOpenSearchSwitch;
+
     public const REQUIRED_ENV = 'MN_RECOMMENDATIONS_OPENSEARCH_REQUIRED';
 
     private ?CandidateSearchRecorder $candidateRecorder = null;
@@ -151,7 +154,7 @@ abstract class OpenSearchTestCase extends IntegrationTestCase
      */
     protected static function withCoreSearchOff(callable $callable): mixed
     {
-        return self::withHelperDisabled($callable);
+        return static::withCoreOpenSearchOff($callable);
     }
 
     /**
@@ -167,7 +170,7 @@ abstract class OpenSearchTestCase extends IntegrationTestCase
      */
     protected static function withIndexFrozen(callable $callable): mixed
     {
-        return self::withHelperDisabled($callable);
+        return static::withCoreOpenSearchOff($callable);
     }
 
     /**
@@ -212,27 +215,5 @@ abstract class OpenSearchTestCase extends IntegrationTestCase
         }
 
         return null;
-    }
-
-    /**
-     * @template T
-     *
-     * @param callable(): T $callable
-     *
-     * @return T
-     */
-    private static function withHelperDisabled(callable $callable): mixed
-    {
-        $helper = static::elasticsearchHelper();
-        $search = new \ReflectionProperty(ElasticsearchHelper::class, 'searchEnabled');
-        $indexing = new \ReflectionProperty(ElasticsearchHelper::class, 'indexingEnabled');
-        $previous = [$search->getValue($helper), $indexing->getValue($helper)];
-        $helper->setEnabled(false);
-        try {
-            return $callable();
-        } finally {
-            $search->setValue($helper, $previous[0]);
-            $indexing->setValue($helper, $previous[1]);
-        }
     }
 }

@@ -16,6 +16,7 @@ use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Runs against a real Shopware installation with the plugin active.
@@ -38,9 +39,20 @@ abstract class IntegrationTestCase extends TestCase
 
     private static ?string $adminToken = null;
 
+    /**
+     * Every test starts like a new request: services_resetter resets the services tagged
+     * kernel.reset, as the kernel does between requests (among them the plugin's per-request
+     * OpenSearch failure breaker, which would otherwise leak from one test class into the next).
+     * In setUp() rather than tearDown(): every subclass calls parent::setUp(), not every
+     * tearDown() override calls its parent. After the sales-channel check, so a run without the
+     * seed variables skips without booting the kernel.
+     */
     protected function setUp(): void
     {
         static::salesChannelId();
+        $resetter = static::container()->get('services_resetter');
+        static::assertInstanceOf(ResetInterface::class, $resetter);
+        $resetter->reset();
     }
 
     public static function tearDownAfterClass(): void

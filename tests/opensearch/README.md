@@ -53,6 +53,47 @@ Any error, and `INT`, `TERM` or `HUP`, after step 1 runs `off` from a trap. `kil
 - Index complete: `php tests/perf/seed-catalogue.php <shop root> status` (in the shop container) prints, with OpenSearch on, the product index's document count against the product rows core indexes, for all products and the perf products (`openSearch.complete`). Core leaves out parents of variants (unless the parent is displayed) and products without a sales channel visibility; `bin/console es:status` counts differently.
 - Tests: `tests/Integration/OpenSearch/*Test.php` skip without OpenSearch and fail with `MN_RECOMMENDATIONS_OPENSEARCH_REQUIRED=1`.
 
+## Outage check (R6)
+
+`tests/opensearch/outage-check.sh` makes the R6 pass repeatable: it requests the rule-based surfaces while OpenSearch is healthy, stopped, paused or switched off for core, and keeps the raw output on the Docker host. It runs on the host from the plugin repository; the shop side is `tests/opensearch/outage-check.php` (run by the script inside the container).
+
+```bash
+docker exec tier-app mkdir /tmp/mn-shop-lock                 # the slot
+docker exec -u www-data -w /var/www/html tier-app php custom/plugins/MnRecommendations/tests/perf/seed-catalogue.php /var/www/html seed --products=1000 --orders=5000
+tests/opensearch/switch.sh on                                # [--throw=0|1]
+tests/opensearch/outage-check.sh healthy  --out ~/mn-evidence/r6
+tests/opensearch/outage-check.sh stopped  --out ~/mn-evidence/r6   # --app-env=prod for the HTTP cache check
+tests/opensearch/outage-check.sh paused   --out ~/mn-evidence/r6   # [--max-time=30]
+tests/opensearch/outage-check.sh database --out ~/mn-evidence/r6
+tests/opensearch/switch.sh off && tests/opensearch/switch.sh status
+# remove the perf seed (seed-catalogue.php ... remove), release the lock
+```
+
+**Preconditions** (it refuses otherwise): the shop lock exists, `switch.sh status` says `state: on`, the 1,000-product perf seed exists (at least 1,000 `MNPERF-P-*` rows and its state file), no earlier outage check was left unfinished and no interrupted `measure.php` run left placement settings set aside (`placementSnapshot`; checked before anything changes), and the shop's copy of `outage-check.php` is identical to the repository's (sync the plugin first). It doesn't change the throw mode: run `switch.sh on --throw=0` for core's fallback. `--app-env=prod` runs the whole pass in prod (core's HTTP cache as in a live shop; tier-app's `.env` has `APP_ENV=dev`, where in-process caching differs): it appends `APP_ENV=prod` to `.env.local` (saved with its SHA-256 first), deletes the compiled containers, clears the cache and reloads PHP-FPM, and restores `.env.local` byte for byte at the end. The pass's JSON records what PHP-FPM sees (`APP_ENV`, `SHOPWARE_HTTP_CACHE_ENABLED`, `SHOPWARE_ES_ENABLED`, `SHOPWARE_ES_THROW_EXCEPTION`).
+
+**One pass:**
+1. `prepare`: sets the perf sales channel's placement settings aside (key `placementSnapshot` of `var/mn-recommendations-perf.json`, as `measure.php` does, so `seed-catalogue.php remove` restores them after a crash), points `cart`, `offcanvasCart` and `checkout` to "MNPERF ruleBased", sets the layouts of the perf product and its parent aside (`outageLayoutSnapshot`, also "none") and gives both the fixed rule-based layout (through the DAL, while OpenSearch is healthy);
+2. `sessions`: logs the perf customer in to the storefront and the Store API, puts the 10 cart products into both carts, resolves the product's SEO URL (cookie jar and context token stay in `var/mn-outage-check`, mode 0700, never printed);
+3. phase `before` (healthy), then `cache:clear:http`;
+4. the mode's change: `healthy` nothing (a control), `stopped` `docker stop mn-opensearch` (connection refused), `paused` `docker pause mn-opensearch` (a hang: the socket accepts, nothing answers), `database` appends `SHOPWARE_ES_ENABLED=0` to `.env.local` (saved with its SHA-256 first), deletes the compiled containers, `cache:clear`, reloads PHP-FPM;
+5. phase `during`;
+6. the change undone (`docker start` / `docker unpause` and wait for the cluster and the product alias; `.env.local` restored and checked byte for byte, cache cleared, PHP-FPM reloaded);
+7. phase `after`, **without** clearing the HTTP cache: a product page stored during the outage shows up here as a cache hit without products;
+8. restore (placements, the layouts as they were, the customer's carts, `var/mn-outage-check`), `cache:clear:http`, `switch.sh status`.
+
+Each phase requests, in this order: `cart`, `offcanvasCart`, `confirm` (logged-in customer, 10 products), `product` and `productRepeat` (the product page with the fixed rule-based element, a guest without cookies; the repeat shows whether the first response was stored in the HTTP cache) and `storeApiCart` (`GET /store-api/mn-recommendations/placement/cart` with the customer's context token). Every request is capped with curl's `--max-time` (default 30 s): a hang is recorded as `timedOut: true` instead of waiting for the web server's 300 s. Each timed-out request keeps one PHP-FPM worker waiting until OpenSearch answers again; dockware's pool has 5 (`pm.max_children`), so in `paused` the `during` phase leaves out `productRepeat`.
+
+A trap (`EXIT`, `INT`, `TERM`, `HUP`, also when the signal goes to the whole process group, e.g. Ctrl-C in a terminal: the log's `tee` ignores the signals and `SIGPIPE` is ignored) always undoes the change; while the main path undoes it (step 6) the signals are ignored, as in `switch.sh off`. Log times carry their UTC offset (the container's PHP and the host can use different time zones). Undoing the change means starting or unpausing `mn-opensearch` and restoring `.env.local`; then the trap restores placements and layout. It does not restore them while OpenSearch or `.env.local` isn't back (the product write would need the index): it says so and exits 1. After `kill -9`, or when the cleanup reports a problem, run `tests/opensearch/outage-check.sh recover` (lock needed).
+
+**Output** in `--out` on the host (never only in the container), per pass `outage-<yyyymmdd-hhmmss>-<mode>`:
+- `.ndjson`: the raw lines as the container wrote them, one per request, plus one environment line and one log line per phase. Kept even when the pass is interrupted.
+- `.json`: the pass: `mode`, `date`, `interrupted` (a phase is missing), `environment` (of the first phase) and `environmentByPhase` (`APP_ENV`, `SHOPWARE_HTTP_CACHE_ENABLED`, `SHOPWARE_ES_ENABLED`, `SHOPWARE_ES_THROW_EXCEPTION` as PHP-FPM sees them when the phase starts; `database` shows `SHOPWARE_ES_ENABLED: "0"` in `during`), `results`, `logs`, `summary` (one line per request). Each entry of `results`: `phase` (`before`, `during`, `after`), `surface`, `path`, `status` (0: no response), `seconds` (total), `ttfbSeconds`, `timedOut`, `curlError`, `markerPresent` (the placement's or element's marker; Store API: a recommendation response), `productIds` (the rule-based items of "MNPERF ruleBased" in page order; Store API `products[].id`), `cacheControl`, `age` (null: no header), `symfonyCache`, `bytes`, `at`. Each entry of `logs`: `phase`, `openSearchQueries` (OpenSearch's own `query_total` over all indices, after minus before the phase; `null` when it doesn't answer within 3 s, as in `stopped` and `paused`; `0` in `database`'s `during` proves the database served every search), `elasticsearchCritical` (Shopware's `elasticsearch.CRITICAL` entries written to `var/log/elasticsearch_*.log` during the phase: one per failed OpenSearch call), `pluginWarnings` (the plugin's "candidate search through OpenSearch failed" warning; not written by Shopware's default prod logging) and `byFile` (both counts per log file; the same entry is in several files, e.g. `elasticsearch_prod-<date>.log` and `prod-<date>.log`).
+- `.log`: everything the script printed.
+
+**`age` is no cache-hit marker:** a freshly rendered product page (0.3 s) can carry `Age: 4`, and a page rendered after the outage `Age: 10`. Probably Shopware merges the age of cached ESI fragments (header, footer) into the page's `Age` (an inference, not checked in core). Judge a hit by `seconds` (a hit takes about 0.01 s in prod) and by `productRepeat`, and judge storage by `cacheControl` (`no-store` on outage-emptied pages since T10) and by the `after` phase's products.
+
+Reading it: `stopped` with throw = 1 shows `during` with status 200, `markerPresent: false` and no products on the storefront surfaces, `products: []` from the Store API, and one critical entry per request; with throw = 0 the `during` ids equal `before`. `paused` shows `timedOut: true`. `database` shows the same ids as `before` (the database search). `after` shows whether every surface has its products back.
+
 ## Gotchas
 
 - **`es:reindex` / `es:index:cleanup`:** never clean up indices before the new index has its alias. `es:index --no-queue` creates the alias at the end; a cleanup that runs earlier deletes the index being built (it isn't referenced by an alias yet). `switch.sh on` only runs `es:index --no-queue` and checks the alias afterwards.

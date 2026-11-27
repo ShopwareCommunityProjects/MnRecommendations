@@ -15,6 +15,7 @@ Written during the flow. Read by /retro and /evolve.
 | T6 | 1 (APPROVED; 4 small fixes applied after approval, not re-reviewed) | no | minor: four storefront plugins scanned (plan said three); stricter stale-row checks | no |
 | T4 | 1 (APPROVED; 3 small fixes applied after approval, not re-reviewed) | no | yes: js job not per version; German storefront domain added by SQL in CI; version check and min-test floors added | no |
 | T3 | 1 (APPROVED; 7 follow-ups applied after approval and re-checked by the reviewer) | no | minor: browser check deletes via the Admin API; live repair run before integration runs | no |
+| T2 | 2 (plus one small fix after approval: history mode flags compressed blobs) | no | yes: filter-repo not run (install blocked by the permission check); verifier proven against plumbing and fast-export replays, real positive control moved to T8 step 4a; extra `table` mode | no |
 
 ## Outcome
 - Acceptance criteria met first time:

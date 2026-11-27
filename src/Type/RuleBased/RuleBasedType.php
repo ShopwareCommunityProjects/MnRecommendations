@@ -33,7 +33,10 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * searcher, so large catalogues don't load the database; otherwise they run
  * on the database exactly as before. criteria() is the same on both paths.
  * If OpenSearch fails and core doesn't fall back to the database, the whole
- * result is empty. The final product load of the pipeline (ProductFilter)
+ * result is empty, and ResponseCacheGuard marks the response `_noStore`, so
+ * the emptied placement never goes into the HTTP cache (FEAT-0009 R6; core's
+ * database fallback returns real results and leaves the response cacheable).
+ * The final product load of the pipeline (ProductFilter)
  * always stays on the database, so a stale index never shows offline,
  * inactive, invisible or excluded out-of-stock products.
  *
@@ -51,6 +54,7 @@ class RuleBasedType implements RecommendationTypeInterface
     public function __construct(
         private readonly SourceProductLoader $sourceLoader,
         private readonly CandidateSearch $candidateSearch,
+        private readonly ResponseCacheGuard $responseCacheGuard,
     ) {
     }
 
@@ -108,7 +112,10 @@ class RuleBasedType implements RecommendationTypeInterface
                 }
             }
         } catch (CandidateSearchUnavailable) {
-            // OpenSearch failed without core's fallback (CandidateSearch logged a warning): the placement shows nothing (FEAT-0009 R6)
+            // OpenSearch failed without core's fallback (CandidateSearch logged a warning): the placement shows nothing,
+            // and the response isn't stored in the HTTP cache, so it shows products again once OpenSearch is back (FEAT-0009 R6)
+            $this->responseCacheGuard->preventStore();
+
             return Candidates::empty();
         }
 

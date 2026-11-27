@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Mn\Recommendations\Type\RuleBased\CandidateSearch;
 use Mn\Recommendations\Type\RuleBased\OpenSearchUsage;
 use Mn\Recommendations\Type\RuleBased\PriceRuleIds;
+use Mn\Recommendations\Type\RuleBased\ResponseCacheGuard;
 use Mn\Recommendations\Type\RuleBased\RuleBasedType;
 use Mn\Recommendations\Type\RuleBased\RuleSet;
 use Mn\Recommendations\Type\RuleBased\SourceProduct;
@@ -25,14 +26,18 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
 use Shopware\Core\Framework\FrameworkException;
+use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SalesChannel\Entity\SalesChannelRepository;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\Test\Generator;
 use Shopware\Elasticsearch\Framework\ElasticsearchHelper;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * The rule-based type: one search per source, interleaved round-robin and
- * deduplicated (resolved Q8); invalid configs recommend nothing.
+ * deduplicated (resolved Q8); invalid configs recommend nothing. A placement
+ * emptied by an OpenSearch failure marks the response `_noStore` (FEAT-0009 R6).
  */
 class RuleBasedTypeTest extends TestCase
 {
@@ -63,9 +68,13 @@ class RuleBasedTypeTest extends TestCase
 
     private int $priceRuleQueries = 0;
 
+    /** the requests ResponseCacheGuard marks */
+    private RequestStack $requestStack;
+
     protected function setUp(): void
     {
         $this->context = Generator::generateSalesChannelContext();
+        $this->requestStack = new RequestStack();
     }
 
     public function testDescribesItself(): void
@@ -193,6 +202,7 @@ class RuleBasedTypeTest extends TestCase
         $original = ['0190000000000000000000000000r001', '0190000000000000000000000000p001'];
         $this->context->getContext()->setRuleIds($original);
         $this->searchFails = true;
+        [$main, $sub] = $this->mainAndSubRequest();
         $type = $this->type(['m-a' => ['p1']], [self::SOURCE_A => 'm-a']);
 
         try {
@@ -204,6 +214,9 @@ class RuleBasedTypeTest extends TestCase
 
         static::assertSame([['0190000000000000000000000000p001']], $this->ruleIdsDuringSearches);
         static::assertSame($original, array_values($this->context->getContext()->getRuleIds()));
+        static::assertFalse($this->searches[0]->hasState(Criteria::STATE_ELASTICSEARCH_AWARE), 'precondition: the database path');
+        static::assertFalse($main->attributes->has(PlatformRequest::ATTRIBUTE_NO_STORE), 'a database error isn\'t an outage: the response isn\'t marked');
+        static::assertFalse($sub->attributes->has(PlatformRequest::ATTRIBUTE_NO_STORE));
     }
 
     public function testWithLockedRulesTheSearchRunsUnNarrowed(): void
@@ -244,6 +257,7 @@ class RuleBasedTypeTest extends TestCase
         // FEAT-0009 R6: core threw (no fallback), so no partial list from the sources searched before
         $this->openSearch = true;
         $this->failingManufacturer = 'm-b';
+        [$main, $sub] = $this->mainAndSubRequest();
         $type = $this->type(
             ['m-a' => ['a1', 'a2'], 'm-b' => ['b1'], 'm-c' => ['c1']],
             [self::SOURCE_A => 'm-a', self::SOURCE_B => 'm-b', self::SOURCE_C => 'm-c'],
@@ -255,6 +269,32 @@ class RuleBasedTypeTest extends TestCase
         static::assertTrue($candidates->isEmpty());
         static::assertCount(2, $this->searches, 'the third source isn\'t searched after the failure');
         static::assertTrue($this->searches[0]->hasState(Criteria::STATE_ELASTICSEARCH_AWARE), 'precondition: the OpenSearch path');
+        static::assertTrue($main->attributes->has(PlatformRequest::ATTRIBUTE_NO_STORE), 'the response with the emptied placement isn\'t stored in the HTTP cache (main request)');
+        static::assertTrue($sub->attributes->has(PlatformRequest::ATTRIBUTE_NO_STORE), 'and the current request (a sub request, e.g. an ESI fragment)');
+    }
+
+    public function testASuccessfulOpenSearchSearchMarksNothing(): void
+    {
+        $this->openSearch = true;
+        [$main, $sub] = $this->mainAndSubRequest();
+        $type = $this->type(['m-a' => ['a1']], [self::SOURCE_A => 'm-a']);
+
+        static::assertSame(['a1'], $type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context)->getIds());
+        static::assertTrue($this->searches[0]->hasState(Criteria::STATE_ELASTICSEARCH_AWARE), 'precondition: the OpenSearch path');
+        static::assertFalse($main->attributes->has(PlatformRequest::ATTRIBUTE_NO_STORE), 'the response stays cacheable');
+        static::assertFalse($sub->attributes->has(PlatformRequest::ATTRIBUTE_NO_STORE));
+    }
+
+    public function testWithoutARequestAnOpenSearchFailureStillReturnsAnEmptyResult(): void
+    {
+        // CLI or scheduled task: nothing to mark
+        $this->openSearch = true;
+        $this->failingManufacturer = 'm-a';
+        $type = $this->type(['m-a' => ['a1']], [self::SOURCE_A => 'm-a']);
+
+        static::assertTrue($type->getCandidates(RecommendationRequest::forProduct('setup', 'cms', self::SOURCE_A), $this->setupEntity(), 24, $this->context)->isEmpty());
+        static::assertCount(1, $this->searches, 'precondition: the search ran and failed');
+        static::assertNull($this->requestStack->getMainRequest());
     }
 
     public function testInterleave(): void
@@ -323,7 +363,26 @@ class RuleBasedTypeTest extends TestCase
         $helper = $this->createStub(ElasticsearchHelper::class);
         $helper->method('allowSearch')->willReturnCallback(fn ($definition, $context, Criteria $criteria): bool => $this->openSearch && $criteria->hasState(Criteria::STATE_ELASTICSEARCH_AWARE));
 
-        return new RuleBasedType($loader, new CandidateSearch($repository, new PriceRuleIds($connection, 100), new OpenSearchUsage($helper, new ProductDefinition()), new NullLogger()));
+        return new RuleBasedType(
+            $loader,
+            new CandidateSearch($repository, new PriceRuleIds($connection, 100), new OpenSearchUsage($helper, new ProductDefinition()), new NullLogger()),
+            new ResponseCacheGuard($this->requestStack),
+        );
+    }
+
+    /**
+     * A main request with a sub request on top (the current request), both on the stack.
+     *
+     * @return array{Request, Request}
+     */
+    private function mainAndSubRequest(): array
+    {
+        $main = new Request();
+        $sub = new Request();
+        $this->requestStack->push($main);
+        $this->requestStack->push($sub);
+
+        return [$main, $sub];
     }
 
     /**

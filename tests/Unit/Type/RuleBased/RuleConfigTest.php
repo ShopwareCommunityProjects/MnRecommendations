@@ -8,11 +8,13 @@ use Mn\Recommendations\Type\RuleBased\Rule\SameManufacturerRule;
 use Mn\Recommendations\Type\RuleBased\Rule\SameTagRule;
 use Mn\Recommendations\Type\RuleBased\Rule\SharedPropertyRule;
 use Mn\Recommendations\Type\RuleBased\CandidateSearch;
+use Mn\Recommendations\Type\RuleBased\ResponseCacheGuard;
 use Mn\Recommendations\Type\RuleBased\RuleBasedType;
 use Mn\Recommendations\Type\RuleBased\RuleConfig;
 use Mn\Recommendations\Type\RuleBased\SourceProductLoader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Config v1 of the rule-based type: parsing and validation errors (R9).
@@ -114,6 +116,6 @@ class RuleConfigTest extends TestCase
 
     private function type(): RuleBasedType
     {
-        return new RuleBasedType($this->createStub(SourceProductLoader::class), $this->createStub(CandidateSearch::class));
+        return new RuleBasedType($this->createStub(SourceProductLoader::class), $this->createStub(CandidateSearch::class), new ResponseCacheGuard(new RequestStack()));
     }
 }

@@ -5,6 +5,7 @@ use Mn\Recommendations\Tags;
 use Mn\Recommendations\Type\RuleBased\CandidateSearch;
 use Mn\Recommendations\Type\RuleBased\OpenSearchUsage;
 use Mn\Recommendations\Type\RuleBased\PriceRuleIds;
+use Mn\Recommendations\Type\RuleBased\ResponseCacheGuard;
 use Mn\Recommendations\Type\RuleBased\RuleBasedType;
 use Mn\Recommendations\Type\RuleBased\SourceProductLoader;
 use Shopware\Core\Content\Category\Service\CategoryBreadcrumbBuilder;
@@ -41,7 +42,11 @@ return static function (ContainerConfigurator $container): void {
     $services->set(CandidateSearch::class)
         ->args([service('sales_channel.product.repository'), service(PriceRuleIds::class), service(OpenSearchUsage::class), service('logger')]);
 
+    // marks a response with an outage-emptied placement `_noStore` (FEAT-0009 R6)
+    $services->set(ResponseCacheGuard::class)
+        ->args([service('request_stack')]);
+
     $services->set(RuleBasedType::class)
-        ->args([service(SourceProductLoader::class), service(CandidateSearch::class)])
+        ->args([service(SourceProductLoader::class), service(CandidateSearch::class), service(ResponseCacheGuard::class)])
         ->tag(Tags::TYPE);
 };

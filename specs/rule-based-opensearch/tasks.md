@@ -40,7 +40,7 @@ After a service change, delete `var/cache/*/Shopware_Core_Kernel*Container.php*`
 | T6 | Docs, changelog, compatibility | T7 | R11 (and the doc parts of R1, R2, R5, R6, R8) | done |
 | T8 | Acceptance: suites OpenSearch on/off, example plugin, outage check, env-level switch, verification | T6, T7 | all ACs, mainly R2, R6, R9, R10, R11 | escalated 2026-11-27 (draft `verification.md`, uncommitted); completed by T13 |
 | T9 | *Withdrawn:* plugin-side time limit for OpenSearch searches | – | – | withdrawn (owner, 2026-11-27: follow Shopware's default, document) |
-| T10 | Responses with an outage-emptied placement aren't stored in the HTTP cache | – | R6, R10 | todo |
+| T10 | Responses with an outage-emptied placement aren't stored in the HTTP cache | – | R6, R10 | done |
 | T11 | Test isolation (`PriceRuleScopeTest`, per-test reset) and outage check script | – | R6, R9, R10 (tests and tooling) | todo |
 | T12 | Doc corrections after acceptance | T10 | R6, R10, R11 (docs) | todo |
 | T13 | Re-acceptance: suites with OpenSearch on and off, R6 stopped (both throw modes, cache check) and paused (recorded), verification | T10, T11, T12 | all ACs, mainly R6, R9, R10, R11 | todo |

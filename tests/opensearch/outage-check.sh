@@ -31,13 +31,13 @@
 # script printed). A trap (EXIT, INT, TERM, HUP) always starts or unpauses mn-opensearch, restores
 # .env.local, the placements and the layout. After `kill -9` run `outage-check.sh recover`.
 #
-# Environment: MN_SHOP_CONTAINER (tier-app), MN_SHOP_ROOT (/var/www/html),
+# Environment: MN_SHOP_CONTAINER (required: the name of your shop container), MN_SHOP_ROOT (/var/www/html),
 # MN_OPENSEARCH_CONTAINER (mn-opensearch), MN_SHOP_LOCK (/tmp/mn-shop-lock),
 # MN_STOREFRONT_URL (http://localhost, seen from the shop container).
 set -u -o pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-SHOP=${MN_SHOP_CONTAINER:-tier-app}
+SHOP=${MN_SHOP_CONTAINER:-}
 ROOT=${MN_SHOP_ROOT:-/var/www/html}
 OS_CONTAINER=${MN_OPENSEARCH_CONTAINER:-mn-opensearch}
 LOCK=${MN_SHOP_LOCK:-/tmp/mn-shop-lock}
@@ -47,6 +47,14 @@ PHP_SCRIPT="$ROOT/custom/plugins/MnRecommendations/tests/opensearch/outage-check
 WORK_DIR="$ROOT/var/mn-outage-check"
 ENV_SAVE_DIR="$ROOT/var/mn-outage-check-env"
 ENV_FILE="$ROOT/.env.local"
+
+if [ -z "$SHOP" ]; then
+    echo 'MN_SHOP_CONTAINER is not set: set it to the name of your shop container, for example MN_SHOP_CONTAINER=my-shop tests/opensearch/outage-check.sh healthy --out <dir>' >&2
+    exit 2
+fi
+
+# switch.sh (status checks) reads the same variables
+export MN_SHOP_CONTAINER=$SHOP MN_OPENSEARCH_CONTAINER=$OS_CONTAINER
 
 log() { printf '[%s] %s\n' "$(date +%H:%M:%S%z)" "$*" >&2; }
 fail() { log "ERROR: $*"; exit 1; }

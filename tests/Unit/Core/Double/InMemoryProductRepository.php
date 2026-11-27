@@ -4,6 +4,7 @@ namespace Mn\Recommendations\Tests\Unit\Core\Double;
 
 use Shopware\Core\Content\Product\ProductCollection;
 use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
+use Shopware\Core\Framework\DataAbstractionLayer\FieldVisibility;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Aggregation\Bucket\TermsAggregation;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\AggregationResultCollection;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\Bucket\Bucket;
@@ -60,6 +61,8 @@ class InMemoryProductRepository extends SalesChannelRepository // @phpstan-ignor
     public static function product(string $id, array $visibilities, bool $active = true, int $availableStock = 10, ?string $parentId = null, int $childCount = 0, bool $isCloseout = false): array
     {
         $product = new SalesChannelProductEntity();
+        // as core's hydrator does; EntitySearchResult asserts the name (zend.assertions=1)
+        $product->internalSetEntityData('product', new FieldVisibility([]));
         $product->setId($id);
         $product->setParentId($parentId);
         $product->setActive($active);

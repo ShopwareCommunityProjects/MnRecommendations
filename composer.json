@@ -43,7 +43,7 @@
         }
     },
     "require-dev": {
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.3.2",
         "phpunit/phpunit": "^11.5",
         "shopware/elasticsearch": "~6.7.14"
     },

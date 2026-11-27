@@ -11,7 +11,8 @@ services:
     opensearch:
         image: opensearchproject/opensearch:${MN_OPENSEARCH_VERSION:-2.19.4}
         container_name: ${MN_OPENSEARCH_CONTAINER:-mn-opensearch}
-        network_mode: container:${MN_SHOP_CONTAINER:-tier-app}
+        # required, no default (switch.sh exports it): the name of your shop container
+        network_mode: container:${MN_SHOP_CONTAINER:?set MN_SHOP_CONTAINER to the name of your shop container}
         environment:
             discovery.type: single-node
             # test only: no TLS, no users

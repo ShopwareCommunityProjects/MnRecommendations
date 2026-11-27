@@ -10,6 +10,7 @@ use Mn\Recommendations\Core\RecommendationService;
 use Mn\Recommendations\Core\SetupLoader;
 use Mn\Recommendations\Core\TypeRegistry;
 use Mn\Recommendations\Entity\Setup\SetupCollection;
+use Mn\Recommendations\Entity\Setup\SetupDefinition;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
 use Mn\Recommendations\Placement\Cart\CartPlacement;
 use Mn\Recommendations\Placement\Cart\CheckoutPlacement;
@@ -26,6 +27,7 @@ use Shopware\Core\Content\Product\Aggregate\ProductVisibility\ProductVisibilityD
 use Shopware\Core\Content\Product\SalesChannel\ProductCloseoutFilterFactory;
 use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\FieldVisibility;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult;
 use Shopware\Core\Framework\Uuid\Uuid;
@@ -239,9 +241,11 @@ class PlacementPageSubscriberTest extends TestCase
 
         $setup = $this->setup;
         $search = static function (Criteria $criteria, Context $context) use ($setup): EntitySearchResult {
+            // as core's hydrator does; EntitySearchResult asserts the name (zend.assertions=1)
+            $setup->internalSetEntityData(SetupDefinition::ENTITY_NAME, new FieldVisibility([]));
             $found = new SetupCollection(\in_array($setup->getId(), $criteria->getIds(), true) ? [$setup] : []);
 
-            return new EntitySearchResult('mn_recommendation_setup', $found->count(), $found, null, $criteria, $context);
+            return new EntitySearchResult(SetupDefinition::ENTITY_NAME, $found->count(), $found, null, $criteria, $context);
         };
         /** @var StaticEntityRepository<SetupCollection> $setupRepository */
         $setupRepository = new StaticEntityRepository(array_fill(0, 5, $search));

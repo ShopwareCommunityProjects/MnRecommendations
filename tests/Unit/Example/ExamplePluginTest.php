@@ -21,6 +21,7 @@ use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Content\Product\ProductCollection;
 use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
 use Shopware\Core\Defaults;
+use Shopware\Core\Framework\DataAbstractionLayer\FieldVisibility;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter;
@@ -394,6 +395,8 @@ class ExamplePluginTest extends TestCase
                 foreach ($criteria->getIds() as $id) {
                     if (\is_string($id) && isset($this->categoriesByProduct[$id])) {
                         $product = new SalesChannelProductEntity();
+                        // as core's hydrator does; EntitySearchResult asserts the name (zend.assertions=1)
+                        $product->internalSetEntityData('product', new FieldVisibility([]));
                         $product->setId($id);
                         $product->setCategoryIds($this->categoriesByProduct[$id]);
                         $products->add($product);

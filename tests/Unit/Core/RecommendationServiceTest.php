@@ -17,6 +17,7 @@ use Mn\Recommendations\Core\RecommendationTypeInterface;
 use Mn\Recommendations\Core\SetupLoader;
 use Mn\Recommendations\Core\TypeRegistry;
 use Mn\Recommendations\Entity\Setup\SetupCollection;
+use Mn\Recommendations\Entity\Setup\SetupDefinition;
 use Mn\Recommendations\Entity\Setup\SetupEntity;
 use Mn\Recommendations\Tests\Unit\Core\Double\FakePlacement;
 use Mn\Recommendations\Tests\Unit\Core\Double\FakeType;
@@ -30,6 +31,7 @@ use Shopware\Core\Content\Product\ProductCollection;
 use Shopware\Core\Content\Product\SalesChannel\ProductCloseoutFilterFactory;
 use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\FieldVisibility;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
@@ -488,11 +490,13 @@ class RecommendationServiceTest extends TestCase
             $found = new SetupCollection();
             foreach ($criteria->getIds() as $id) {
                 if (\is_string($id) && isset($setups[$id])) {
+                    // as core's hydrator does; EntitySearchResult asserts the name (zend.assertions=1)
+                    $setups[$id]->internalSetEntityData(SetupDefinition::ENTITY_NAME, new FieldVisibility([]));
                     $found->add($setups[$id]);
                 }
             }
 
-            return new EntitySearchResult('mn_recommendation_setup', $found->count(), $found, null, $criteria, $context);
+            return new EntitySearchResult(SetupDefinition::ENTITY_NAME, $found->count(), $found, null, $criteria, $context);
         };
         /** @var StaticEntityRepository<SetupCollection> $setupRepository */
         $setupRepository = new StaticEntityRepository(array_fill(0, 20, $search));

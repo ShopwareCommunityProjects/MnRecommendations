@@ -1,0 +1,19 @@
+# Run metrics: FEAT-0010
+Written during the flow. Read by /retro and /evolve.
+
+## Gate edits (how much the human changed agent drafts)
+| Artifact | Lines changed | Sections changed | Main reason |
+|---|---|---|---|
+| prd.md | 7 (+6/−5 incl. status) | frontmatter status; Non-goals; R2 and its AC; Open questions; Decision log | Owner answered the two open questions after the draft (commit email m.naczenski@shopware.com; no GitHub release zip yet); otherwise approved unchanged |
+| architecture.md | owner answers appended | frontmatter status; "Owner answers (2026-11-27)" | Owner approved; Q1/Q2 confirmed as proposed (package `mnaczenski/recommendations`, repo `github.com/mnaczenski/MnRecommendations`); Q3–Q18 accepted as proposed |
+| tasks.md | 0 | none | Approved unchanged (repository URL replaced only in prd/architecture/metrics) |
+
+## Build
+| Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
+|---|---|---|---|---|
+
+## Outcome
+- Acceptance criteria met first time:
+- Acceptance criteria needing rework:
+- Total escalations to user:
+- agent-stack plugin version: 1.0.0

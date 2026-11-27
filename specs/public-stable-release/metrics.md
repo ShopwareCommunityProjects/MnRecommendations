@@ -12,6 +12,7 @@ Written during the flow. Read by /retro and /evolve.
 | Task | Review rounds | Escalated | Plan deviation | Owned-file violation |
 |---|---|---|---|---|
 | T1 | 0 (no reviewer by sizing rule: metadata only; orchestrator checked the diff) | no | minor: `composer validate --strict` needs `--no-check-version` (plugins need the `version` field) | no |
+| T6 | 1 (APPROVED; 4 small fixes applied after approval, not re-reviewed) | no | minor: four storefront plugins scanned (plan said three); stricter stale-row checks | no |
 
 ## Outcome
 - Acceptance criteria met first time:

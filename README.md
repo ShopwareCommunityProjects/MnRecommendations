@@ -4,7 +4,7 @@ Product recommendations for Shopware 6.7 that merchandisers set up once and reus
 
 It is also a foundation: other extensions add their own recommendation types and placements through a documented [public API](docs/compatibility.md).
 
-**Contents:** [Features](#features) · [Requirements](#requirements) · [Installation](#installation) · [Configuration](#configuration) · [How it works](#how-it-works) · [Headless (Store API)](#headless-store-api) · [Limitations](#limitations) · [Extending](#extending) · [Development](#development) · [Changelog](CHANGELOG.md) · [Compatibility policy](docs/compatibility.md)
+**Contents:** [Features](#features) · [Requirements](#requirements) · [Installation](#installation) · [Updating](#updating) · [Uninstalling](#uninstalling) · [Configuration](#configuration) · [How it works](#how-it-works) · [Headless (Store API)](#headless-store-api) · [Limitations](#limitations) · [Support and versions](#support-and-versions) · [Extending](#extending) · [Development](#development) · [Changelog](CHANGELOG.md) · [Compatibility policy](docs/compatibility.md) · [Data and privacy](docs/data-and-privacy.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Features
 
@@ -28,33 +28,70 @@ It is also a foundation: other extensions add their own recommendation types and
 
 ## Requirements
 
-- Shopware 6.7.14 or newer 6.7 releases (tested in CI with 6.7.14, 6.7.16 and the next minor), PHP 8.2 or newer
+- Shopware 6.7.14 and newer 6.7 releases, installed with Composer (a Composer-based project such as Shopware's production template); PHP 8.2 or newer. Tested in CI on Shopware 6.7.14 and the newest 6.7 release.
+- Node.js and npm in the environment where you build the shop's assets, as Shopware's build scripts need them
 - MySQL or MariaDB with `binlog_format` `ROW` or `MIXED` (Shopware's default) for *customers also bought*
 - A running scheduled task runner (`bin/console scheduled-task:run` or the message queue worker), as for every Shopware shop
 - Optional: OpenSearch through Shopware's `shopware/elasticsearch` package, set up as for the shop's listings and search. The extension adds no index of its own
 
 ## Installation
 
-Use the zip of a [release](../../releases): it contains the built administration and storefront assets.
+The extension is installed with Composer. Its administration and storefront assets aren't part of the package: you build them in the shop, as for every extension installed with Composer. Run the commands in the shop's root directory.
 
-1. Upload it in the administration (*Extensions > My extensions > Upload extension*) and install and activate it, or unzip it into `custom/plugins/MnRecommendations` and run:
+1. Add the package:
+
+   ```bash
+   composer require mnaczenski/recommendations
+   ```
+
+2. Install and activate the plugin:
 
    ```bash
    bin/console plugin:refresh
    bin/console plugin:install --activate MnRecommendations
-   bin/console theme:compile        # storefront styles
+   ```
+
+   You can also install and activate it in the administration (*Extensions > My extensions*) after `plugin:refresh`.
+
+3. Build the administration and storefront assets (with the plugin active):
+
+   ```bash
+   SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 bin/build-administration.sh
+   bin/build-storefront.sh
+   bin/console theme:compile
    bin/console cache:clear
    ```
 
-2. Fill the *customers also bought* data once instead of waiting for the daily task:
+   `SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1` builds only the extensions' administration code, not Shopware's own, which is faster and needs less memory. `bin/build-storefront.sh` already compiles the themes; the separate `theme:compile` is only needed if you build the storefront some other way. In a build pipeline, `shopware-cli project ci .` builds the same assets.
+
+4. Fill the *customers also bought* data once instead of waiting for the daily task:
 
    ```bash
    bin/console mn:recommendations:index-co-purchase
    ```
 
-Installed from source (a git checkout), the assets aren't built: run the shop's `bin/build-administration.sh` and `bin/build-storefront.sh` (in the shop root, with the plugin active; Node needed). See [Development](#development).
+Nothing is shown in the storefront yet: continue with [Configuration](#configuration).
 
-Uninstalling deletes the plugin's tables unless you keep the user data. That includes `mn_recommendation_api_session`, which holds the Store API's consent statements, guests' recently viewed lists and the interactions used for attribution.
+## Updating
+
+1. Read the [changelog](CHANGELOG.md): its *Upgrade* notes name anything a version needs beyond these steps.
+2. Update the package and the plugin, rebuild the assets and clear the cache:
+
+   ```bash
+   composer update mnaczenski/recommendations
+   bin/console plugin:update MnRecommendations
+   SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1 bin/build-administration.sh
+   bin/build-storefront.sh
+   bin/console cache:clear
+   ```
+
+`plugin:update` runs the new version's database migrations. Within 1.x, updates don't break the public API (see [Support and versions](#support-and-versions)).
+
+## Uninstalling
+
+`bin/console plugin:uninstall MnRecommendations` deletes the extension's tables and configuration: setups, assignments, placements, recently viewed lists, Store API sessions, statistics and the origins of order lines. Add `--keep-user-data` to keep it for a later installation. Then remove the package with `composer remove mnaczenski/recommendations`.
+
+Some items stay in either case (role privileges, the *Recommendations* element in Shopping Experiences layouts, cookies in shoppers' browsers until they expire): see [Data and privacy: Uninstalling](docs/data-and-privacy.md#uninstalling). Remove the element from your layouts before uninstalling.
 
 ## Configuration
 
@@ -117,7 +154,7 @@ Assigned setups are only shown where a layout contains the element in the mode *
 | Checkout (confirm page) | below the products, based on the products in the cart |
 | Recently viewed above the footer | the shopper's recently viewed products above the footer of every page except the confirm and finish pages and the customer account; only *Recently viewed* setups. Not shown on pages that already show a recently viewed element. |
 
-Every placement is off until you switch it on. Placements added by other extensions appear in the same list.
+Every placement is off until you switch it on. Deleting a setup switches off every placement that shows it; choose another setup and switch the placement on again. Placements added by other extensions appear in the same list.
 
 ### Permissions
 
@@ -130,7 +167,7 @@ Roles saved before the plugin was installed keep their old privileges until they
 Switch counting on in *Extensions > My extensions > Recommendations > Configure* (*Count recommendation statistics*), for all sales channels or per sales channel. It is off after installation and after updating. Then open *Marketing > Recommendations > Statistics*: filter by sales channel, setup and period (7, 30, 90 days or a custom range), compare setups and placements, switch the chart's figure and split, and export the tables as CSV. Days are counted in UTC; revenue is the gross value of the attributed order lines in the default currency, without cancelled orders.
 
 - **What is counted:** an impression when at least half of a recommendation has been visible for 1 second (once per page view; a slider counts once; in tabs only the tab shown); a click on a recommended product; an add to cart from a recommendation's product box; an order line whose product (any variant) the shopper clicked or added from a recommendation earlier in the same visit, or within 7 days with consent. The most recent recommendation wins. Bots and previews are not counted; orders created in the administration are not attributed. Headless frontends report through the Store API, and their orders are attributed by the same rules (see [Headless (Store API)](#headless-store-api)).
-- **Privacy:** the counts are anonymous daily totals per setup, placement and sales channel, without customer, session, IP or device data. To link a purchase to a click, the browser keeps a small first-party cookie `mn-recommendation-origins` for the visit; with the consent entry *Recommendation statistics* (cookie group *Statistics*, offered only where counting is on) it is kept for 7 days. Withdrawing consent deletes it. Each order line stores which setup and placement it came from, as part of the order.
+- **Privacy:** the counts are anonymous daily totals per setup, placement and sales channel, without customer, session, IP or device data (everything the extension stores: [Data and privacy](docs/data-and-privacy.md)). To link a purchase to a click, the browser keeps a small first-party cookie `mn-recommendation-origins` for the visit; with the consent entry *Recommendation statistics* (cookie group *Statistics*, offered only where counting is on) it is kept for 7 days. Withdrawing consent deletes it. Each order line stores which setup and placement it came from, as part of the order.
 - **Retention:** daily totals are deleted after 13 months by the scheduled task `mn_recommendations.purge_statistics`, which also builds monthly totals every night so long periods load fast; the origin of order lines stays with the order.
 - **Permissions:** the privilege *Statistics* (`mn_recommendation_statistics:read`) is part of the *Recommendations* viewer role; the order line origin also needs read access to orders.
 - **Switching counting on shows the cookie banner again** to shoppers of that sales channel, because a consent entry is added. Switching it off stops counting and attribution at once; cookies already in browsers expire on their own.
@@ -182,13 +219,23 @@ Shops with their own frontend on the Store API get the whole extension through S
 
 ## Limitations
 
+- **Verified only where CI runs:** the extension is tested on Shopware 6.7.14 and on the newest 6.7 release at the time of the test run, each with and without OpenSearch. The 6.7 releases in between are within the supported range but aren't tested one by one.
+- **Not measured above 50,000 products:** performance was measured with up to 50,000 products and 50,000 orders ([details](docs/performance.md)); larger catalogues are untested. At 50,000 products without OpenSearch, a rule-based placement adds more than +100 ms to the cart, off-canvas cart and confirm page (+201.6 to +238.3 ms measured); with OpenSearch it stays within +100 ms.
 - *Customers also bought* counts only orders of the same sales channel and can be up to a day old. New shops and new products have no such data yet; the rule-based fallback fills the gap if the product has a rule-based setup.
 - *Rule-based* sorts by top sellers, not by the shop's default listing sorting. The price range compares the products' cheapest price: for a product with variants, the cheapest variant counts.
 - *Rule-based* with OpenSearch: where products tie on sales, the order can differ from the database search in three ways. Tied products with variants are ordered by the lower of their best-selling matching variant's and their parent's product number (the database uses the lowest matching variant number). Product numbers that differ only in punctuation or non-ASCII letters (`-` vs `_`, `é` vs `f`) can swap places. A product with variants is represented by its best-selling matching variant (the database takes any matching variant). For shoppers with more than 100 active rules, a price range can also differ when another extension has locked the context's rules (Shopware itself never does).
-- *Rule-based* with OpenSearch: a hanging OpenSearch makes every page or Store API response that shows a rule-based setup, including pages that made no OpenSearch call before 0.6.0 (product pages, cart, off-canvas cart, checkout, the extension's Store API routes) wait until the web server's or proxy's timeout, as Shopware's own listings do; the extension sets no time limit (see [If OpenSearch hangs](#rule-based-recommendations-and-opensearch)).
+- **No time limit of its own for a hanging OpenSearch:** with *rule-based* recommendations and OpenSearch, a hanging OpenSearch makes every page or Store API response that shows a rule-based setup, including pages that made no OpenSearch call before 0.6.0 (product pages, cart, off-canvas cart, checkout, the extension's Store API routes) wait until the web server's or proxy's timeout, as Shopware's own listings do; the extension sets no time limit (see [If OpenSearch hangs](#rule-based-recommendations-and-opensearch)).
 - A theme that replaces the storefront block `base_esi_footer` without `{{ parent() }}` hides the automatic recently-viewed block.
 - Store API: the frontend renders the recommendations and reports statistics itself, following the [guide](docs/store-api.md); the extension ships no frontend code. Shopper-specific setups in Shopping Experiences responses need a second request per shopper.
 - Statistics: a theme that replaces `base_body_script` without `{{ parent() }}` stops counting; custom add-to-cart buttons that don't submit a form aren't counted as add to cart; a theme's quick-view link without `data-ajax-modal` or `data-bs-toggle` counts as a click. Several sales channels on one host with path prefixes share the origin cookie, so a click in one can be attributed to an order in another when both count. Middle clicks may not be counted in browsers without `auxclick`. A reverse proxy that bypasses its cache when unknown cookies are present sees more misses once `mn-recommendation-origins` exists.
+
+## Support and versions
+
+- **Support:** best effort, no guaranteed response time. Questions and bugs: [GitHub issues](https://github.com/mnaczenski/MnRecommendations/issues). Security problems: never in an issue; report them privately as described in [SECURITY.md](SECURITY.md).
+- **Versioning:** [semantic versioning](https://semver.org) for the public API listed in the [compatibility policy](docs/compatibility.md). From 1.0.0 the public API only changes incompatibly in a new major version, and what will be removed is deprecated at least one minor version before. Everything not listed there is internal and may change in any version.
+- **Support period:** 1.x receives bug and security fixes for 12 months after 2.0.0 is released.
+- **Shopware versions:** 6.7.14 and newer 6.7 releases; tested in CI on 6.7.14 and the newest 6.7. Raising the minimum Shopware version is announced in the changelog.
+- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Extending
 
@@ -207,7 +254,7 @@ The [example plugin](examples/MnRecommendationsExample) adds the type *New arriv
 
 ## Development
 
-The tests need Shopware's classes: `tests/bootstrap.php` uses `SHOPWARE_DIR`, then the shop the plugin sits in (`custom/plugins/MnRecommendations`), then the plugin's own `vendor/` (`composer install`, as in CI).
+How to set up a development shop, run the tests and submit changes: [CONTRIBUTING.md](CONTRIBUTING.md). The tests need Shopware's classes: `tests/bootstrap.php` uses `SHOPWARE_DIR`, then the shop the plugin sits in (`custom/plugins/MnRecommendations`), then the plugin's own `vendor/` (`composer install`, as in CI).
 
 | What | Command |
 |---|---|
@@ -216,10 +263,9 @@ The tests need Shopware's classes: `tests/bootstrap.php` uses `SHOPWARE_DIR`, th
 | JS unit tests | `node --test tests/js/*.test.mjs` |
 | Integration tests | plugin installed and active in a shop; `php tests/ci/seed.php <shop root> > env`, export the printed variables, then from `custom/plugins/MnRecommendations`: `../../../vendor/bin/phpunit --testsuite integration` |
 | Administration override check | `php tests/ci/check-admin-overrides.php <shop root>/vendor/shopware/administration/Resources/app/administration/src` |
-| Assets | the shop's `bin/build-administration.sh` and `bin/build-storefront.sh` |
-| Release zip | `shopware-cli extension package . --output-directory build` (CI builds it for `v*` tags) |
+| Assets | the shop's `bin/build-administration.sh` (with `SHOPWARE_ADMIN_BUILD_ONLY_EXTENSIONS=1`) and `bin/build-storefront.sh` |
 
-Built assets (`src/Resources/public/administration`, `src/Resources/app/storefront/dist`) are not committed; the release zip contains them.
+Built assets (`src/Resources/public/administration`, `src/Resources/app/storefront/dist`) are never committed; every shop builds them (see [Installation](#installation)).
 
 ## License
 

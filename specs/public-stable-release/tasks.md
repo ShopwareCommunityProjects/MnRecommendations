@@ -13,7 +13,7 @@ Owner answers needed before start: Open questions 1, 2, 18 (T1); 5, 9 (T2); 4, 5
 | T3 | R4: deleted setup switches its placements off, repair on update, tab unblocked | T1 | R4 | todo |
 | T4 | CI for the public repository | owner OQ 4, 5, 16 | R6, R8 | todo |
 | T5 | Public API review and the 1.0.0 promise | T1, T3, T4 | R7, R12, R4 (docs) | todo |
-| T6 | Docs for outsiders: README, data page, SECURITY, CONTRIBUTING | T1, owner OQ 3, 17 | R5, R9, R10, R11, R12 | todo |
+| T6 | Docs for outsiders: README, data page, SECURITY, CONTRIBUTING | T1, owner OQ 3, 17 | R5, R9, R10, R11, R12 | done |
 | T7 | Local release gate and consistency check | T1–T6, owner OQ 12 | R4–R12 (local part) | todo |
 | T8 | History rewrite, verification, swap | T7, owner OQ 7, 8, 10, 14 | R1, R2, R3 | todo |
 | T9 | After the owner's push: public CI, tag gate, install from Packagist | T8 + owner push | R1 (re-check), R6, R8, R9, R13 | todo |

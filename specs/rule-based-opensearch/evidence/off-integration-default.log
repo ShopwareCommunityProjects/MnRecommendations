@@ -1,0 +1,154 @@
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.35
+Configuration: /var/www/html/custom/plugins/MnRecommendations/phpunit.xml.dist
+
+....................................................S..........  63 / 310 ( 20%)
+...............SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSD..D 126 / 310 ( 40%)
+............................................................... 189 / 310 ( 60%)
+..GuideExamplesTest: ran 20 examples, 20 mn-example markers in /var/www/html/custom/plugins/MnRecommendations/docs/store-api.md
+............................................................. 252 / 310 ( 81%)
+..........................................................      310 / 310 (100%)
+
+Time: 02:29.198, Memory: 282.00 MB
+
+There were 45 skipped tests:
+
+1) Mn\Recommendations\Tests\Integration\CrossCutting\BoxSettingsQueryCountTest::testTimingIsRecorded
+Informational timing: set MN_RECOMMENDATIONS_TIMING=1 (prod-like: APP_ENV=prod after cache:clear).
+
+2) Mn\Recommendations\Tests\Integration\OpenSearch\OutageCacheTest::testAStorefrontProductPageWithAnOutageEmptiedElementIsNotStored
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+3) Mn\Recommendations\Tests\Integration\OpenSearch\OutageCacheTest::testAStoreApiProductResponseWithAnOutageEmptiedElementIsNotStored
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+4) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testSameCategoryIncludingASubcategory
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+5) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testSameManufacturer
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+6) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testSharedPropertyAsPropertyAndAsVariantOption
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+7) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testPriceRangeWithACustomerGroupPriceOnTheSource
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+8) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testCheaperOnly
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+9) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testMoreExpensiveOnly
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+10) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testACandidatePricedExactlyAtTheBounds
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+11) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testMoreThan100RulesWithThePriceRuleBehindPosition100
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+12) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testSameTag
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+13) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testAllFiveRulesCombined
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+14) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testACartWithThreeSourcesInterleaves
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+15) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testPriceRangeInACartWithSeveralSourcesAndMoreThan100Rules
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+16) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testExclusionOfTheSourceVariantFamily
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+17) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testExclusionOfTheCurrentProductVariantFamily
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+18) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testExclusionOfProductsInTheCart
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+19) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testExclusionOfOutOfStockProducts
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+20) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testMaxProducts
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+21) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testTieExceptionAEquallySellingVariantProducts
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+22) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testTieExceptionBNumbersWithPunctuationOrNonAsciiLetters with data set "punctuation" ('TB-SRC', ['TB1', 'TB2'])
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+23) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testTieExceptionBNumbersWithPunctuationOrNonAsciiLetters with data set "non-ASCII letter" ('TC-SRC', ['TC1', 'TC2'])
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+24) Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParityTest::testTieExceptionCTheRepresentativeOfAVariantFamily
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+25) Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndexTest::testAProductChangedWhileTheIndexIsStaleIsNotRecommended with data set "deleted (offline)" ('deleted')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+26) Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndexTest::testAProductChangedWhileTheIndexIsStaleIsNotRecommended with data set "inactive" ('inactive')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+27) Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndexTest::testAProductChangedWhileTheIndexIsStaleIsNotRecommended with data set "invisible in the sales channel" ('invisible')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+28) Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndexTest::testAProductChangedWhileTheIndexIsStaleIsNotRecommended with data set "out of stock with the exclusion" ('outOfStock')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+29) Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndexTest::testAChangeReachesRecommendationsTogetherWithTheListing with data set "new product" ('new')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+30) Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndexTest::testAChangeReachesRecommendationsTogetherWithTheListing with data set "price" ('price')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+31) Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndexTest::testAChangeReachesRecommendationsTogetherWithTheListing with data set "category" ('category')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+32) Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndexTest::testAChangeReachesRecommendationsTogetherWithTheListing with data set "property" ('property')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+33) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "fixed setup (element on a product page)" ('fixed')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+34) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "assigned setup" ('assigned')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+35) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "assigned tabs" ('tabs')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+36) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "cart" ('cart')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+37) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "off-canvas cart" ('offcanvas')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+38) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "checkout confirm" ('checkout')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+39) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "example placement" ('example')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+40) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "also-bought fallback" ('alsoBoughtFallback')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+41) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "Store API setup route" ('apiSetup')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+42) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "Store API placement route (cart)" ('apiPlacement')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+43) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheSurfaceSearchesInOpenSearchAndCoresSwitchMovesItToTheDatabase with data set "Store API assigned route" ('apiAssigned')
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+44) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testCoresConfigurationSwitchAloneSendsTheSearchesToTheDatabase
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+45) Mn\Recommendations\Tests\Integration\OpenSearch\SurfacesTest::testTheRecorderFiltersOnTheRuleBasedCandidateTitle
+OpenSearch unavailable: core doesn't search products in OpenSearch (SHOPWARE_ES_ENABLED is off) (tests/opensearch/README.md).
+
+OK, but there were issues!
+Tests: 310, Assertions: 4641, Deprecations: 1, Skipped: 45.
+exit=0

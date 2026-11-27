@@ -1,0 +1,426 @@
+Admin Acl (Mn\Recommendations\Tests\Integration\CrossCutting\AdminAcl)
+ [x] A restricted user needs the privilege of the endpoint with data set "setup statistics"
+ [x] A restricted user needs the privilege of the endpoint with data set "statistics"
+ [x] A restricted user needs the privilege of the endpoint with data set "order origins"
+ [x] A restricted user needs the privilege of the endpoint with data set "effective assignment"
+ [x] A restricted user needs the privilege of the endpoint with data set "placements"
+ [x] A restricted user needs the privilege of the endpoint with data set "types"
+ [x] A cms editor reads the setups for the element config
+ [x] A product viewer reads the assigned setups and the effective assignment
+
+Also Bought (Mn\Recommendations\Tests\Integration\Type\AlsoBought\AlsoBought)
+ [x] The type is registered
+ [x] Counts shared orders of the channel in the last 90 days
+ [x] Recommends b then c for a
+ [x] A variant source uses its parents pairs
+ [x] The rebuild replaces only the rebuilt channels and invalidates the tag
+ [x] The command prints the pairs per channel
+ [x] The scheduled task is registered daily
+
+Api Attribution (Mn\Recommendations\Tests\Integration\StoreApi\ApiAttribution)
+ [x] A variant ordered on the same token within 24 hours is attributed and the order endpoint shows it
+ [x] Without consent the same token after 25 hours is not attributed
+ [x] Without consent a new token of the same customer is not attributed
+ [x] A new token without a consent statement is not attributed from the customers consenting session
+ [x] With consent a new token of the same customer is attributed after 6 days
+ [x] With consent a new token of the same customer is not attributed after 8 days
+ [x] The most recent interaction wins
+ [x] An administration order through the sales channel proxy is not attributed
+ [x] Nothing is attributed when counting is off
+ [x] Recently viewed consent alone keeps attribution to the same visit
+
+Api Session Store (Mn\Recommendations\Tests\Integration\StoreApi\ApiSessionStore)
+ [x] The raw token is never stored
+ [x] Consent transitions
+ [x] At most ten origins the newest per product
+ [x] The flood window at the limit and over it
+ [x] The transfer on login moves consent and origins and empties the guest list
+ [x] A guest view is recorded on the current list under the lock
+ [x] The transfer keeps the new tokens consent when the old token stated none
+ [x] The containers store reads the global clock
+ [x] A write that deadlocks is retried
+ [x] The purge deletes old rows and rows without consent after a day
+ [x] A missing table means an empty session and writes are logged and dropped
+ [x] The response structs encode with their api alias
+
+Assigned Route (Mn\Recommendations\Tests\Integration\StoreApi\AssignedRoute)
+ [x] Only setups with products in assignment order with the element presentation
+ [x] Several setups keep the assignment order
+ [x] Product slot config overrides and language fallback as the element
+ [x] Errors with data set "product not visible in the channel"
+ [x] Errors with data set "inactive product"
+ [x] Errors with data set "out-of-stock closeout hidden in the channel"
+ [x] Errors with data set "malformed id"
+ [x] Errors with data set "unknown product"
+ [x] Errors with data set "uppercase id"
+ [x] Shopper specific setups are resolved for the shopper
+
+Auto Recently Viewed Page (Mn\Recommendations\Tests\Integration\Placement\AutoRecentlyViewed\AutoRecentlyViewedPage)
+ [x] Block above the footer in s 1 and not in s 2
+ [x] Off after installation without a row
+ [x] Confirm finish and account pages never show the block
+ [x] A recently viewed element replaces the automatic block
+ [x] Widget for the placement
+ [x] Switching the block reaches cached pages
+
+Box Baseline (Mn\Recommendations\Tests\Integration\Regression\BoxBaseline)
+ [x] Product page with the element
+ [x] Category page with the element
+ [x] Category page element widget response
+ [x] Cart
+ [x] Offcanvas cart
+ [x] Confirm
+ [x] Automatic block placeholder on a page
+ [x] Automatic block widget response
+
+Box Rendering (Mn\Recommendations\Tests\Integration\Storefront\BoxRendering)
+ [x] Only image name and price shows exactly those parts
+ [x] Badges go with the image in the normal size
+ [x] Each part switched off alone is missing with data set "name"
+ [x] Each part switched off alone is missing with data set "image"
+ [x] Each part switched off alone is missing with data set "rating"
+ [x] Each part switched off alone is missing with data set "price"
+ [x] Each part switched off alone is missing with data set "variantCharacteristics"
+ [x] Each part switched off alone is missing with data set "addToCart"
+ [x] Compact has the class and the compact slider options
+ [x] Normal has neither the class nor the compact slider options
+ [x] Normal with all parts equals the first release box without the description
+ [x] Without add to cart the box links to the product with the name
+ [x] Without add to cart the box links to the product without the name
+ [x] With add to cart the box keeps the core link area
+
+Box Settings Placement (Mn\Recommendations\Tests\Integration\Placement\BoxSettingsPlacement)
+ [x] Automatic block widget
+ [x] Cart
+ [x] Offcanvas cart
+ [x] Confirm
+
+Box Settings Query Count (Mn\Recommendations\Tests\Integration\CrossCutting\BoxSettingsQueryCount)
+ [x] Product page element
+ [x] Cart
+ [x] Offcanvas cart
+ [x] Confirm
+ [x] Automatic block widget
+ [ ] Timing is recorded
+
+Box Settings Storage (Mn\Recommendations\Tests\Integration\Core\BoxSettingsStorage)
+ [x] The validator is registered for writes
+ [x] After the migration rows without box settings read null
+ [x] An admin api write without name and image is rejected
+ [x] An admin api write with an unknown part is rejected
+ [x] An invalid patch of an existing row is rejected and changes nothing
+ [x] A sync api write is validated too
+ [x] A valid write is stored and read without an additional query
+ [x] A write of only the box settings invalidates the placement
+ [x] A system context write is not validated
+
+Cache Invalidation (Mn\Recommendations\Tests\Integration\Core\CacheInvalidation)
+ [x] Setup heading and placement writes
+ [x] Assignment writes
+
+Cached Page (Mn\Recommendations\Tests\Integration\Storefront\CachedPage)
+ [x] Changing the setup invalidates the cached product page
+ [x] Shopper specific setup is a placeholder and empty result leaves no markup
+
+Cart Placement Storefront (Mn\Recommendations\Tests\Integration\Placement\Cart\CartPlacementStorefront)
+ [x] Cart page shows recommendations in the active channel only
+ [x] Offcanvas cart shows recommendations when active
+ [x] Cart placement does not show on the confirm page
+ [x] Confirm page shows recommendations when checkout is active
+ [x] Empty result renders nothing
+
+Cms Element (Mn\Recommendations\Tests\Integration\StoreApi\CmsElement)
+ [x] Product page carries assigned setups as tabs and defers recently viewed
+ [x] Fixed element on a category carries its products
+ [x] Items carry store api products and no setup entity fields
+
+Compact Prices (Mn\Recommendations\Tests\Integration\CrossCutting\CompactPrices)
+ [x] Compact boxes show the same price markup as full boxes
+
+Consent (Mn\Recommendations\Tests\Integration\StoreApi\Consent)
+ [x] Guest without statement with consent and after withdrawal
+ [x] Customer withdrawal deletes the stored list and statistics consent links the customer
+
+Customer Group Prices (Mn\Recommendations\Tests\Integration\CrossCutting\CustomerGroupPrices)
+ [x] A customer group with special prices gets them on recommended products with data set "ruleBased"
+ [x] A customer group with special prices gets them on recommended products with data set "alsoBought"
+ [x] A customer group with special prices gets them on recommended products with data set "recentlyViewed"
+
+Effective Assignment (Mn\Recommendations\Tests\Integration\Assignment\EffectiveAssignment)
+ [x] Endpoint and resolver agree with data set "R13: product in a subcategory of Shirts uses S"
+ [x] Endpoint and resolver agree with data set "no assignment"
+ [x] Endpoint and resolver agree with data set "main category for the channel wins over the SEO choice"
+ [x] Endpoint and resolver agree with data set "R14: own U replaces S"
+ [x] Endpoint and resolver agree with data set "R14: T on Polo wins for Polo products"
+ [x] Endpoint and resolver agree with data set "R13: product in Shirts uses S"
+ [x] Endpoint and resolver agree with data set "variant without own setting uses its parent"
+ [x] Without main category shopwares seo category is used
+ [x] Invalid and unknown ids
+
+Effective Assignment Edge Cases (Mn\Recommendations\Tests\Integration\CrossCutting\EffectiveAssignmentEdgeCases)
+ [x] A product visible nowhere shows its own and its parents setups
+ [x] Uppercase ids are accepted
+
+Element Box Settings (Mn\Recommendations\Tests\Integration\Storefront\ElementBoxSettings)
+ [x] Elements rendered into the page show their own settings
+ [x] Placeholder elements carry their own settings to the widget
+
+Element Tabs (Mn\Recommendations\Tests\Integration\Storefront\ElementTabs)
+ [x] Assigned setups as tabs in assignment order
+ [x] One setup or fixed source has no tabs
+
+Events Report (Mn\Recommendations\Tests\Integration\StoreApi\EventsReport)
+ [x] Reports count in the channel with counting on and not in the one with counting off
+ [x] A crawler user agent is not counted
+ [x] A report through the administrations sales channel proxy is not counted
+ [x] Invalid and oversized reports are dropped with 204
+ [x] A report over the flood window of the token is dropped whole
+
+Example Placement Box Settings (Mn\Recommendations\Tests\Integration\Placement\ExamplePlacementBoxSettings)
+ [x] Box settings of the example placement apply on the finish page
+
+Example Placement Store Api (Mn\Recommendations\Tests\Integration\StoreApi\ExamplePlacementStoreApi)
+ [x] The example placement is reachable
+
+Example Placement Tracking (Mn\Recommendations\Tests\Integration\Placement\ExamplePlacementTracking)
+ [x] Counts of the example placement are stored under its name
+
+First Release Setups (Mn\Recommendations\Tests\Integration\Regression\FirstReleaseSetups)
+ [x] First release setups show the same products with an iteration 2 type registered
+
+Foundation (Mn\Recommendations\Tests\Integration\Foundation\Foundation)
+ [x] All tables exist with their foreign keys
+ [x] Setups assignments and placement settings through the admin api
+ [x] Deleting a setup removes its assignments
+
+Guide Examples (Mn\Recommendations\Tests\Integration\StoreApi\GuideExamples)
+ [x] Every example of the guide matches the api
+
+Hard Rules Matrix (Mn\Recommendations\Tests\Integration\CrossCutting\HardRulesMatrix)
+ [x] Only active visible other products are shown with data set "ruleBased × mn-recommendations"
+ [x] Only active visible other products are shown with data set "alsoBought × mn-recommendations"
+ [x] Only active visible other products are shown with data set "ruleBased × checkout"
+ [x] Only active visible other products are shown with data set "ruleBased × cart"
+ [x] Only active visible other products are shown with data set "alsoBought × offcanvasCart"
+ [x] Only active visible other products are shown with data set "recentlyViewed × checkout"
+ [x] Only active visible other products are shown with data set "alsoBought × cart"
+ [x] Only active visible other products are shown with data set "ruleBased × offcanvasCart"
+ [x] Only active visible other products are shown with data set "recentlyViewed × mn-recommendations"
+ [x] Only active visible other products are shown with data set "recentlyViewed × offcanvasCart"
+ [x] Only active visible other products are shown with data set "alsoBought × checkout"
+ [x] Only active visible other products are shown with data set "recentlyViewed × cart"
+ [x] Only active visible other products are shown with data set "recentlyViewed × autoRecentlyViewed"
+ [x] The automatic block shows nothing for a setup of another type
+ [x] Recently viewed does not show a sibling variant of the current one
+
+Monthly Statistics (Mn\Recommendations\Tests\Integration\Tracking\MonthlyStatistics)
+ [x] Monthly totals give the daily response and include late beacons after the nightly run
+
+Multi Channel (Mn\Recommendations\Tests\Integration\CrossCutting\MultiChannel)
+ [x] The setup shows each channels language currency and visibility
+
+Open Api Schema (Mn\Recommendations\Tests\Integration\StoreApi\OpenApiSchema)
+ [x] Every route is in the generated store api reference and the router
+
+Order Attribution (Mn\Recommendations\Tests\Integration\Tracking\OrderAttribution)
+ [x] A variant ordered in the same visit without consent is attributed to the clicked setup and page
+ [x] Without consent an entry two days old is not attributed
+ [x] With consent an entry six days old is attributed
+ [x] With consent an entry eight days old is not attributed
+ [x] The most recent interaction wins
+ [x] An entry of a deleted setup is skipped and the older valid entry wins
+ [x] The entry age is measured on the shoppers clock
+ [x] An order placed outside the storefront is not attributed
+ [x] A line of a product never interacted with gets no origin
+ [x] The raw cookie header is read not the decoded value
+ [x] A line in a foreign currency stores its gross total and the factor
+ [x] A net price order stores the gross line total
+ [x] A broken cookie does not fail the order
+ [x] A database failure does not fail the order
+ [x] Nothing is stored when counting is off for the sales channel
+
+Outage Cache (Mn\Recommendations\Tests\Integration\OpenSearch\OutageCache)
+ [x] A storefront product page with an outage emptied element is not stored
+ [x] A store api product response with an outage emptied element is not stored
+
+Placement Route (Mn\Recommendations\Tests\Integration\StoreApi\PlacementRoute)
+ [x] R 2 the cart placement follows the settings of the sales channel and the cart
+ [x] R 6 german heading compact boxes without price and the counting flag
+ [x] R 7 errors and empty results
+ [x] R 18 two shoppers in sequence get their own results and nothing is cached
+ [x] R 18 two guests in sequence get their own history
+
+Price Rule Scope (Mn\Recommendations\Tests\Integration\Type\RuleBased\PriceRuleScope)
+ [x] Without the price rule the list prices count
+ [x] Many other rules and the price rule not first
+ [x] A price rule behind cores cut off stays ignored
+ [x] The rule ids are restored when the search throws
+
+Purge Statistics (Mn\Recommendations\Tests\Integration\Tracking\PurgeStatistics)
+ [x] Deletes totals older than 13 months and keeps order line origins
+ [x] Purges the monthly totals of months that are not kept completely
+
+Recently Viewed Login (Mn\Recommendations\Tests\Integration\StoreApi\RecentlyViewedLogin)
+ [x] Guest views merge into the customers list on every token and in the storefront
+ [x] Login carries consent and origins and links the customer only with statistics consent
+ [x] A guest account keeps its list on the new token and is never linked
+
+Recently Viewed Route (Mn\Recommendations\Tests\Integration\StoreApi\RecentlyViewedRoute)
+ [x] Twenty newest without old offline and current products and empty after clear
+ [x] Error cases with data set "record: productId that is not a string"
+ [x] Error cases with data set "read: malformed productId"
+ [x] Error cases with data set "clear without consent"
+ [x] Error cases with data set "read: unknown productId"
+ [x] Error cases with data set "record: malformed productId"
+ [x] Error cases with data set "read: productId that is not a string"
+ [x] Error cases with data set "record: no body"
+
+Recently Viewed Storefront (Mn\Recommendations\Tests\Integration\Type\RecentlyViewed\RecentlyViewedStorefront)
+ [x] Consent entry in english and german
+ [x] Guest without consent gets nothing recorded
+ [x] Guest history is newest first and unavailable products disappear
+ [x] Delete expires the guest cookie
+ [x] Login merges the guest list records for the customer and delete clears it
+ [x] Store record upserts one row and trims
+ [x] Purge task deletes rows and store api sessions older than thirty days
+
+Recommendation Pipeline (Mn\Recommendations\Tests\Integration\Core\RecommendationPipeline)
+ [x] Returns only active visible products with customer group prices
+ [x] The container wires the pipeline
+
+Registry Endpoint (Mn\Recommendations\Tests\Integration\Core\RegistryEndpoint)
+ [x] The types endpoint lists the registered types
+ [x] The placements endpoint lists the registered placements
+ [x] The endpoints need authentication
+
+Resolve Many Parity (Mn\Recommendations\Tests\Integration\Assignment\ResolveManyParity)
+ [x] The picked category equals shopwares seo category
+ [x] Resolve many equals resolve
+
+Rule Based Parity (Mn\Recommendations\Tests\Integration\OpenSearch\RuleBasedParity)
+ [x] Same category including a subcategory
+ [x] Same manufacturer
+ [x] Shared property as property and as variant option
+ [x] Price range with a customer group price on the source
+ [x] Cheaper only
+ [x] More expensive only
+ [x] A candidate priced exactly at the bounds
+ [x] More than 100 rules with the price rule behind position 100
+ [x] Same tag
+ [x] All five rules combined
+ [x] A cart with three sources interleaves
+ [x] Price range in a cart with several sources and more than 100 rules
+ [x] Exclusion of the source variant family
+ [x] Exclusion of the current product variant family
+ [x] Exclusion of products in the cart
+ [x] Exclusion of out of stock products
+ [x] Max products
+ [x] Tie exception a equally selling variant products
+ [x] Tie exception b numbers with punctuation or non ascii letters with data set "non-ASCII letter"
+ [x] Tie exception b numbers with punctuation or non ascii letters with data set "punctuation"
+ [x] Tie exception c the representative of a variant family
+
+Rule Based Type (Mn\Recommendations\Tests\Integration\Type\RuleBased\RuleBasedType)
+ [x] The type is registered
+ [x] Rules with data set "all five rules"
+ [x] Rules with data set "shared property: material"
+ [x] Rules with data set "shared property of a parent uses its variants' options"
+ [x] Rules with data set "shared property: colour on a red product"
+ [x] Rules with data set "same tag"
+ [x] Rules with data set "same manufacturer + cheaper only"
+ [x] Rules with data set "same manufacturer + price ±20 %"
+ [x] Rules with data set "a source without tags matches nothing for same tag"
+ [x] Rules with data set "same category, including subcategories"
+ [x] Rules with data set "a variant source excludes its parent and sibling variants"
+ [x] Rules with data set "same manufacturer"
+ [x] Rules with data set "same manufacturer + more expensive only"
+ [x] Price range alone
+ [x] A customer group price of the source moves the price range
+ [x] Several sources interleave round robin
+
+Setup Config Validation (Mn\Recommendations\Tests\Integration\Core\SetupConfigValidation)
+ [x] The validator is registered for writes
+ [x] An unknown type is rejected on insert
+ [x] An invalid config is rejected and a valid one stored
+ [x] Partial updates are validated with the stored type
+ [x] The sync api is validated
+ [x] A sync upsert with only the config is validated with the stored type
+
+Setup Heading Translation (Mn\Recommendations\Tests\Integration\Core\SetupHeadingTranslation)
+ [x] The subscriber is registered
+ [x] A heading saved only in german is read in german and shown in a german channel
+ [x] Every write path gets the default row
+ [x] An existing default heading is kept
+ [x] The migration repairs existing setups and leaves others unchanged
+
+Setup Route (Mn\Recommendations\Tests\Integration\StoreApi\SetupRoute)
+ [x] R 1 the route equals the pipeline call of the element for a customer with group prices and a cart
+ [x] R 1 a recently viewed setup without a product answers 200
+ [x] R 5 products have the keys of the store api product list and no html
+ [x] R 7 errors and empty results
+
+Stale Index (Mn\Recommendations\Tests\Integration\OpenSearch\StaleIndex)
+ [x] A product changed while the index is stale is not recommended with data set "invisible in the sales channel"
+ [x] A product changed while the index is stale is not recommended with data set "inactive"
+ [x] A product changed while the index is stale is not recommended with data set "deleted (offline)"
+ [x] A product changed while the index is stale is not recommended with data set "out of stock with the exclusion"
+ [x] A change reaches recommendations together with the listing with data set "new product"
+ [x] A change reaches recommendations together with the listing with data set "property"
+ [x] A change reaches recommendations together with the listing with data set "category"
+ [x] A change reaches recommendations together with the listing with data set "price"
+
+Statistics Api (Mn\Recommendations\Tests\Integration\Tracking\StatisticsApi)
+ [x] The statistics response with uppercase ids and a period beyond the retention window
+ [x] Invalid filters are rejected
+ [x] The setup summary sums the last 30 days of all channels
+ [x] The order endpoint returns only attributed lines also of old orders
+
+Statistics Reader (Mn\Recommendations\Tests\Integration\Tracking\StatisticsReader)
+ [x] Revenue is in the default currency and cancelled orders drop out until reopened
+ [x] The channel and period filters apply to tables and series
+ [x] A split series shows the top ten and sums up the rest as others
+ [x] A deleted setup keeps its figures with a marker and its last name
+
+Surfaces (Mn\Recommendations\Tests\Integration\OpenSearch\Surfaces)
+ [x] The surface searches in open search and cores switch moves it to the database with data set "Store API placement route (cart)"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "cart"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "assigned tabs"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "also-bought fallback"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "fixed setup (element on a product page)"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "checkout confirm"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "off-canvas cart"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "assigned setup"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "Store API setup route"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "Store API assigned route"
+ [x] The surface searches in open search and cores switch moves it to the database with data set "example placement"
+ [x] Cores configuration switch alone sends the searches to the database
+ [x] The recorder filters on the rule based candidate title
+
+Tracking Endpoint (Mn\Recommendations\Tests\Integration\Tracking\TrackingEndpoint)
+ [x] Two beacons of one day add up in one row with only dimensions and counters
+ [x] Crawlers and an empty user agent are not counted
+ [x] Unknown placements and unknown setups are dropped
+ [x] Malformed and oversized bodies give 204 without errors
+ [x] Nothing is stored when counting is off for the sales channel
+
+Tracking Migration (Mn\Recommendations\Tests\Integration\Tracking\TrackingMigration)
+ [x] Viewer roles gain the statistics privilege others stay unchanged
+
+Tracking Mount (Mn\Recommendations\Tests\Integration\Storefront\TrackingMount)
+ [x] Cached product and category pages carry the mount with their page type
+ [x] Saving the setting reaches pages cached before
+
+Variant Family (Mn\Recommendations\Tests\Integration\Core\VariantFamily)
+ [x] The variant family of the current product is never recommended
+
+Widget Route (Mn\Recommendations\Tests\Integration\Storefront\WidgetRoute)
+ [x] Empty result answers 204 without caching
+ [x] Result answers the component without caching
+ [x] Current product is not recommended
+ [x] Placement uses the configured setup not the query
+ [x] Placement without setting and invalid input answer 204
+ [x] Element box settings from the query
+ [x] Invalid box query values fall back safely
+ [x] Placement ignores box settings from the query
+ [x] Variant page excludes the parent and sibling variants
+

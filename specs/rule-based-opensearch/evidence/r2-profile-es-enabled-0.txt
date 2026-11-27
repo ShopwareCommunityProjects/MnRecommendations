@@ -1,0 +1,12 @@
+[09:26:56] Search engine: SHOPWARE_ES_ENABLED=0, SHOPWARE_ES_THROW_EXCEPTION=0, OpenSearch -; 2 CPUs
+[09:26:56] Preparing sessions
+[09:26:59] pdp-ruleBased-fixed: product page, element with a fixed ruleBased setup (rendered directly)
+[09:27:02]   without 176.3 ms, with 202.2 ms, delta 25.9 ms, 8 products rendered | queries 105 -> 123 (plugin 12, 3.7 ms SQL; candidate queries 0 -> 1)
+[09:27:02] cart-ruleBased: cart page, 10 products, placement cart = ruleBased (10 searches)
+[09:27:09]   without 376.3 ms, with 468.7 ms, delta 92.4 ms, 8 products rendered | queries 114 -> 195 (plugin 20, 11.1 ms SQL; candidate queries 0 -> 10)
+[09:27:09] Restored the sales channel's tracking setting (not set).
+[09:27:09] Restored 1 placement setting(s) of the sales channel.
+
+case                            without       with      delta     limit result
+pdp-ruleBased-fixed             176.3ms    202.2ms     25.9ms      +100   pass
+cart-ruleBased                  376.3ms    468.7ms     92.4ms      +100   pass

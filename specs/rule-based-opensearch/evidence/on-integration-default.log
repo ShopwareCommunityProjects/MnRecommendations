@@ -1,0 +1,22 @@
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.35
+Configuration: /var/www/html/custom/plugins/MnRecommendations/phpunit.xml.dist
+
+....................................................S..........  63 / 310 ( 20%)
+...........................................................D..D 126 / 310 ( 40%)
+............................................................... 189 / 310 ( 60%)
+..GuideExamplesTest: ran 20 examples, 20 mn-example markers in /var/www/html/custom/plugins/MnRecommendations/docs/store-api.md
+............................................................. 252 / 310 ( 81%)
+..........................................................      310 / 310 (100%)
+
+Time: 03:03.887, Memory: 298.00 MB
+
+There was 1 skipped test:
+
+1) Mn\Recommendations\Tests\Integration\CrossCutting\BoxSettingsQueryCountTest::testTimingIsRecorded
+Informational timing: set MN_RECOMMENDATIONS_TIMING=1 (prod-like: APP_ENV=prod after cache:clear).
+
+OK, but there were issues!
+Tests: 310, Assertions: 5896, Deprecations: 1, Skipped: 1.
+exit=0

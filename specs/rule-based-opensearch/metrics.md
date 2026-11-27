@@ -22,6 +22,7 @@ Written during the flow. Read by /retro and /evolve.
 | T10 | 1 (APPROVED; 2 wording fixes in the test docblock/message applied after approval) | no | no | no |
 | T12 | 2 | no | no | yes (approved exception: one caching bullet in docs/store-api.md) |
 | T11 | 2 | no | yes: outage script extras (`--app-env=prod`, `recover`, before/after phases, query counts, layout snapshot) | no |
+| T13 | 1 (APPROVED; 5 minor wording fixes applied after approval) | no | minor: extra OpenSearch off/on cycle for seeding; R2/R7 env change by hand with hash-checked restore | no |
 
 ## Outcome
 - Acceptance criteria met first time:

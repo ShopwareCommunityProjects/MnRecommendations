@@ -1,0 +1,18 @@
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.35
+Configuration: /var/www/html/custom/plugins/MnRecommendations/phpunit.xml.dist
+Random Seed:   1795770803
+
+...DD..GuideExamplesTest: ran 20 examples, 20 mn-example markers in /var/www/html/custom/plugins/MnRecommendations/docs/store-api.md
+........................................................  63 / 310 ( 20%)
+............................................................... 126 / 310 ( 40%)
+............................................................... 189 / 310 ( 60%)
+...................S........................................... 252 / 310 ( 81%)
+..........................................................      310 / 310 (100%)
+
+Time: 02:59.694, Memory: 288.00 MB
+
+OK, but there were issues!
+Tests: 310, Assertions: 5896, Deprecations: 1, Skipped: 1.
+exit=0

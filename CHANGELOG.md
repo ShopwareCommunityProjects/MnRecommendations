@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- To be completed before the release.
+
 ## 0.6.0
 
 - **Rule-based recommendations through OpenSearch:** whenever Shopware searches storefront products in OpenSearch (`SHOPWARE_ES_ENABLED`), rule-based recommendations find their products there too: in the element, the cart, off-canvas cart and checkout placements, placements of other extensions, the *customers also bought* fallback and the Store API. There is no setting; without OpenSearch nothing changes. Measured on 50,000 products: a rule-based placement with a price range adds +65.7 to +79.1 ms to the cart pages and the Store API cart placement with OpenSearch, more than +200 ms without it (`docs/performance.md`).

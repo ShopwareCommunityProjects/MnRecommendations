@@ -1,14 +1,20 @@
 {
-    "name": "mn/recommendations",
+    "name": "mnaczenski/recommendations",
     "description": "Recommendations - reusable product recommendation setups (recently viewed, customers also bought, rule-based) for product pages, listings, cart and checkout",
     "type": "shopware-platform-plugin",
-    "version": "0.6.0",
+    "version": "1.0.0",
     "license": "MIT",
+    "homepage": "https://github.com/mnaczenski/MnRecommendations",
     "authors": [
         {
-            "name": "mn"
+            "name": "Moritz Naczenski"
         }
     ],
+    "support": {
+        "issues": "https://github.com/mnaczenski/MnRecommendations/issues",
+        "source": "https://github.com/mnaczenski/MnRecommendations",
+        "security": "https://github.com/mnaczenski/MnRecommendations/security/policy"
+    },
     "require": {
         "php": ">=8.2",
         "shopware/core": "~6.7.14",

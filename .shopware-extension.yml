@@ -1,5 +1,5 @@
 # shopware-cli configuration of the extension (schema: build.zip.*)
-# Used by `shopware-cli extension package` in the release job of .github/workflows/tests.yml.
+# Used by `shopware-cli extension package` in CI (.github/workflows/tests.yml).
 build:
     zip:
         assets:
@@ -13,8 +13,11 @@ build:
                     - specs
                     - knowledge
                     - docs/system
+                    # also covers tests/release (release tooling)
                     - tests
                     - examples
                     - CLAUDE.md
+                    - CONTRIBUTING.md
+                    - RELEASING.md
                     - phpstan.neon.dist
                     - phpunit.xml.dist

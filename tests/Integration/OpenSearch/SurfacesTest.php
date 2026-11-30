@@ -684,13 +684,14 @@ class SurfacesTest extends OpenSearchTestCase
         $this->prepared = true;
         $this->manufacturerId = $this->own('product_manufacturer', ['name' => 'MN-REC OS surfaces']);
         // the same-category rule uses the source's main category in the channel: a category of the channel's
-        // navigation tree (the headless channel shares it), hidden from the menu
+        // navigation tree (the headless channel shares it), visible in the menu: before 6.7.16 Shopware never
+        // picks a hidden category as a product's SEO category, so the rule would find nothing on 6.7.14
         $navigationId = static::connection()->fetchOne(
             'SELECT LOWER(HEX(navigation_category_id)) FROM sales_channel WHERE id = :id',
             ['id' => Uuid::fromHexToBytes(static::salesChannelId())],
         );
         static::assertIsString($navigationId);
-        $this->categoryId = $this->own('category', ['name' => 'MN-REC OS surfaces', 'parentId' => $navigationId, 'active' => true, 'visible' => false]);
+        $this->categoryId = $this->own('category', ['name' => 'MN-REC OS surfaces', 'parentId' => $navigationId, 'active' => true, 'visible' => true]);
         $this->source = $this->createProduct('S', 5);
         $this->candidates = [$this->createProduct('C1', 30), $this->createProduct('C2', 20), $this->createProduct('C3', 10)];
         $this->setupId = $this->ruleBasedSetup('MN-REC OS surfaces', [['type' => 'sameManufacturer'], ['type' => 'sameCategory']]);

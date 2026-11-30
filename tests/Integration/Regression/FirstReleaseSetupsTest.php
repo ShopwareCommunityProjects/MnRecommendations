@@ -238,7 +238,9 @@ class FirstReleaseSetupsTest extends IntegrationTestCase
             ['id' => self::id('manufacturer', 'N'), 'name' => 'MN-REC regression N'],
         ], $context);
         static::repository('tag')->create([['id' => self::id('tag', 'T'), 'name' => 'MN-REC regression T']], $context);
-        static::repository('category')->create([['id' => self::id('category', 'C'), 'name' => 'MN-REC regression category', 'parentId' => $root, 'active' => true, 'visible' => false]], $context);
+        // visible in the navigation: before 6.7.16 Shopware never picks a hidden category as a product's
+        // SEO category, so the same-category rule would find nothing for SOURCE on 6.7.14
+        static::repository('category')->create([['id' => self::id('category', 'C'), 'name' => 'MN-REC regression category', 'parentId' => $root, 'active' => true, 'visible' => true]], $context);
         static::repository('property_group')->create([[
             'id' => self::id('property-group', 'colour'),
             'name' => 'MN-REC regression colour',

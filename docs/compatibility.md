@@ -8,9 +8,9 @@ Recommendations is a reference plugin and a foundation: it shows how a Shopware 
 
 - **From 1.0.0 on, the public API below only changes incompatibly in a new major version.** Patch and minor versions never remove or incompatibly change anything listed here (see [Versions](#versions)).
 - **Deprecation first:** anything a major version removes or changes incompatibly is first marked `@deprecated` (for things that aren't PHP: named as deprecated in this file) in a minor version released before that major version, with the replacement named in the docblock and the changelog.
-- **Support period:** 1.x receives bug and security fixes for 12 months after 2.0.0 is released.
+- **Support period:** 1.x receives bug and security fixes for 12 months after 2.0.0 is released, on a best-effort basis (no guarantee that a problem is fixed, nor when).
 - **Everything not listed here is internal** and may change in any version, also in a patch version.
-- **Support** (answers to questions and bug reports) is best effort, without a guaranteed response time; this applies to support only, not to the promise above. This is not a warranty; the licence is MIT.
+- **Support and fixes** (answers to questions, bug reports, bug and security fixes) are best effort, without a guaranteed response time or fix; this applies to support and fixes only, not to the API promise above. This is not a warranty; the licence is MIT.
 
 The public API was reviewed once before 1.0.0; every change from that review is named in the changelog (1.0.0).
 
@@ -163,7 +163,7 @@ The only public addition in 0.6.0 is the promise of the rule-based candidate cri
 - **Patch (1.0.x):** bug fixes only.
 - **Minor (1.x):** new features, new types, placements and extension points, new config versions. Nothing public is removed or changed incompatibly, and setups merchandisers created keep showing what they showed (a type never reinterprets a stored config).
 - **Major (2.0):** may remove or change public API. Anything removed or changed incompatibly is first marked `@deprecated` in an earlier minor version, with the replacement named in the docblock and the changelog.
-- **Support period:** after 2.0.0 is released, 1.x receives bug and security fixes for 12 months.
+- **Support period:** after 2.0.0 is released, 1.x receives bug and security fixes for 12 months, on a best-effort basis (no guarantee that a problem is fixed, nor when).
 
 New methods are not added to the public interfaces in minor versions; a new capability gets a new, optional interface instead.
 

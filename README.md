@@ -229,7 +229,7 @@ Shops with their own frontend on the Store API get the whole extension through S
 
 - **Support:** best effort, no guaranteed response time. Questions and bugs: [GitHub issues](https://github.com/ShopwareCommunityProjects/MnRecommendations/issues). Security problems: never in an issue; report them privately as described in [SECURITY.md](SECURITY.md).
 - **Versioning:** [semantic versioning](https://semver.org) for the public API listed in the [compatibility policy](docs/compatibility.md). From 1.0.0 the public API only changes incompatibly in a new major version, and what will be removed is deprecated at least one minor version before. Everything not listed there is internal and may change in any version.
-- **Support period:** 1.x receives bug and security fixes for 12 months after 2.0.0 is released.
+- **Support period:** 1.x receives bug and security fixes for 12 months after 2.0.0 is released, on a best-effort basis (no guarantee that a problem is fixed, nor when).
 - **Shopware versions:** 6.7.14 and newer 6.7 releases; tested in CI on 6.7.14 and the newest 6.7. Raising the minimum Shopware version is announced in the changelog.
 - **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 

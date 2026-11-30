@@ -123,6 +123,9 @@ jobs:
                   extensionName: MnRecommendations
                   shopwareVersion: ${{ matrix.shopware }}
                   install: true
+                  # builds the storefront and assigns the Storefront theme to the sales channel, as in a real
+                  # shop (and the box baselines' fingerprint); without it the channel has no theme at all
+                  install-storefront: true
                   # older releases may have known vulnerabilities; fine for a throwaway test shop
                   allow-insecure-versions: true
 
@@ -189,7 +192,8 @@ jobs:
               run: ../../../vendor/bin/phpunit --testsuite integration --display-skipped --display-incomplete --log-junit "$RUNNER_TEMP/junit-integration.xml"
 
             # Allowed: the opt-in timing case, the OpenSearch suites (OpenSearch is off here), and the
-            # box baselines on legs that don't require them. Anything else skipped fails the job.
+            # box baselines on legs that don't require them (BoxBaselineTest and BoxSettingsPlacementTest,
+            # which compares against the same fixtures). Anything else skipped fails the job.
             - name: No unexpected skips
               env:
                   BASELINES: ${{ matrix.baselines }}
@@ -199,7 +203,10 @@ jobs:
                       --allow 'Mn\Recommendations\Tests\Integration\OpenSearch\*'
                   )
                   if [ "$BASELINES" != true ]; then
-                      allow+=(--allow 'Mn\Recommendations\Tests\Integration\Regression\BoxBaselineTest::*')
+                      allow+=(
+                          --allow 'Mn\Recommendations\Tests\Integration\Regression\BoxBaselineTest::*'
+                          --allow 'Mn\Recommendations\Tests\Integration\Placement\BoxSettingsPlacementTest::*'
+                      )
                   fi
                   php custom/plugins/MnRecommendations/tests/ci/check-skips.php "$RUNNER_TEMP/junit-integration.xml" --min-tests 300 "${allow[@]}"
 
@@ -250,6 +257,9 @@ jobs:
                   extensionName: MnRecommendations
                   shopwareVersion: ${{ matrix.shopware }}
                   install: true
+                  # builds the storefront and assigns the Storefront theme to the sales channel, as in a real
+                  # shop (and the box baselines' fingerprint); without it the channel has no theme at all
+                  install-storefront: true
                   # older releases may have known vulnerabilities; fine for a throwaway test shop
                   allow-insecure-versions: true
 
@@ -316,13 +326,15 @@ jobs:
               working-directory: custom/plugins/MnRecommendations
               run: ../../../vendor/bin/phpunit --testsuite integration --display-skipped --display-incomplete --log-junit "$RUNNER_TEMP/junit-integration-opensearch.xml"
 
-            # Allowed: the opt-in timing case and the box baselines (not required in this job).
+            # Allowed: the opt-in timing case and the box baselines (not required in this job), including
+            # BoxSettingsPlacementTest, which compares against the same fixtures.
             # A skipped OpenSearch test fails the job (and fails the test itself, see the env above).
             - name: No unexpected skips
               run: |
                   php custom/plugins/MnRecommendations/tests/ci/check-skips.php "$RUNNER_TEMP/junit-integration-opensearch.xml" --min-tests 300 \
                       --allow 'Mn\Recommendations\Tests\Integration\CrossCutting\BoxSettingsQueryCountTest::testTimingIsRecorded' \
-                      --allow 'Mn\Recommendations\Tests\Integration\Regression\BoxBaselineTest::*'
+                      --allow 'Mn\Recommendations\Tests\Integration\Regression\BoxBaselineTest::*' \
+                      --allow 'Mn\Recommendations\Tests\Integration\Placement\BoxSettingsPlacementTest::*'
 
             - name: Keep the JUnit report
               if: ${{ always() }}

@@ -21,6 +21,7 @@ Written during the flow. Read by /retro and /evolve.
 | T7b (added) | 0 (no reviewer by sizing rule: small, both legs verified with break runs; orchestrator checked the diff) | no | added task | no (CLAUDE.md rows applied by the orchestrator after the agent declined) |
 | T8 | 1 (APPROVED; 3 non-blocking findings: stale control rule and rules-retention wording in RELEASING.md → T9, one ungrammatical replacement in old history only) | no | minor: the positive-control neutral rule `FEAT-0010` now matches RELEASING.md and tests/release (allowed-paths fail), so an allowed-path token was used; filter-repo from a system install, not a venv; rule files deleted from scratch instead of kept in the backup; `user.name` set locally as well | no |
 | T9 part 1 (CI fixes) | 0 (no reviewer: test and CI fixes, each reproduced or break-run locally where possible; owner pushes, CI confirms) | no | minor: first public CI run red in 5 jobs: 1 CI-kernel timing race (query counts), 2 core differences 6.7.14 vs 6.7.16 in test data (storefrontUrl check, hidden SEO categories), 1 CI shop without theme, 1 allow-list gap; no plugin bug; RELEASING.md follow-up from T8 done | no |
+| T9b (added) | 0 (no reviewer by sizing rule: URL and docs changes, read-only GitHub checks; orchestrator checks the diff) | no | minor: owner made the repository public mid-task (Q1 answered); Q2 and Q3 stay pending, so T9b stays `todo`; organisation guidance found that conflicts with SECURITY.md's channel | no |
 
 ## Outcome
 - Acceptance criteria met first time:

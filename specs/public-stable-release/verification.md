@@ -72,3 +72,12 @@ Run `46391334499` for `0f2c4e7` (`gh run view`, read-only). Resolved versions: 6
 **RELEASING.md (T8 follow-up, `3a03c6c`):** step 4a describes the control token by its property (only allowed paths, at least one message, picked at run time, checked across the history); step 3 says rules and mailmap are deleted after the evidence commit and regenerated from the term list for a second rewrite.
 
 Still open in T9: green CI for the pushed fixes, gate checklist ticked for R1–R7, tag and tag-check, Packagist 1.0.0, Packagist install in a throwaway shop, R1–R13 summary.
+
+## T9b: repository moved to ShopwareCommunityProjects (2026-11-30)
+
+The owner transferred the repository to `https://github.com/ShopwareCommunityProjects/MnRecommendations` and made it public the same day. Read-only checks (owner, visibility, default branch, `main` = `bfdcb94` = local `origin/main`, Actions, vulnerability reporting, branch protection, organisation settings readable with the token): `evidence/move.md`.
+
+- **URL convention (LRN-0012), re-checked:** the new URL is in `composer.json` (`homepage`, `support.issues`, `support.source`, `support.security`), README *Support*, SECURITY.md, CONTRIBUTING.md and RELEASING.md section 4; `git grep` finds the old URL only in this feature's specs (historical answers, the 2026-11-27 gate line above, T9b's own task text) and `.drafts/`. CHANGELOG 1.0.0 and `.github/workflows/tests.yml` name no repository URL (no change). The cross-task conventions line of the 2026-11-27 gate above stays as written.
+- `composer validate --strict --no-check-version` (throwaway `composer:2`, read-only mount): valid. The four new URLs answer HTTP 200 (repository public).
+- `check-terms.py files`, `history`, `objects`, `idents --expect m.naczenski@shopware.com`: exit 0 after T9b's commits.
+- **Open (owner):** package name confirmation; security channel (private vulnerability reporting is disabled, SECURITY.md relies on it; the organisation's guidance names Shopware's form); licence/CLA, commit-title and tag rules; `git remote set-url origin git@github.com:ShopwareCommunityProjects/MnRecommendations.git`; then the next push, whose CI run must start in the new place with the integration jobs running to completion (results handled by T9).

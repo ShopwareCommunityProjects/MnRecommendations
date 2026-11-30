@@ -204,8 +204,11 @@ class BoxSettingsQueryCountTest extends CrossCuttingTestCase
     {
         $counts = ['without' => [], 'with' => []];
         foreach ([false, true, false, true] as $compact) {
-            $this->assertState($label, $place($compact)(), $compact);
+            $warmUp = $place($compact);
+            self::settleCacheInvalidations();
+            $this->assertState($label, $warmUp(), $compact);
             $request = $place($compact);
+            self::settleCacheInvalidations();
             $overhead = $this->counterOverhead();
             $before = $this->questions();
             $response = $request();
@@ -273,6 +276,23 @@ class BoxSettingsQueryCountTest extends CrossCuttingTestCase
         }
 
         return $response;
+    }
+
+    /**
+     * Waits until every cache invalidation made so far is visible to the next
+     * request. Symfony's TagAwareAdapter (Shopware's object cache) trusts the
+     * tag versions it read within the last 0.15 s (knownTagVersionsTtl). With
+     * immediate invalidation (APP_ENV=test, as in CI: `delay_enabled: false`)
+     * a request right after a write (the placement row, a new product, the
+     * warm-up's own writes) reloads invalidated caches or not depending on
+     * timing: in the first public CI run two identical rounds of the same
+     * request differed by up to 15 queries. Waiting longer than that lifetime before the
+     * warm-up and before the counted request makes the count deterministic;
+     * with delayed invalidation (dev and prod default) nothing changes.
+     */
+    private static function settleCacheInvalidations(): void
+    {
+        usleep(200_000);
     }
 
     private function questions(): int

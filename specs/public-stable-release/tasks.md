@@ -16,7 +16,7 @@ Owner answers needed before start: Open questions 1, 2, 18 (T1); 5, 9 (T2); 4, 5
 | T6 | Docs for outsiders: README, data page, SECURITY, CONTRIBUTING | T1, owner OQ 3, 17 | R5, R9, R10, R11, R12 | done |
 | T7 | Local release gate and consistency check | T1–T6, owner OQ 12 | R4–R12 (local part) | done (PHPStan/unit on both throwaway legs moved to T7b) |
 | T7b | CI blockers from the local gate: lowest PHPStan constraint, unit stubs under zend.assertions=1, outage-check defaults | T7 | R6 | done |
-| T8 | History rewrite, verification, swap | T7, owner OQ 7, 8, 10, 14 | R1, R2, R3 | todo |
+| T8 | History rewrite, verification, swap | T7, owner OQ 7, 8, 10, 14 | R1, R2, R3 | done |
 | T9 | After the owner's push: public CI, tag gate, install from Packagist | T8 + owner push | R1 (re-check), R6, R8, R9, R13 | todo |
 
 Waves: **W1** T1, T2, T4 · **W2** T3, T6 (T3 holds the shop lock for its live parts; T6 needs no shop slot except unit runs) · **W3** T5 · **W4** T7 (exclusive shop slot) · **W5** T8 (exclusive repository: no other agent working) · **W6** T9 (owner pushes first).

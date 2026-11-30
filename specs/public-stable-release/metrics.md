@@ -19,6 +19,7 @@ Written during the flow. Read by /retro and /evolve.
 | T5 | 2 (plus one changelog line after approval) | no | yes: verdict "widen" added (docs-only public additions: event constructors, EffectiveAssignment factories, entity getters/setters, translation fields, JS selectors) | no |
 | T7 | 2 | no | yes: found two CI blockers → orchestrator added T7b; 6.7.14 install not possible locally (no image); whole-tree term scan left to T8 (52 known hits in older files) | yes (approved exceptions: example composer.json rename, extending.md section removal, .gitignore, test script defaults — owner decisions) |
 | T7b (added) | 0 (no reviewer by sizing rule: small, both legs verified with break runs; orchestrator checked the diff) | no | added task | no (CLAUDE.md rows applied by the orchestrator after the agent declined) |
+| T8 | 0 (no reviewer: every check is mechanical, with a positive control and a break run) | no | minor: the positive-control neutral rule `FEAT-0010` now matches RELEASING.md and tests/release (allowed-paths fail), so an allowed-path token was used; filter-repo from a system install, not a venv; rule files deleted from scratch instead of kept in the backup; `user.name` set locally as well | no |
 
 ## Outcome
 - Acceptance criteria met first time:

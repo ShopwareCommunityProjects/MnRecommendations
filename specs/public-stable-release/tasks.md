@@ -138,6 +138,7 @@ Cross-task conventions (LRN-0012): the **package name and repository URL** are o
   - After the owner tags (decided name) and Packagist updates: the tag's commit = the green commit (R8), tag-check job green; Packagist shows the package at 1.0.0 (R13).
   - Throwaway `dockware/shopware` shop: install from Packagist following only the README works (R9 final); container removed.
   - verification.md lists each AC R1–R13 with result and evidence.
+  - `RELEASING.md` corrected after T8 (added by the orchestrator from the T8 review): step 4a describes the control token by its property (occurs only under allowed paths and in at least one message, picked at run time) instead of the stale literal `FEAT-0010` rule; step 3 says the rules and mailmap are deleted after the evidence commit and regenerated from the term list if a second rewrite is needed.
 
 ## T7b: CI blockers from the local gate (added during build)
 - Goal: the first public CI run can pass: the lowest static leg and unit tests with PHP's default assertions on.

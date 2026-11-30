@@ -150,8 +150,8 @@ The repository was first created as `github.com/mnaczenski/MnRecommendations` (2
 2. **Settings** (organisation admin or repository admin):
    - *Settings → Actions → General*: actions enabled; the workflow uses third-party actions pinned to tags (see `.github/workflows/tests.yml`), so "Allow all actions" or an allow list containing them. Workflow permissions "read" are enough (the workflow writes nothing to the repository).
    - *Settings → Code security*: private vulnerability reporting is **not used** (owner decision 2026-11-30): `SECURITY.md` sends reports to Shopware's security reporting form, as the organisation's guidance says. Leave it disabled so there's only one channel.
-   - Optional, the owner's decision: branch protection or a ruleset for `main` and for tags `1.*` (who may push and tag).
-   - Organisation rules: the contribution rules are adopted (CONTRIBUTING.md, owner decision 2026-11-30); who may push and tag is the owner's decision above (`specs/public-stable-release/evidence/move.md` lists what was checked and what wasn't readable).
+   - Protection for `main` and the release tags: rulesets, created only after the release (step 12).
+   - Organisation rules: the contribution rules are adopted (CONTRIBUTING.md, owner decision 2026-11-30) (`specs/public-stable-release/evidence/move.md` lists what was checked and what wasn't readable).
 3. **Gate before the push:** section 1 rows R1–R5 and R7 hold on the local repository (`check-terms.py files`, `history`, `objects`, `idents` all exit 0).
 4. **Remote and push** (the owner; agents never change remotes): point the existing `origin` at the organisation, then push:
    ```sh
@@ -180,3 +180,15 @@ The repository was first created as `github.com/mnaczenski/MnRecommendations` (2
    The workflow's tag check (tag = `composer.json` version, changelog entry present) must pass for the tag run.
 10. **Packagist:** <https://packagist.org/packages/mnaczenski/recommendations> shows `1.0.0` (after the hook; otherwise *Update* on the package page).
 11. **Hand over to T9:** install from Packagist in a fresh Shopware 6.7 shop following only the README, and confirm repository, package and tag exist (R9, R13).
+12. **Protection rules** (owner, in the GitHub UI; agents never change GitHub settings): after the release is published and CI is green in the organisation, create two rulesets under *Settings → Rules → Rulesets* (available for public repositories on the organisation's free plan), both *Enforcement status: Active*, bypass list empty:
+    - **Branch ruleset** `main`: target the default branch (`main`); rules *Restrict deletions* and *Block force pushes*. No required reviews or pull requests (single maintainer, who pushes to `main` directly). Optional later, once CI has been green in the organisation: *Require status checks to pass* with the `tests.yml` jobs, for merging pull requests.
+    - **Tag ruleset** `release tags`: target tags, include the pattern `[0-9]*.[0-9]*.[0-9]*` (the `1.0.0` style tags the workflow's tag trigger runs on); rules *Restrict deletions* and *Restrict updates* (a published version tag never moves; Packagist and Composer lock files rely on it). Creating new tags stays allowed.
+
+    Verify (read-only):
+    ```sh
+    R=ShopwareCommunityProjects/MnRecommendations
+    gh api repos/$R/rulesets --jq '.[] | {id, name, target, enforcement}'          # two rulesets, both "active"
+    gh api repos/$R/rulesets/<id> --jq '{target, conditions, rules: [.rules[].type]}'  # per ruleset: pattern and rules
+    gh api repos/$R/rules/branches/main --jq '[.[].type]'                          # contains "deletion" and "non_fast_forward"
+    ```
+    The tag ruleset shows `target: "tag"`, the include pattern `refs/tags/[0-9]*.[0-9]*.[0-9]*` and the rules `deletion` and `update`.

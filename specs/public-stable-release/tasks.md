@@ -17,7 +17,8 @@ Owner answers needed before start: Open questions 1, 2, 18 (T1); 5, 9 (T2); 4, 5
 | T7 | Local release gate and consistency check | T1–T6, owner OQ 12 | R4–R12 (local part) | done (PHPStan/unit on both throwaway legs moved to T7b) |
 | T7b | CI blockers from the local gate: lowest PHPStan constraint, unit stubs under zend.assertions=1, outage-check defaults | T7 | R6 | done |
 | T8 | History rewrite, verification, swap | T7, owner OQ 7, 8, 10, 14 | R1, R2, R3 | done |
-| T9 | After the owner's push: public CI, tag gate, install from Packagist | T8 + owner push | R1 (re-check), R6, R8, R9, R13 | todo |
+| T9 | After the owner's push: public CI, tag gate, install from Packagist | T8 + owner push, T9b | R1 (re-check), R6, R8, R9, R13 | todo |
+| T9b | Repository moved to the ShopwareCommunityProjects organisation: check and adapt | owner (added during build) | R6, R8, R9, R11, R13 | todo |
 
 Waves: **W1** T1, T2, T4 · **W2** T3, T6 (T3 holds the shop lock for its live parts; T6 needs no shop slot except unit runs) · **W3** T5 · **W4** T7 (exclusive shop slot) · **W5** T8 (exclusive repository: no other agent working) · **W6** T9 (owner pushes first).
 
@@ -146,3 +147,22 @@ Cross-task conventions (LRN-0012): the **package name and repository URL** are o
 - Depends on: T7.
 - Requirements: R6.
 - Done when: `phpstan/phpstan` raised to the first version with 0 errors on the lowest leg; the unit suite passes with `zend.assertions=1` on 6.7.14.0 (lowest) and 6.7.16.2 (highest) in throwaway php:8.2-cli containers, PHPStan 0 errors on both; tests fixed at the stubs (no CI ini pin); outage-check/compose require `MN_SHOP_CONTAINER` like switch.sh; each fix broken once; evidence written.
+
+## T9b: Repository moved to the ShopwareCommunityProjects organisation (added during build)
+- Goal: Make sure the move of the repository from `github.com/mnaczenski/MnRecommendations` to `github.com/ShopwareCommunityProjects/MnRecommendations` (done by the owner on 2026-11-30; the repository is now **private** there) is fine for the release, and adapt what has to follow it.
+- Context: CI run 46415348948 for `bfdcb94` was cancelled by GitHub with "repository transferred"; its static, unit, JS and package jobs were green, the integration jobs never ran. Pushes to the old URL are redirected by GitHub. Files naming the old repository: `composer.json` (homepage, support), `README.md`, `RELEASING.md`, `SECURITY.md`, `CONTRIBUTING.md`, and spec/evidence files under `specs/public-stable-release/` (historical evidence stays as written).
+- Owns files: `composer.json` (homepage/support URLs only), `README.md`, `RELEASING.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md` (1.0.0 entry URLs only), `.github/workflows/tests.yml` (only if the organisation needs a change), `specs/public-stable-release/{prd.md decision log, architecture.md owner answers, verification.md, evidence/move.md}`.
+- Depends on: owner answers below.
+- Requirements: R6, R8 (CI in the new place), R9/R11 (docs point to the right repository), R13 (publish steps match the new place).
+- Owner questions to settle first (each with a proposal):
+  1. Visibility: the release needs a public repository (Packagist and outsiders can't read a private one). *Proposed:* the owner makes it public before T9 continues; until then nothing is registered on Packagist.
+  2. Package name: keep `mnaczenski/recommendations`, or a vendor matching the organisation? *Proposed:* keep `mnaczenski/recommendations` (the vendor is the maintainer, not the GitHub owner), unless the organisation has its own Packagist vendor it wants used.
+  3. Organisation rules: Actions allowed and which actions (third-party, SHA-pinned), private vulnerability reporting, who may push/tag, branch protection, licence or CLA requirements of ShopwareCommunityProjects. *Proposed:* the owner confirms; the task checks what it can read with `gh api` (read-only).
+  4. Local remote: the owner updates `origin` to the new URL (agents never change remotes).
+- Done when:
+  - Each owner question answered and recorded in the PRD decision log and architecture.md.
+  - Every current-facing file names the new repository URL (old URL only in historical evidence); `check-terms.py files/history/objects/idents` still 0.
+  - `RELEASING.md` section 4 describes publishing from the organisation (visibility, settings, Packagist submit URL, hook).
+  - Read-only checks recorded in `evidence/move.md`: repository owner and visibility, Actions permissions, vulnerability reporting, default branch, that `main` equals the local HEAD.
+  - After the owner's next push: a CI run in the new place starts and its integration jobs run to completion (results handled by T9).
+

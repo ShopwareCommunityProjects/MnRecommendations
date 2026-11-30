@@ -2,11 +2,11 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities **privately** through GitHub's private vulnerability reporting: open the repository's [Security tab](https://github.com/ShopwareCommunityProjects/MnRecommendations/security) and choose **Report a vulnerability** ([direct link](https://github.com/ShopwareCommunityProjects/MnRecommendations/security/advisories/new)). Only the maintainers see the report.
+This extension is an Open Foundation of the [ShopwareCommunityProjects](https://github.com/ShopwareCommunityProjects) organisation, whose security reports are handled by Shopware. Please report vulnerabilities **privately** through Shopware's [security reporting form](https://www.shopware.com/en/contact/security-reporting/): choose the scope **Shopware 6** and start the title with `MnRecommendations (ShopwareCommunityProjects):`. The form also explains Shopware's disclosure policy and bug bounty program.
 
-Please don't open a public issue, pull request or discussion for a vulnerability, and don't publish details before a fix is released.
+Please don't open a public issue, pull request or discussion for a vulnerability, and don't publish details before a fix is released. GitHub's private vulnerability reporting isn't used for this repository.
 
-A vulnerability in Shopware itself, not in this extension, belongs to Shopware: see [Shopware's security policy](https://github.com/shopware/shopware/security/policy).
+A vulnerability in Shopware itself, not in this extension, goes through the same form: see also [Shopware's security policy](https://github.com/shopware/shopware/security/policy).
 
 ## What to include
 
@@ -20,10 +20,9 @@ Please test only against a shop you own or are allowed to test, and never access
 
 ## What happens next
 
-1. **Acknowledgement** of the report, on a best-effort basis: this is a project maintained in spare time, without a guaranteed response time.
-2. **Assessment:** we confirm the problem (or explain why we don't consider it a vulnerability) and agree with you on the details in the private advisory.
-3. **Fix:** a patch release for every supported version line (see below). Until it is released, the details stay private.
-4. **Disclosure:** a GitHub security advisory for the fixed versions (with a CVE where it applies) and a changelog entry. You are credited in both unless you prefer not to be.
+1. **Acknowledgement and assessment** by Shopware's security team, which evaluates the report, rates its severity and involves the extension's maintainer. The maintainer works on a best-effort basis, without a guaranteed response time.
+2. **Fix:** a patch release for every supported version line (see below). Until it is released, the details stay private.
+3. **Disclosure:** following Shopware's disclosure policy (on the form's page): please don't disclose the vulnerability to anyone until Shopware permits it. After the fix, a GitHub security advisory for the fixed versions (with a CVE where it applies) and a changelog entry. You are credited in both unless you prefer not to be.
 
 ## Supported versions
 

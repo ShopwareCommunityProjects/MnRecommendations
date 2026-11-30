@@ -138,20 +138,20 @@ Commit ids all change. Specs and knowledge that cite old short ids keep them as 
 
 ## 4. Publish (owner)
 
-Package `mnaczenski/recommendations` (kept after the move; proposal pending the owner's confirmation, see the PRD decision log), repository `https://github.com/ShopwareCommunityProjects/MnRecommendations` (organisation ShopwareCommunityProjects, default branch `main`), tag `1.0.0` (no `v` prefix; equals `composer.json`'s `version`).
+Package `mnaczenski/recommendations` (kept after the move, confirmed by the owner on 2026-11-30), repository `https://github.com/ShopwareCommunityProjects/MnRecommendations` (organisation ShopwareCommunityProjects, default branch `main`), tag `1.0.0` (no `v` prefix; equals `composer.json`'s `version`).
 
 The repository was first created as `github.com/mnaczenski/MnRecommendations` (2026-11-27), received the rewritten `main`, and was transferred by the owner to the organisation on 2026-11-30. GitHub redirects the old URL, but every step below uses the new one.
 
-1. **Repository and visibility:** the repository must be **public** before anything below continues: Packagist and outsiders can't read a private repository, and branch protection and private vulnerability reporting aren't available for private repositories on the organisation's plan. Made public by the owner on 2026-11-30. Check:
+1. **Repository and visibility:** the repository must be **public** before anything below continues: Packagist and outsiders can't read a private repository, and branch protection isn't available for private repositories on the organisation's plan. Made public by the owner on 2026-11-30. Check:
    ```sh
    gh repo view ShopwareCommunityProjects/MnRecommendations --json visibility,defaultBranchRef,owner
    ```
    It must show `PUBLIC`, `main` and the organisation.
 2. **Settings** (organisation admin or repository admin):
    - *Settings → Actions → General*: actions enabled; the workflow uses third-party actions pinned to tags (see `.github/workflows/tests.yml`), so "Allow all actions" or an allow list containing them. Workflow permissions "read" are enough (the workflow writes nothing to the repository).
-   - *Settings → Code security*: enable **private vulnerability reporting** (`SECURITY.md` points to it), unless the owner decides to use Shopware's security reporting channel instead (then `SECURITY.md` changes first).
+   - *Settings → Code security*: private vulnerability reporting is **not used** (owner decision 2026-11-30): `SECURITY.md` sends reports to Shopware's security reporting form, as the organisation's guidance says. Leave it disabled so there's only one channel.
    - Optional, the owner's decision: branch protection or a ruleset for `main` and for tags `1.*` (who may push and tag).
-   - Organisation rules the owner confirms before the release: licence and contribution terms, commit-title conventions and who may tag (`specs/public-stable-release/evidence/move.md` lists what was checked and what wasn't readable).
+   - Organisation rules: the contribution rules are adopted (CONTRIBUTING.md, owner decision 2026-11-30); who may push and tag is the owner's decision above (`specs/public-stable-release/evidence/move.md` lists what was checked and what wasn't readable).
 3. **Gate before the push:** section 1 rows R1–R5 and R7 hold on the local repository (`check-terms.py files`, `history`, `objects`, `idents` all exit 0).
 4. **Remote and push** (the owner; agents never change remotes): point the existing `origin` at the organisation, then push:
    ```sh

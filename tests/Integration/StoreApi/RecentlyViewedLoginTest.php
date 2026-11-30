@@ -170,6 +170,8 @@ class RecentlyViewedLoginTest extends IntegrationTestCase
 
     public function testAGuestAccountKeepsItsListOnTheNewTokenAndIsNeverLinked(): void
     {
+        // before the first request: the channel's cached context then has the domain
+        $storefrontUrl = $this->frontendDomain();
         $products = [];
         for ($i = 0; $i < 3; ++$i) {
             $products[] = $this->createVariantFamily($this->channel, 1)['parentId'];
@@ -191,7 +193,7 @@ class RecentlyViewedLoginTest extends IntegrationTestCase
             'firstName' => 'Guest',
             'lastName' => 'Account',
             'acceptedDataProtection' => true,
-            'storefrontUrl' => 'http://localhost',
+            'storefrontUrl' => $storefrontUrl,
             'billingAddress' => ['firstName' => 'Guest', 'lastName' => 'Account', 'street' => 'Teststraße 1', 'zipcode' => '10115', 'city' => 'Berlin', 'countryId' => $country],
         ], $guest);
         $guestAccountId = static::connection()->fetchOne('SELECT LOWER(HEX(id)) FROM customer WHERE email = :email', ['email' => $email]);
@@ -216,6 +218,32 @@ class RecentlyViewedLoginTest extends IntegrationTestCase
         $session = $sessions->load($new, $this->channel['id']);
         static::assertTrue($session->hasStatisticsConsent());
         static::assertNull($session->getCustomerId());
+    }
+
+    /**
+     * The headless frontend's URL as a domain of the test channel, as a
+     * headless shop registers it. The register route checks `storefrontUrl`
+     * against the channel's domains: Shopware 6.7.14 on every registration,
+     * 6.7.16 only with double opt-in. Without a domain 6.7.14 answers 400
+     * (NO_SUCH_CHOICE_ERROR, no choices). Goes with the channel. Created
+     * before the channel's first request, so no cached context lacks it.
+     */
+    private function frontendDomain(): string
+    {
+        $url = 'http://mn-recommendations-headless-' . substr($this->channel['id'], 0, 12) . '.test';
+        $snippetSetId = static::connection()->fetchOne('SELECT LOWER(HEX(snippet_set_id)) FROM sales_channel_domain WHERE sales_channel_id = :id ORDER BY created_at LIMIT 1', ['id' => Uuid::fromHexToBytes(static::salesChannelId())]);
+        $currencyId = static::connection()->fetchOne('SELECT LOWER(HEX(currency_id)) FROM sales_channel WHERE id = :id', ['id' => Uuid::fromHexToBytes($this->channel['id'])]);
+        static::assertIsString($snippetSetId);
+        static::assertIsString($currencyId);
+        static::repository('sales_channel_domain')->create([[
+            'salesChannelId' => $this->channel['id'],
+            'url' => $url,
+            'languageId' => $this->channel['languageId'],
+            'currencyId' => $currencyId,
+            'snippetSetId' => $snippetSetId,
+        ]], static::adminContext());
+
+        return $url;
     }
 
     private function guestToken(): string

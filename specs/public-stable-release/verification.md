@@ -81,3 +81,8 @@ The owner transferred the repository to `https://github.com/ShopwareCommunityPro
 - `composer validate --strict --no-check-version` (throwaway `composer:2`, read-only mount): valid. The four new URLs answer HTTP 200 (repository public).
 - `check-terms.py files`, `history`, `objects`, `idents --expect m.naczenski@shopware.com`: exit 0 after T9b's commits.
 - **Open (owner):** package name confirmation; security channel (private vulnerability reporting is disabled, SECURITY.md relies on it; the organisation's guidance names Shopware's form); licence/CLA, commit-title and tag rules; `git remote set-url origin git@github.com:ShopwareCommunityProjects/MnRecommendations.git`; then the next push, whose CI run must start in the new place with the integration jobs running to completion (results handled by T9).
+
+## T9: tag 1.0.0 (2026-11-30, orchestrator)
+- R8: tag `1.0.0` (annotated, object 2817472) on `3700e73`; CI run 46391334499's successor for that commit (46423981381) green before tagging (`gh run list --commit … ` gate printed `true`); `check-terms.py history` 0 hits, `idents` 0 wrong (126 commits/tags) before the push.
+- Tag run 46429878054: every job green, including "Tag matches composer.json and CHANGELOG.md" and trunk.
+- Open: Packagist registration (owner: "not for now") → R9 final (install from Packagist) and R13 (package exists) open; protection rulesets (RELEASING.md §4 step 12) after Packagist.

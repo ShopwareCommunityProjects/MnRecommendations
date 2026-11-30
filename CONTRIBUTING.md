@@ -2,6 +2,8 @@
 
 Thank you for helping. Bug reports and feature ideas go into [GitHub issues](https://github.com/ShopwareCommunityProjects/MnRecommendations/issues); security problems never do: see [SECURITY.md](SECURITY.md). Changes come as pull requests. Support is best effort, so a review can take a while.
 
+This extension is an Open Foundation of the [ShopwareCommunityProjects](https://github.com/ShopwareCommunityProjects) organisation and follows its contribution rules: the rules of Shopware's own [CONTRIBUTING.md](https://github.com/shopware/shopware/blob/trunk/CONTRIBUTING.md) apply (licence, pull request checklist, conventional commit titles, tests, release notes, review), with the additions below. Maintainer: Moritz Naczenski (GitHub `mnaczenski`), who reviews and decides on changes.
+
 Start with the [README](README.md), then [docs/extending.md](docs/extending.md) (how it works, extension points) and [docs/compatibility.md](docs/compatibility.md) (what is public API).
 
 ## Setting up a development shop
@@ -63,12 +65,26 @@ CI runs all of this on Shopware 6.7.14 and the newest 6.7 release, with and with
 - **Theme-neutral:** the extension works with any theme. Fixes for one particular theme belong in that theme, not here; README, docs and tests describe a generic shop.
 - **Tests:** one test per requirement and real risk, on the most suitable layer; no tests of Shopware core behaviour the extension only passes through. Every test must be able to fail: break the input once and see it fail before you rely on it.
 
+## Engineering rules
+
+- Use Shopware's extension points only; never patch the core.
+- Build for extension: configuration first, so the next project can build on the extension without a fork.
+- Stay upgrade-safe: follow the Shopware release cycle and the supported range in [docs/compatibility.md](docs/compatibility.md).
+- Add tests that fail without your change.
+- Write documentation for humans and for AI coding agents: exact class names, file paths and commands.
+
 ## Submitting a change
 
-1. Open an issue first for anything larger than a small fix, so we can agree on the approach (especially for new public API).
-2. Fork the repository and create a branch.
-3. Make the change with tests, update the docs and the changelog as above.
-4. Run the unit tests, PHPStan, the JS tests and the integration suites your change touches.
-5. Open a pull request that says what changed and why, and how you tested it. CI must be green. New public API needs its documentation in `docs/compatibility.md` and `docs/extending.md` and an example in the example plugin.
+- **Bug fix:** reproduce it and open an issue; fix it with a test that fails without the fix; open a pull request titled `fix: <what>` that references the issue.
+- **Large change** (a new extension point, a changed data model or public API, a new integration): open an **RFC first**, as an issue titled `RFC: <topic>`, before writing the code. Describe the problem, your proposed solution and the alternatives, and give the maintainer a clear decision to make; state a deadline for comments. When it has passed, the maintainer decides and writes the decision and its reasons into the issue. Accepted RFCs are then implemented in pull requests that link the issue. This keeps big discussions out of pull request comments.
+- **Everything else:** open a pull request directly; for anything beyond a small fix, an issue first helps to agree on the approach.
 
-By contributing you agree that your contribution is licensed under the project's [MIT license](LICENSE).
+Steps:
+1. Fork the repository and create a branch.
+2. Make the change with tests, update the docs and the changelog as above.
+3. Run the unit tests, PHPStan, the JS tests and the integration suites your change touches.
+4. Open a pull request with a [conventional commit](https://www.conventionalcommits.org) title (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`; `!` after the type for a breaking change) that says what changed and why, and how you tested it. CI must be green.
+5. **Release notes:** a change that matters to users or extension developers gets its `CHANGELOG.md` line under the next version (see *Changelog* above); breaking changes and deprecations also get an upgrade note there. New public API needs its documentation in `docs/compatibility.md` and `docs/extending.md` and an example in the example plugin.
+6. **Licence:** state in the pull request that you contribute your code under the project's [MIT license](LICENSE). By contributing you agree that your contribution is licensed under it.
+
+Write access to the repository is granted after your first merged pull request.

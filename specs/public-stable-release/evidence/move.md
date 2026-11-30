@@ -58,7 +58,7 @@ The owner transferred `github.com/mnaczenski/MnRecommendations` to `github.com/S
 
 1. Package name `mnaczenski/recommendations` vs. an organisation vendor on Packagist.
 2. Security channel: `SECURITY.md` uses GitHub private vulnerability reporting, which is currently **disabled**; the organisation guidance names Shopware's security reporting form. Either enable private vulnerability reporting (RELEASING.md section 4 step 2) or decide to switch `SECURITY.md` to Shopware's channel.
-3. Licence and contribution terms: whether the organisation requires anything beyond the MIT licence (for example a CLA or Shopware's licence terms for contributions) and whether this repository adopts conventional commit titles and the RFC step in its CONTRIBUTING.md.
+3. ~~Licence and contribution terms~~ **answered 2026-11-30** (owner: adopt the organisation's contribution rules; CONTRIBUTING.md updated, see the PRD decision log). Original question: licence and contribution terms: whether the organisation requires anything beyond the MIT licence (for example a CLA or Shopware's licence terms for contributions) and whether this repository adopts conventional commit titles and the RFC step in its CONTRIBUTING.md.
 4. Who may push to `main` and create tags; whether `main` or tags `1.*` get branch protection or a ruleset (none now).
 5. The organisation-level Actions policy (needs `admin:org`); the repository-level result is "all actions allowed".
 6. The local remote: `git remote set-url origin git@github.com:ShopwareCommunityProjects/MnRecommendations.git` (agents never change remotes).

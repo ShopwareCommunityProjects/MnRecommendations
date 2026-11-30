@@ -92,15 +92,16 @@ The uncleaned history contains references (section 2) in files of `specs/` and `
    cp -a <repository> "$B/repo"            # full directory incl. .git and untracked files
    ```
    Verify the copy before continuing: `git -C "$B/repo" rev-parse HEAD` equals `head.txt`, `git -C "$B/repo" rev-list --all --count` equals `count.txt`, and `git -C "$B/repo" fsck --full` reports no error. Any mismatch: stop, the original stays untouched.
-3. **Rules** in `"$B"` (mode 0600; they contain plaintext and stay with the backup, deleted together with it): from `check-terms.py inventory`, write
+3. **Rules** in `"$B"` (mode 0600; they contain plaintext): from `check-terms.py inventory`, write
    - `"$B/rules.txt"` for `--replace-text` and `--replace-message`: one rule per term, exactly `regex:(?i)<re.escape(term)>==><replacement>`, generated with Python's `re.escape` (dots in domains and addresses would otherwise match any character). filter-repo's literal rules are **case-sensitive**; use only these regex rules. Put longer terms (compounds, paths, domains) before the bare shop name. `verify-rewrite.py` fails (`term-rules`) when a term has no rule of exactly this form, when a term has an unescaped or case-sensitive rule, or when `--message-rules` is missing. Contextual rules for generic wording may be added before the term rules. Replacements are meaningful and generic (ADR-0014): the shop name becomes "the live shop" or "a merchant's shop", the workspace path `<workspace>/`, the theme names "custom theme A" and "custom theme B"; statements tying a version or date to the shop become "live in the owner's shop".
    - `"$B/mailmap"` (mode 0600): `<m.naczenski@shopware.com> <machine-generated address>` (email only, the name stays).
+   Both files are deleted once the evidence commit (step 7) is made; only their hashes stay in the evidence. If a second rewrite is ever needed, regenerate them from the term list with exactly the rule form above.
    filter-repo leaves binary blobs (a NUL byte in the first 8 KiB) unchanged; `check-terms.py objects` still finds a term in one.
    **Assumptions of `verify-rewrite.py` about filter-repo, to confirm in T8 (step 4a):** binary blobs are skipped by that rule; all literal rules run before the regex rules, in file order; commit ids in messages are translated after the message rules, to the same length, only for commits processed earlier; extra commit headers (encoding) are kept, signatures dropped. If the positive control shows a mismatch, **stop for an owner decision**; never adjust the verifier until it passes.
 4. **Positive control** (4a) on a second clone, before the real rewrite (`git-filter-repo` in a throwaway virtual environment, no system change):
    ```sh
    python3 -m venv <scratch>/fr-venv && <scratch>/fr-venv/bin/pip install git-filter-repo
-   printf 'regex:FEAT-0010==>FEAT-0010-control\n' > "$B/neutral.txt"; chmod 600 "$B/neutral.txt"   # neutral: changes only specs and a message
+   printf 'regex:<token>==><token>-control\n' > "$B/neutral.txt"; chmod 600 "$B/neutral.txt"   # <token>: see below
    git clone --no-local <repository> <scratch>/control && cd <scratch>/control
    <scratch>/fr-venv/bin/git-filter-repo --replace-text "$B/neutral.txt" --replace-message "$B/neutral.txt" \
      --mailmap "$B/mailmap" --prune-empty never --prune-degenerate never
@@ -108,6 +109,7 @@ The uncleaned history contains references (section 2) in files of `specs/` and `
      --commit-map <scratch>/control/.git/filter-repo/commit-map --rules "$B/neutral.txt" --message-rules "$B/neutral.txt" \
      --expect-email m.naczenski@shopware.com --releasing <repository>/RELEASING.md --positive-control
    ```
+   The control token is picked at run time, not taken from this file: a token that occurs only in files under the allowed paths of step 5 (`specs/`, `knowledge/`, `docs/`, `CLAUDE.md`, `README.md`) and in at least one commit message, so the control changes blobs and a message without touching any other path (check across the whole history: `git log --all -i -G '<token>' --name-only --format= | sort -u` lists only allowed paths, `git log --all -i --grep '<token>' --format=%h` lists at least one commit; a token printed here, such as a feature id, also matches this file and the release tools and fails `allowed-paths`). Use `(?i)` in the rule if the token's case varies.
    Must print `RESULT PASS` (`term-rules` is `SKIP`, informational). Then break it once: run filter-repo again on a fresh `control2` clone with one extra rule that changes a word in one file, verify with `neutral.txt` only: must fail (`blobs`). Any other outcome: stop (see the assumptions in step 3). Remove both control clones.
    **Rewrite on a clone** (4b) in a scratch directory:
    ```sh

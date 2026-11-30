@@ -4,16 +4,16 @@
     "type": "shopware-platform-plugin",
     "version": "1.0.0",
     "license": "MIT",
-    "homepage": "https://github.com/mnaczenski/MnRecommendations",
+    "homepage": "https://github.com/ShopwareCommunityProjects/MnRecommendations",
     "authors": [
         {
             "name": "Moritz Naczenski"
         }
     ],
     "support": {
-        "issues": "https://github.com/mnaczenski/MnRecommendations/issues",
-        "source": "https://github.com/mnaczenski/MnRecommendations",
-        "security": "https://github.com/mnaczenski/MnRecommendations/security/policy"
+        "issues": "https://github.com/ShopwareCommunityProjects/MnRecommendations/issues",
+        "source": "https://github.com/ShopwareCommunityProjects/MnRecommendations",
+        "security": "https://github.com/ShopwareCommunityProjects/MnRecommendations/security/policy"
     },
     "require": {
         "php": ">=8.2",

@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping. Bug reports and feature ideas go into [GitHub issues](https://github.com/mnaczenski/MnRecommendations/issues); security problems never do: see [SECURITY.md](SECURITY.md). Changes come as pull requests. Support is best effort, so a review can take a while.
+Thank you for helping. Bug reports and feature ideas go into [GitHub issues](https://github.com/ShopwareCommunityProjects/MnRecommendations/issues); security problems never do: see [SECURITY.md](SECURITY.md). Changes come as pull requests. Support is best effort, so a review can take a while.
 
 Start with the [README](README.md), then [docs/extending.md](docs/extending.md) (how it works, extension points) and [docs/compatibility.md](docs/compatibility.md) (what is public API).
 

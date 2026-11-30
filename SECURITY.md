@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities **privately** through GitHub's private vulnerability reporting: open the repository's [Security tab](https://github.com/mnaczenski/MnRecommendations/security) and choose **Report a vulnerability** ([direct link](https://github.com/mnaczenski/MnRecommendations/security/advisories/new)). Only the maintainers see the report.
+Please report vulnerabilities **privately** through GitHub's private vulnerability reporting: open the repository's [Security tab](https://github.com/ShopwareCommunityProjects/MnRecommendations/security) and choose **Report a vulnerability** ([direct link](https://github.com/ShopwareCommunityProjects/MnRecommendations/security/advisories/new)). Only the maintainers see the report.
 
 Please don't open a public issue, pull request or discussion for a vulnerability, and don't publish details before a fix is released.
 

@@ -22,9 +22,13 @@ Written during the flow. Read by /retro and /evolve.
 | T8 | 1 (APPROVED; 3 non-blocking findings: stale control rule and rules-retention wording in RELEASING.md → T9, one ungrammatical replacement in old history only) | no | minor: the positive-control neutral rule `FEAT-0010` now matches RELEASING.md and tests/release (allowed-paths fail), so an allowed-path token was used; filter-repo from a system install, not a venv; rule files deleted from scratch instead of kept in the backup; `user.name` set locally as well | no |
 | T9 part 1 (CI fixes) | 0 (no reviewer: test and CI fixes, each reproduced or break-run locally where possible; owner pushes, CI confirms) | no | minor: first public CI run red in 5 jobs: 1 CI-kernel timing race (query counts), 2 core differences 6.7.14 vs 6.7.16 in test data (storefrontUrl check, hidden SEO categories), 1 CI shop without theme, 1 allow-list gap; no plugin bug; RELEASING.md follow-up from T8 done | no |
 | T9b (added) | 0 (no reviewer by sizing rule: URL and docs changes, read-only GitHub checks; orchestrator checks the diff) | no (4 owner follow-ups relayed by the orchestrator, all answered 2026-11-30: visibility public, contribution rules adopted, security channel Shopware's form, package name confirmed, rulesets after the release) | minor: owner answers arrived mid-task in four rounds; organisation guidance changed SECURITY.md's channel and CONTRIBUTING.md; T9b stays `todo` only for its last done-when (CI run in the organisation after the owner's `git remote set-url` and push) | no |
+| T9 part 2 (tag gate) | 0 (orchestrator; gate commands only) | no (owner deferred Packagist) | yes: Packagist registration and Packagist install check deferred by the owner; R9/R13 partially met | no |
 
 ## Outcome
-- Acceptance criteria met first time:
-- Acceptance criteria needing rework:
-- Total escalations to user:
+- Acceptance criteria met first time: 6 of 13 (R1, R2, R3, R4, R5, R8)
+- Acceptance criteria needing rework: 6 (R6: T7b plus 6 CI-fix commits after the first public run; R7: second review round for the upgrade note and the "widen" verdict; R10: data page corrected after the observed uninstall; R11: security channel and contribution rules changed after the move to ShopwareCommunityProjects; R12: wording amended to best effort by the owner; R13: RELEASING.md corrected after T8 and rewritten for the organisation in T9b)
+- Partially met at closing: R9 (README-only install verified on 6.7.16.0 from a local VCS copy; not from Packagist, not on 6.7.14), R13 (repository and tag exist; Packagist package not registered, owner deferred)
+- Total escalations to user: 7 (T2/T8 filter-repo install, T7 owner decisions on removed sections and the example package name, T9b four question rounds, T9 Packagist deferral)
+- Added tasks: T7b (CI blockers found at the local gate), T9b (repository moved to the organisation)
+- CI: first public run red in 5 jobs (no plugin bug); release commit and tag green on 6.7.14.0 and 6.7.16.2
 - agent-stack plugin version: 1.0.0

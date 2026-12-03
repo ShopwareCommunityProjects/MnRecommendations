@@ -86,3 +86,27 @@ The owner transferred the repository to `https://github.com/ShopwareCommunityPro
 - R8: tag `1.0.0` (annotated, object 2817472) on `3700e73`; CI run 46391334499's successor for that commit (46423981381) green before tagging (`gh run list --commit … ` gate printed `true`); `check-terms.py history` 0 hits, `idents` 0 wrong (126 commits/tags) before the push.
 - Tag run 46429878054: every job green, including "Tag matches composer.json and CHANGELOG.md" and trunk.
 - Open: Packagist registration (owner: "not for now") → R9 final (install from Packagist) and R13 (package exists) open; protection rulesets (RELEASING.md §4 step 12) after Packagist.
+
+## Closing (R1–R13) (2026-12-03)
+
+Status counts: **met 11** (R1–R8, R10–R12), **partially met 2** (R9, R13), **not met 0**. Goals: G1 partially met, G2 not yet measurable.
+
+| Req | Status | Evidence |
+|---|---|---|
+| R1 no shop references in files or history | met | `evidence/rewrite.md`: before 52 file / 602 history / 1030 object hits, after 0 / 0 / 0 (105 commits, 2768 objects). Re-checked before the tag (verification.md T9 section) and again 2026-12-03: `files`, `history` exit 0 incl. `b1ea980` |
+| R2 every author/committer email | met | `rewrite.md`: `idents` 210 wrong → 0. Before the tag: 0 wrong over 126 commits/tags. 2026-12-03: `idents` exit 0 |
+| R3 content preserved, commit count unchanged | met | `rewrite.md`: 105 → 105 commits, `verify-rewrite.py` pass against real filter-repo output, changed paths listed by category, `git fsck --full` clean; verified backup + bundle in `~/Backups/...` |
+| R4 deleted-setup bug fixed, repair on update | met | T3: `evidence/r4-tests.md`, `r4-browser.json` (+ break runs), `r4-live-row.md` (leftover row repaired by `plugin:update`); integration green in CI on every leg (`46423981381`, `46429878054`) |
+| R5 known limitations in README | met | verification.md R5 checklist; `evidence/consistency.md`. Note: the behaviour on Shopware < 6.7.16 (same-category empty for products only in hidden categories) is **not** listed. The owner still has to decide whether it becomes a limitation (verification.md T9 part 1) |
+| R6 full suite green in CI on 6.7.14 and newest 6.7 | met (after rework: T7b + 6 CI-fix commits) | Run `46423981381` on `3700e73`: all jobs green on v6.7.14.0 and v6.7.16.2 (static, JS, integration off/on, guide check and example inside integration, skip check, package) |
+| R7 API review, changelog, 1.0.0 promise | met (2 review rounds) | `api-review.md` (29 classes, every compatibility.md section), CHANGELOG `## 1.0.0`, compatibility.md promise; `consistency.md` |
+| R8 tag only after R1–R7 and green CI | met | Tag `1.0.0` → `3700e73`; `46423981381` green **before** tagging (gate printed `true`); tag run `46429878054` all green incl. tag check |
+| R9 README-only install on a fresh 6.7 shop | **partially met** | Met on a throwaway 6.7.16.0 shop from a local VCS copy (`readme-install.md`, `t7-admin/`). **Not done:** from Packagist (package missing, 404) and on 6.7.14. The README's primary command `composer require mnaczenski/recommendations` (README.md:44) **fails for outsiders today** |
+| R10 data page matches stored data and uninstall | met (one correction at T7) | `readme-install.md`: uninstall observed with and without `--keep-user-data`, page corrected (empty block wrapper, leftover built files); `DataPageTest` green |
+| R11 SECURITY.md, CONTRIBUTING.md content | met (reworked after the org move) | SECURITY.md: private channel = Shopware's security reporting form, what to include, "What may happen next" (no guarantee, owner decision 2026-11-30), supported versions. CONTRIBUTING.md follows the organisation's rules (decision log 2026-11-30) |
+| R12 12-month 1.x support period stated | met (wording amended by the owner: best effort) | README.md:232, docs/compatibility.md:11 and :166, SECURITY.md table, CHANGELOG 1.0.0 |
+| R13 publish steps, repo, package and tag exist | **partially met** | RELEASING.md §4 (organisation version, T9b): the repository exists and is public, and tag `1.0.0` exists. **The Packagist package doesn't exist** (404, owner deferred). Protection rulesets (§4 step 12) not created (`rulesets` = `[]`) |
+| G1 1.0.0 on GitHub and Packagist | partially met | GitHub yes (organisation instead of personal account, owner decision 2026-11-30); Packagist no |
+| G2 3 months later: Packagist install from README works, CI green | not yet measurable | Due about 2027-03-01, and it needs Packagist first. CI is green today |
+
+Follow-ups that stay open (owner): Packagist registration and hook, then the Packagist install check (R9 final, R13); the two rulesets; the decision on the < 6.7.16 same-category limitation.

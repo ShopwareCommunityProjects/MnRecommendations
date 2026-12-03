@@ -86,3 +86,4 @@ Repo has only 23 commits, all on 2026-11-23, so counts are weak signals [verifie
 - LRN-0025: `setTerm()` without SearchRanking searches only translated fields — filter explicitly.
 - LRN-0040: Store API login may return the customer's existing token and register switches the token before `CustomerLoginEvent`; save the incoming header on `kernel.request`, test login and register.
 - LRN-0041: prove Store API response claims with core's encoder (non-Structs become `[]`) and assert the routes exist, not just the OpenAPI paths.
+- LRN-0052: follow-up writes on a DAL delete (`EntityDeleteEvent`) need `Context::SYSTEM_SCOPE` (the FK null-out asks no privilege, the follow-up does) and run inside the delete's transaction; test as a deleter without the follow-up privilege and through the Sync API (`src/Entity/Setup/SetupDeletionSubscriber.php`).
